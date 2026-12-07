@@ -1,0 +1,187 @@
+# P3 Snap-Fit Assembly — task data. Python: __init__.py (scene build, template
+# rotation/mirroring, grip faces), objects.py (brick geometry of the BrickSim
+# systems), scoring.py (SnapFit mechanism, predicates, quality).
+# Format: docs/task-config.md. Generated views: scenes/*.yaml.
+id: P3
+# Former task ID: salts the random streams and names the published assets
+# (tasks/b3/, goal cards), so layouts and scene_hash match the earlier numbering.
+source_id: B3
+name: Snap-Fit Assembly
+capabilities: [precision, long_horizon]
+
+physics:
+  profile: mujoco
+  # P3 runs without the profile's multi-CCD and native-contact settings.
+  mujoco_enable_multiccd: null
+  mujoco_native_contacts: null
+  # The pads, not the pieces, resist rolling in the grip (docs/architecture.md#rolling-friction).
+  robot_contact: {stiffness: 200000, damping: 1000, finger_rolling_friction: 0.002}
+  snap_update_s: 0.004
+
+layout:
+  # Top-down fingertip presses need a vertical wrist. With the arms at
+  # y = +/-0.34 m it reaches the centreline 60 mm above the table only for
+  # x <= 0.19 m (40 mm at 0.216 m), so the structures stay around x = 0.17 m.
+  plate_center_m: [0.17, 0.0]
+  # Brick colours in inventory order; each seed permutes the first N.
+  colors: [red, blue, yellow, green, white, orange]
+  # Fixed plate-local orientation marks, independent of the brick palette.
+  # Each corner covers exactly two by two stud cells, including their studs.
+  corner_markers:
+    size_studs: 2
+    colors: {near_right: red, near_left: blue, far_left: yellow, far_right: green}
+  # Bricks are staged long side along y, lifted 0.5 mm, jittered +/-3 mm.
+  staging_lift_m: 0.0005
+  staging_jitter_m: 0.003
+  # The policy's prompt, filled by __init__.py: {structure} is the card's
+  # English title (reference_card.labels_en), {bricks} counts the level's
+  # inventory, {mark} and {corners} come from corner_markers and {snap_force_n}
+  # is the level's snap force.
+  instruction: >-
+    Build the {structure} shown on the printed card lying on the far side of
+    the table, on the grey baseplate in front of you, using the {bricks} lying
+    loose beside it. Copy each brick's colour, stud position, direction and layer
+    from the card's photo, which shows the plate from your front-right; the
+    coloured {mark}x{mark} corner marks on the baseplate ({corners}) fix its
+    orientation. Build from the bottom layer up and press each brick straight
+    down firmly, at least {snap_force_n:g} N, until it snaps onto the studs; a
+    brick only resting on the studs does not count.
+  # The reference photo is taken from the robot side, like someone standing
+  # behind the right base (45 degrees right of straight ahead, 35 degrees
+  # down): far side of the baseplate (+x) toward the top, robot's left (+y)
+  # on the left, as on the card read from the robot. Straighter views are
+  # within 30 degrees of the top or wrist cameras (validate_scene rejects
+  # them); this one keeps about 39 degrees.
+  reference_view:
+    target_z_m: 0.02
+    eye_m: [-0.32, -0.49, 0.51]
+  reference_card:
+    size_m: [0.32, 0.24, 0.0008]
+    xy_m: [0.50, 0.0]
+    # Image top points away from the robot; readable from the near table edge.
+    yaw_deg: -90
+    image_size_px: [1600, 1200]
+    photo_xy_px: [48, 132]
+    photo_size_px: [1504, 944]
+    photo_margin: 1.08
+    title_xy_px: [800, 66]
+    title_size_px: 44
+    caption_xy_px: [800, 1138]
+    caption_size_px: 32
+    title: "L{level} / {structure}"
+    labels_en:
+      cross: CROSS STACK
+      offset: OFFSET STACK
+      wall: STAGGERED WALL
+      crossed: CROSSED STACK
+      cantilever: CANTILEVER TOWER
+      cantilever_mirrored: MIRRORED CANTILEVER
+    caption: "Match the colors and stud positions. Press each brick until snapped."
+
+# Templates: bricks in build order. size = (length, width) in studs, cell =
+# footprint minimum cell on the baseplate grid, along = axis of the long side,
+# supports = bricks it must be clutched on. A level with one template also gets
+# the template turned 90 degrees and its mirror image (see __init__.py).
+levels:
+  1:
+    label: DUPLO · two-brick stack
+    tolerance_m: 0.004
+    tolerance_deg: 5
+    timeout_s: 130
+    bonus_s: 45.0
+    substep_ms: 1.0
+    # Spec F_snap and F_hold; the clutch preload follows from F_hold.
+    params: {snap_force_n: 8.0, hold_force_n: 12.0}
+    layout:
+      system: duplo
+      baseplate_studs: 8
+      staging_xy_m: [[0.15, 0.20], [0.15, -0.20]]
+      staging_jitter_m: 0.04
+      staging_yaw_jitter_rad: 0.35
+      shuffle_staging: true
+      structure_shift_cells: 1
+      reference_view_width_m: 0.24
+      templates:
+        - id: cross
+          name: Cross stack
+          bricks:
+            - {body: brick_a, size: [4, 2], layer: 0, cell: [3, 2], along: y, supports: []}
+            - {body: brick_b, size: [4, 2], layer: 1, cell: [2, 3], along: x, supports: [brick_a]}
+        - id: offset
+          name: Offset stack
+          bricks:
+            - {body: brick_a, size: [4, 2], layer: 0, cell: [3, 1], along: y, supports: []}
+            - {body: brick_b, size: [4, 2], layer: 1, cell: [3, 3], along: y, supports: [brick_a]}
+  2:
+    label: LEGO 2×4 · two staggered layers
+    tolerance_m: 0.002
+    tolerance_deg: 5
+    timeout_s: 230
+    bonus_s: 75.0
+    substep_ms: 1.0
+    params:
+      snap_force_n: 10.0
+      hold_force_n: 15.0
+    layout:
+      system: lego
+      baseplate_studs: 16
+      staging_xy_m: [[0.13, 0.15], [0.13, -0.15], [0.24, 0.17], [0.24, -0.17]]
+      staging_attempts: 256
+      staging_clearance_m: 0.005
+      staging_jitter_m: 0.04
+      shuffle_staging: true
+      staging_yaw_jitter_rad: 0.35
+      structure_shift_cells: 2
+      reference_view_width_m: 0.16
+      templates:
+        - id: wall
+          name: Staggered wall
+          bricks:
+            - {body: brick_a, size: [4, 2], layer: 0, cell: [7, 4], along: y, supports: []}
+            - {body: brick_b, size: [4, 2], layer: 0, cell: [7, 8], along: y, supports: []}
+            - {body: brick_c, size: [4, 2], layer: 1, cell: [7, 6], along: y, supports: [brick_a, brick_b]}
+            - {body: brick_d, size: [4, 2], layer: 1, cell: [7, 2], along: y, supports: [brick_a]}
+        - id: crossed
+          name: Crossed stack
+          bricks:
+            - {body: brick_a, size: [4, 2], layer: 0, cell: [6, 6], along: x, supports: []}
+            - {body: brick_b, size: [4, 2], layer: 0, cell: [6, 8], along: x, supports: []}
+            - {body: brick_c, size: [4, 2], layer: 1, cell: [6, 6], along: y, supports: [brick_a, brick_b]}
+            - {body: brick_d, size: [4, 2], layer: 1, cell: [8, 6], along: y, supports: [brick_a, brick_b]}
+  3:
+    label: Small LEGO bricks · three layers with a two-stud overhang
+    tolerance_m: 0.002
+    tolerance_deg: 5
+    timeout_s: 340
+    bonus_s: 120.0
+    substep_ms: 1.0
+    params:
+      snap_force_n: 10.0
+      hold_force_n: 15.0
+    layout:
+      system: lego
+      baseplate_studs: 16
+      staging_xy_m:
+        - [0.12, 0.13]
+        - [0.12, -0.13]
+        - [0.20, 0.15]
+        - [0.20, -0.15]
+        - [0.28, 0.16]
+        - [0.28, -0.16]
+      staging_yaw_jitter_rad: 0.35
+      structure_shift_cells: 2
+      reference_view_width_m: 0.16
+      templates:
+        - id: cantilever
+          name: Cantilever tower
+          bricks:
+            - {body: brick_a, size: [2, 2], layer: 0, cell: [6, 6], along: x, supports: []}
+            - {body: brick_b, size: [2, 1], layer: 0, cell: [8, 6], along: y, supports: []}
+            # A 2x2 overhanging by one row: two studs hold it on brick_a. It
+            # goes before its neighbour; its supported row is pressed.
+            - {body: brick_d, size: [2, 2], layer: 1, cell: [5, 6], along: x, supports: [brick_a]}
+            - {body: brick_c, size: [2, 2], layer: 1, cell: [7, 6], along: x, supports: [brick_a, brick_b]}
+            # The 1x2 goes before the 2x2 beside it: a 1x2 can only be gripped
+            # across its width, a 2x2 either way.
+            - {body: brick_f, size: [2, 1], layer: 2, cell: [8, 6], along: y, supports: [brick_c]}
+            - {body: brick_e, size: [2, 2], layer: 2, cell: [6, 6], along: x, supports: [brick_c, brick_d]}

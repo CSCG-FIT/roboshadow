@@ -1,0 +1,147 @@
+# D3 Tilting Maze — task data. Python: __init__.py (scene build, tray and ball
+# assets, exit-crossing predicate, time quality), geometry.py (tray
+# dimensions, maze solids and route built from the mazes below, unique-route
+# proof).
+# Format: docs/task-config.md. Generated views: scenes/*.yaml.
+id: D3
+# Former task ID: salts the random streams and names the published assets
+# (tasks/e2/, goal cards), so layouts and scene_hash match the earlier numbering.
+source_id: E2
+name: Tilting Maze
+capabilities: [dynamic, bimanual, long_horizon]
+
+physics:
+  profile: mujoco
+
+layout:
+  generation:
+    train_count: 128
+    test_count: 64
+    max_attempts: 4096
+    leg_degrees: [95, 175]
+    blind_degrees: [40, 60]
+    start_backstop_deg: 20.0
+    entry_backstop_margin_deg: 3.0
+    trap_opening_margin_deg: 5.0
+    trap_stop_margin_deg: 12.0
+    length_ratio: [0.8, 1.1]
+  # The maze tray rests on a stand at x = maze_x_m on the centreline (y = 0).
+  maze_x_m: 0.30
+  stand_size_m: [0.12, 0.12, 0.045]
+  # {maze_notes}: the level's layout.maze_notes (one sentence or empty); its
+  # {dead_ends} and {traps} are counted in the selected catalog layout.
+  # {deadline_s}: the exit time that still gives maze_time quality 1
+  # (reference_time_s times __init__.TIME_TOLERANCE_FACTOR).
+  instruction: >-
+    Lift the round wooden maze tray off its stand by its ring handle, best with
+    both hands (one on its left side, one on its right side), and tilt it so
+    the small steel ball rolls along the single open path and drops out of the
+    exit in the outer rim, which is marked by a red-orange strip on the tray
+    floor. {maze_notes}Once lifted, the tray must not touch the table again,
+    but you may set it back on its stand. The ball must drop out of the exit
+    within {deadline_s:g} seconds of the start.
+  # Visual-only exit marker (no collision part, tray body frame): a strip on
+  # the floor from the outer corridor's inner wall out through the rim exit.
+  exit_marker:
+    color: "#e0402a"
+    strip_width_ratio: 0.7      # of the corridor width
+    strip_thickness_m: 0.0004
+  # Generator baselines: these radii fix the level's physical difficulty;
+  # their route lengths bound the published catalog. Runtime selects a new
+  # generated layout by seed, with matching visual/collision geometry.
+  # Radii in metres; angles counter-clockwise from the tray's local +x.
+  #   openings: route openings in order, [wall index, centre angle]; the last
+  #     one is in the rim (wall index len(wall_radii_m)) and is the exit.
+  #   directions: travel direction inside each corridor along the route,
+  #     1 counter-clockwise, -1 clockwise.
+  #   stops: radial stop walls, at angle deg, or beside_opening N: the wall's
+  #     face is flush with the clockwise (side -1) or counter-clockwise
+  #     (side 1) edge of route opening N.
+  #   blind_spurs: baseline annotation; catalog counts are collision-verified.
+  mazes:
+    wide:
+      corridor_width_m: 0.030
+      hub_radius_m: 0.023
+      corridor_radii_m: [0.038, 0.072, 0.106]
+      wall_radii_m: [0.055, 0.089]
+      start_deg: 92.0
+      openings: [[0, 330.0], [1, 120.0], [2, 315.0]]
+      directions: [-1, 1, -1]
+      # Every leg ends against a stop wall with the next opening beside it.
+      stops:
+        - {corridor: 0, deg: 110.0}
+        - {corridor: 0, beside_opening: 0, side: -1}
+        - {corridor: 1, beside_opening: 0, side: -1}
+        - {corridor: 1, beside_opening: 1, side: 1}
+        - {corridor: 2, beside_opening: 1, side: 1}
+        - {corridor: 2, beside_opening: 2, side: -1}
+      blind_spurs: 0
+    narrow:
+      corridor_width_m: 0.022
+      hub_radius_m: 0.021
+      corridor_radii_m: [0.032, 0.058, 0.084, 0.110]
+      wall_radii_m: [0.045, 0.071, 0.097]
+      start_deg: 90.0
+      openings: [[0, 0.0], [1, 150.0], [2, 30.0], [3, 300.0]]
+      directions: [-1, 1, -1, -1]
+      stops:
+        - {corridor: 0, deg: 112.0}
+        - {corridor: 0, beside_opening: 0, side: -1}
+        # Corridor B: a 55 deg blind spur clockwise of the entry, route CCW.
+        - {corridor: 1, deg: 305.0}
+        - {corridor: 1, beside_opening: 1, side: 1}
+        - {corridor: 2, beside_opening: 1, side: 1}
+        - {corridor: 2, beside_opening: 2, side: -1}
+        # Corridor D: a 50 deg blind spur counter-clockwise of the entry.
+        - {corridor: 3, deg: 80.0}
+        - {corridor: 3, beside_opening: 3, side: -1}
+      blind_spurs: 2
+
+# maze: one of the mazes above. reference_time_s: the time reference of the
+# maze_time quality (provisional, not yet calibrated).
+levels:
+  1:
+    label: Wide corridors · 3 openings · no side corridors
+    goal_mode: scene_objective
+    tolerance_m: 0.015
+    tolerance_rad: 0.26
+    timeout_s: 90
+    bonus_s: 45.0
+    time_mode: dynamic
+    substep_ms: 1.0
+    layout:
+      maze: wide
+      reference_time_s: 45
+      maze_notes: ""
+  2:
+    label: Narrow corridors · 4 openings · 2 dead ends
+    goal_mode: scene_objective
+    tolerance_m: 0.015
+    tolerance_rad: 0.26
+    timeout_s: 150
+    bonus_s: 75.0
+    time_mode: dynamic
+    substep_ms: 1.0
+    layout:
+      maze: narrow
+      reference_time_s: 75
+      maze_notes: "This maze has {dead_ends} dead-end side corridors."
+  3:
+    label: Mid-route trap openings · tilt back in real time
+    goal_mode: scene_objective
+    tolerance_m: 0.015
+    tolerance_rad: 0.26
+    timeout_s: 180
+    bonus_s: 90.0
+    time_mode: dynamic
+    substep_ms: 1.0
+    layout:
+      maze: narrow
+      # Mid-leg openings into sealed pockets of the neighbouring corridor:
+      # passing them while pressed on that wall drops the ball into a blind
+      # loop that it must roll back out of. [wall index, centre angle]
+      traps: [[0, 130.0], [2, 115.0]]
+      reference_time_s: 90
+      maze_notes: >-
+        This maze has {dead_ends} dead-end side corridors, and {traps} openings in
+        corridor walls drop the ball into sealed pockets it must roll back out of.

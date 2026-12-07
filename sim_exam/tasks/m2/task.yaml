@@ -1,0 +1,137 @@
+# M2 Shell Game — task data. Python: __init__.py (scene build, cup, ball and bowl
+# assets, shuffle plan, predicates), mechanism.py (scripted reveal and shuffle
+# of the kinematic cups), shuffle_paths.py (collision-free exchange paths),
+# appearance.py (visuals and contact patches).
+# Format: docs/task-config.md. Generated views: scenes/*.yaml.
+id: M2
+# Former task ID: salts the random streams and names the published assets
+# (tasks/e4/, goal cards), so layouts and scene_hash match the earlier numbering.
+source_id: E4
+name: Shell Game
+capabilities: [dynamic, memory, vision]
+
+physics:
+  profile: mujoco
+  # MuJoCo-Warp 3.10's convex CCD kernel walks every broadphase candidate it
+  # counted but stores only nconmax of them; past that it reads beyond the
+  # candidate array and the episode dies with CUDA error 700 (illegal memory
+  # access). The cups' many contact patches make hands closing on a cup
+  # produce about 2000 of the default 2048 rows and up to 2457 on the
+  # following actions. Allocate 16384 rows at every level, the most Newton's
+  # contact buffer (rigid_contact_max) accepts; the separate constraint
+  # capacity, contact model, force rules and scoring are unchanged.
+  mujoco_nconmax: 16384
+  # The pads, not the pieces, resist rolling in the grip
+  # (docs/architecture.md#rolling-friction).
+  robot_contact: {finger_rolling_friction: 0.003}
+
+layout:
+  # Traverse the glass bowl's interfaces and reach the surface behind them.
+  # The global one-bounce default truncates transmission even when the glass
+  # material itself allows a longer path.
+  render_max_bounces: 8
+  # Receiving bowl for the ball; every exchange path keeps clear of it.
+  bowl_xy_m: [0.23, 0.24]
+  # The cups are shown lifted and lowered over the first 2 s (mechanism.py),
+  # then exchanged pair by pair at the level's speed_mps; a pause drawn from
+  # swap_pause_s follows each swap.
+  swap_pause_s: [0.2, 0.6]
+  exchange_path:
+    cup_clearance_m: 0.078
+    bowl_clearance_m: 0.11
+    bounds_xy_m: [[0.13, 0.53], [-0.23, 0.20]]
+    radial_bend: [0.15, 0.55]
+    waypoint_jitter_m: 0.012
+    guide_weight: 2.0
+    # When the 12 outward initial arcs all fail, retry from arcs whose
+    # radius at mid-exchange is this multiple of the half-distance: inward
+    # through an empty ring centre, or wide around it.
+    retry_radius_scales: [0.4, 0.6, 1.5]
+  # The episode ends this long after the shuffle (replaces timeout_s).
+  timeout_after_shuffle_s: 90
+  # {cups}: the level's cups; {lift_cm}: the rise that counts as lifting a
+  # cup (__init__.FIRST_LIFT_Z_M above CUP_REST_Z_M); {centre_mm}: the level's
+  # position tolerance, which the ball placement quality uses; {settle_s}: in_bowl's
+  # stillness time (BALL_SETTLE_S); {budget_s}: timeout_after_shuffle_s.
+  instruction: >-
+    Find the red ball hidden under one of the {cups} identical upside-down
+    paper cups and put it into the glass bowl beside them. At the start the
+    cups are briefly raised to show the ball, then lowered and shuffled
+    automatically; follow the cup that covers the ball and wait until the cups
+    have stopped moving before touching them. Only the first cup you lift
+    more than {lift_cm:g} cm counts as your guess. Then pick up the ball with
+    a gripper and release it in the bowl so that it rests still within
+    {centre_mm:g} mm of the bowl centre for {settle_s:g} s, all within
+    {budget_s:g} s after the shuffle ends.
+
+# slots_xy_m: one cup per slot; one cup (random) hides the ball, so a random
+# first lift is right with probability 1 / cups. swaps: random pair
+# exchanges; with simultaneous_pairs, every second swap also exchanges a
+# second random pair of the other cups at the same time. timeout_s is
+# replaced in each scene by the shuffle's end plus timeout_after_shuffle_s.
+levels:
+  1:
+    label: 3 cups · 1 swap
+    goal_mode: scene_objective
+    tolerance_m: 0.025
+    tolerance_rad: 0.26
+    timeout_s: 120
+    bonus_s: 30
+    time_mode: dynamic
+    substep_ms: 1.0
+    # Three cups in a row across the table.
+    layout:
+      slots_xy_m: [[0.30, -0.11], [0.30, 0], [0.30, 0.11]]
+      swaps: 1
+      speed_mps: 0.05
+      side_choices: [left, right]
+  2:
+    label: 5 cups · 6 swaps
+    goal_mode: scene_objective
+    tolerance_m: 0.025
+    tolerance_rad: 0.26
+    timeout_s: 120
+    bonus_s: 30
+    time_mode: dynamic
+    substep_ms: 1.0
+    # Five cups on a regular pentagon of radius 0.125 m about (0.30, -0.02),
+    # the first cup nearest the robots. Its empty centre lets
+    # non-adjacent cups exchange through the middle.
+    layout:
+      slots_xy_m:
+        - [0.175, -0.02]
+        - [0.2614, -0.1389]
+        - [0.4011, -0.0935]
+        - [0.4011, 0.0535]
+        - [0.2614, 0.0989]
+      swaps: 6
+      speed_mps: 0.10
+      side_choices: [left, right]
+      slot_jitter_m: 0.02
+      bowl_jitter_m: 0.03
+      position_attempts: 256
+  3:
+    label: 6 cups · 6 swaps · two pairs at once
+    goal_mode: scene_objective
+    tolerance_m: 0.025
+    tolerance_rad: 0.26
+    timeout_s: 120
+    bonus_s: 30
+    time_mode: dynamic
+    substep_ms: 1.0
+    # Six cups on a regular hexagon of radius 0.13 m about (0.30, -0.04)
+    # with one edge facing the robots. The larger workspace needs more time
+    # after the shuffle (timeout_after_shuffle_s) to grasp the ball, carry
+    # and release it, and let it rest still.
+    layout:
+      slots_xy_m:
+        - [0.4126, 0.025]
+        - [0.30, 0.09]
+        - [0.1874, 0.025]
+        - [0.1874, -0.105]
+        - [0.30, -0.17]
+        - [0.4126, -0.105]
+      swaps: 6
+      simultaneous_pairs: true
+      speed_mps: 0.15
+      timeout_after_shuffle_s: 135

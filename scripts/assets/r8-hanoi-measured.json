@@ -1,0 +1,58 @@
+{
+  "schema": "sim_exam.r8-hanoi-measured.v1",
+  "scope": "Shape, mass and inertia of R8's three rings and three pegs, and the recorded ring heights that follow from the new ring heights. Contact laws, colours, textures, UVs, the 0.4 mm ring chamfers, the peg base disc and the shaft diameter are those of the import.",
+  "reference": "The real rings and pegs of the hannuo recording, measured by the operator on 2026-11-04: rings 37.6, 41.6 and 45.6 mm wide (black, orange, blue), walls 8, 10 and 12 mm, all 18.5 mm high; pegs 70 mm high. The rings are hexagonal in the real top camera as in the delivered model; widths are taken across flats, walls across flats too (inner width 21.6 mm for all three), and the peg height from the table to the shaft top.",
+  "directory": "tasks/r8/real-replay-v1",
+  "appearance_directory": "tasks/r8/appearance-calibrated",
+  "inputs": {
+    "tasks/r8/real-replay-v1/scene.json": "92b80592c0127d90f18b3a4bdd7f0d200131674cc55404ddb0ef275db4677cf7",
+    "tasks/r8/real-replay-v1/scene-finite-pads.json": "fd9cd74982c5c1d869c55ccc2cbfbca31990228ac3418f5ff275596e0b9d6d1c",
+    "tasks/r8/real-replay-v1/teleop.npz": "fb492a1344a97d6dc32db87c8678e5cc0e5d99b070480f6b6883bc6e5e398f4b",
+    "tasks/r8/real-replay-v1/appearance-manifest.json": "d3949d2e0f53bb4598bccb31aa02e433f5e3975b38c3f1f1b46de074edbcdaa3",
+    "tasks/r8/real-replay-v1/peg1.obj": "06cd04275c6944bb3d189b56b1ca3a77fbcb1cce1847b9f309f5a76a7c6d553d",
+    "tasks/r8/real-replay-v1/peg2.obj": "06cd04275c6944bb3d189b56b1ca3a77fbcb1cce1847b9f309f5a76a7c6d553d",
+    "tasks/r8/real-replay-v1/peg3.obj": "06cd04275c6944bb3d189b56b1ca3a77fbcb1cce1847b9f309f5a76a7c6d553d",
+    "tasks/r8/real-replay-v1/black.obj": "1f72bd920bb99a67df8a7b5f0efbbae1ccba9c3d9843da5745317d46297f9ad5",
+    "tasks/r8/real-replay-v1/red.obj": "b191fec5e88d7346e6f33d8eaac862927dc3869eb14b87e892696beaf5131c49",
+    "tasks/r8/real-replay-v1/blue.obj": "c34669fa7e2e475dc6041f5c4ae7a4036992e1c4fb932660237f45d2ddebd035",
+    "tasks/r8/real-replay-v1/peg1-appearance.glb": "8a3dd728d3f8629a02e806063121689390fdcfae7f225097503a62381ae488ee",
+    "tasks/r8/real-replay-v1/peg2-appearance.glb": "bec8430a8b2cb583114479d2503e4bff0d7486646705c78077a5fccbbaa7dc75",
+    "tasks/r8/real-replay-v1/peg3-appearance.glb": "3585e6405b93a9ee21ef3ba5153a4ff7d93fc40f134b94c86b36af39d70ddcd8",
+    "tasks/r8/real-replay-v1/black-appearance.glb": "4f2ff33e0ca9e10d4531aeef74457d27fa12e361ae58e98db79931dfd5c476aa",
+    "tasks/r8/real-replay-v1/red-appearance.glb": "c3b12a29755d39e66d0b2ba0d6a8a2d60588a9dc45c423792bb4f99280dacba7",
+    "tasks/r8/real-replay-v1/blue-appearance.glb": "5012039165d90db79b8fb059e475eb69268217ed23b860fca6f9f7fcc05fed80",
+    "tasks/r8/appearance-calibrated/peg1.glb": "27ddf31bf0447c66f7db40c41d6cd851617bd97a11c2ba90d865c56ecbba4530",
+    "tasks/r8/appearance-calibrated/peg2.glb": "89ae578da1b969249f62cceb8ab38ce7c231d77e26259ec36af8206da763365a",
+    "tasks/r8/appearance-calibrated/peg3.glb": "e74486747ead6a67df58ce4672fb18cb8d4ba8c092464746a88e35fbd056f55f",
+    "tasks/r8/appearance-calibrated/black.glb": "9fb37cb6d802856fd863a0125f27bb9942db628c9e000e40ae8f7371a37d8186",
+    "tasks/r8/appearance-calibrated/red.glb": "373d50f160d40277833e193d3c9661b35fb6bec0e135b66689f1bd8e933eb16b",
+    "tasks/r8/appearance-calibrated/blue.glb": "30c871d9548118e95e8c498b21a9e9f825d8c138724b8c119f04dc7b8de7ad14"
+  },
+  "rings": {
+    "black": {
+      "across_flats_m": 0.0376,
+      "wall_m": 0.008,
+      "height_m": 0.0185
+    },
+    "red": {
+      "across_flats_m": 0.0416,
+      "wall_m": 0.01,
+      "height_m": 0.0185,
+      "note": "The orange ring; the delivered model names it red."
+    },
+    "blue": {
+      "across_flats_m": 0.0456,
+      "wall_m": 0.012,
+      "height_m": 0.0185
+    }
+  },
+  "pegs": {
+    "ids": [
+      "peg1",
+      "peg2",
+      "peg3"
+    ],
+    "height_m": 0.07
+  },
+  "column_radius_m": 0.025
+}

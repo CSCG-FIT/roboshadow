@@ -1,0 +1,36 @@
+# Packages XPolicyLab's policy server needs to serve policy/ACT (docs/xpolicylab.md).
+# Installed by xpolicylab/scripts/build_policy_env.sh. Training needs more:
+# what policy/ACT/install.sh lists (einops, matplotlib, ...) and tqdm, which
+# imitate_episodes.py imports and install.sh leaves out.
+
+# The model. 2.4.1 is the adapter's own pin (policy/ACT/install.sh).
+torch==2.4.1
+# The release built for torch 2.4.1. detr/models/backbone.py calls
+# torchvision.models.resnet18(pretrained=...), deprecated since 0.13 and due
+# for removal, and takes IntermediateLayerGetter from the private
+# torchvision.models._utils.
+torchvision==0.19.1
+# install.sh leaves NumPy open, so a resolver picks the newest 2.x, which this
+# torch was never tested with. 1.26.4 is the last 1.x: torch 2.4.1 supports
+# it, and it reads a dataset_stats.pkl pickled under NumPy 1 or 2.
+numpy==1.26.4
+
+# policy/ACT/model.py (cv2.resize) and XPolicyLab/utils/process_data.py; a
+# server has no display, so the headless build, as in XPolicyLab's pyproject.
+opencv-python-headless>=4.8
+# policy/ACT/detr: act_policy.py, main.py and the modules in models/ import
+# IPython at the top.
+ipython
+# policy/ACT/detr/util/misc.py compares torchvision versions with it.
+packaging
+
+# XPolicyLab itself (bounds from XPolicyLab/pyproject.toml).
+# setup_policy_server.py and utils/load_file.py.
+pyyaml>=6
+# utils/load_file.py imports it at the top; process_data.py imports load_file.
+h5py>=3.8
+# client_server/ws: the websocket policy protocol.
+websockets>=14.0
+msgpack>=1.0.8
+msgpack-numpy>=0.4.8
+pydantic>=2.5

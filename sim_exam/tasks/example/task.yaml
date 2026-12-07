@@ -1,0 +1,34 @@
+# Example task — not part of the benchmark. The smallest complete task and
+# the template for new ones: a level table, layout values read by build() in
+# __init__.py, two goal variants and generic predicates.
+# Format: docs/task-config.md. Generated views: scenes/*.yaml.
+id: example
+name: "Example: Block onto Color Pad"
+capabilities: [example]
+benchmark: false
+
+layout:
+  cube_size_m: 0.04
+  cube_color: "#e5b84b"
+  cube_mass_kg: 0.05
+  # The cube starts at a random point in this box (x, y ranges).
+  cube_start_x_m: [0.24, 0.30]
+  cube_start_y_m: [-0.04, 0.04]
+  pad_size_m: [0.09, 0.09, 0.004]
+  # One goal variant per pad: put the cube on it.
+  pads:
+    red: {color: "#d6534d", xy_m: [0.34, 0.12]}
+    blue: {color: "#538cc9", xy_m: [0.34, -0.12]}
+  reference_target_m: [0.34, 0, 0.02]
+  # {name}: the pad's colour; {side}: left or right of the robot (sign of y);
+  # {tolerance_mm}: the level's position tolerance.
+  instruction: >-
+    Pick up the yellow cube and set it down on the {name} pad on your {side}, centred on the pad
+    to within {tolerance_mm:g} mm. Keep the cube flat and do not turn it: its edges must stay
+    parallel to the pad's edges, as they are at the start. Release the cube once it rests on top
+    of the pad.
+
+levels:
+  1: {label: L1 · 15 mm, tolerance_m: 0.015, tolerance_rad: 0.26, timeout_s: 60, bonus_s: 20}
+  2: {label: L2 · 8 mm, tolerance_m: 0.008, tolerance_rad: 0.14, timeout_s: 60, bonus_s: 20}
+  3: {label: L3 · 3 mm, tolerance_m: 0.003, tolerance_rad: 0.09, timeout_s: 60, bonus_s: 20}

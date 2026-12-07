@@ -1,0 +1,8160 @@
+{
+ "schema": "sim_exam.real-rig.v1",
+ "source": {
+  "recording": "tasks/r4/real-replay-v1/scene.json",
+  "recording_sha256": "6090567f6b2f1b1fc10bef2d151c6c430860cd1da1bd975dc49233eecff6cd5e",
+  "same_rig": [
+   "tasks/r2/real-replay-v1/scene.json",
+   "tasks/r3/real-replay-v1/scene.json",
+   "tasks/r4/real-replay-v1/scene.json",
+   "tasks/r5/real-replay-v1/scene.json",
+   "tasks/r6/real-replay-v1/scene.json",
+   "tasks/r7/real-replay-v1/scene.json",
+   "tasks/r8/real-replay-v1/scene.json",
+   "tasks/r9/real-replay-v1/scene.json"
+  ],
+  "wrist_mounts": "sim_exam/tasks/common/real-replay-cameras.json",
+  "tabletop": "median tabletop_z_m of the same-rig recordings"
+ },
+ "tabletop_z_m": 0.041763492518991384,
+ "table_contact": {
+  "friction": 0.4,
+  "torsional_friction": 0.01,
+  "rolling_friction": 0.001,
+  "contact_dimension": 3,
+  "mujoco_solref": [
+   0.02,
+   1.0
+  ],
+  "mujoco_solimp": [
+   0.9,
+   0.95,
+   0.001,
+   0.5,
+   2.0
+  ],
+  "mujoco_priority": 0,
+  "collision_filter": [
+   1,
+   3
+  ],
+  "gap": 0.0,
+  "margin": 0.0
+ },
+ "robots": {
+  "left": {
+   "urdf": "tasks/r4/real-replay-v1/robot/left.urdf",
+   "position": [
+    -0.1,
+    0.33999999999999997,
+    0.036
+   ],
+   "quaternion": [
+    0.003214007369902686,
+    -0.0031465874499047274,
+    1.0113257559693789e-05,
+    0.9999898844697223
+   ],
+   "joint_limits": {
+    "joint1": [
+     -2.72322273715,
+     2.71277726285
+    ],
+    "joint2": [
+     -0.1,
+     3.24
+    ],
+    "joint3": [
+     -3.067,
+     0.1
+    ],
+    "joint4": [
+     -1.8450000000000002,
+     1.8450000000000002
+    ],
+    "joint5": [
+     -1.32,
+     1.32
+    ],
+    "joint6": [
+     -2.1944,
+     2.1944
+    ],
+    "joint7": [
+     0.0,
+     0.05
+    ],
+    "joint8": [
+     -0.05,
+     0.0
+    ]
+   },
+   "joint_dynamics": {
+    "joint1": {
+     "armature": 0.1,
+     "damping": 0.1,
+     "frictionloss": 0.0,
+     "limit_solref": [
+      0.02,
+      1.0
+     ],
+     "limit_solimp": [
+      0.9,
+      0.95,
+      0.001,
+      0.5,
+      2.0
+     ]
+    },
+    "joint2": {
+     "armature": 0.1,
+     "damping": 0.1,
+     "frictionloss": 0.0,
+     "limit_solref": [
+      0.02,
+      1.0
+     ],
+     "limit_solimp": [
+      0.9,
+      0.95,
+      0.001,
+      0.5,
+      2.0
+     ]
+    },
+    "joint3": {
+     "armature": 0.1,
+     "damping": 0.1,
+     "frictionloss": 0.0,
+     "limit_solref": [
+      0.02,
+      1.0
+     ],
+     "limit_solimp": [
+      0.9,
+      0.95,
+      0.001,
+      0.5,
+      2.0
+     ]
+    },
+    "joint4": {
+     "armature": 0.05,
+     "damping": 0.1,
+     "frictionloss": 0.0,
+     "limit_solref": [
+      0.02,
+      1.0
+     ],
+     "limit_solimp": [
+      0.9,
+      0.95,
+      0.001,
+      0.5,
+      2.0
+     ]
+    },
+    "joint5": {
+     "armature": 0.05,
+     "damping": 0.1,
+     "frictionloss": 0.0,
+     "limit_solref": [
+      0.02,
+      1.0
+     ],
+     "limit_solimp": [
+      0.9,
+      0.95,
+      0.001,
+      0.5,
+      2.0
+     ]
+    },
+    "joint6": {
+     "armature": 0.05,
+     "damping": 0.1,
+     "frictionloss": 0.0,
+     "limit_solref": [
+      0.02,
+      1.0
+     ],
+     "limit_solimp": [
+      0.9,
+      0.95,
+      0.001,
+      0.5,
+      2.0
+     ]
+    },
+    "joint7": {
+     "armature": 0.01,
+     "damping": 15.0,
+     "frictionloss": 0.0,
+     "limit_solref": [
+      0.02,
+      1.0
+     ],
+     "limit_solimp": [
+      0.9,
+      0.95,
+      0.001,
+      0.5,
+      2.0
+     ]
+    },
+    "joint8": {
+     "armature": 0.01,
+     "damping": 15.0,
+     "frictionloss": 0.0,
+     "limit_solref": [
+      0.02,
+      1.0
+     ],
+     "limit_solimp": [
+      0.9,
+      0.95,
+      0.001,
+      0.5,
+      2.0
+     ]
+    }
+   },
+   "joint_actuation": {
+    "joint1": {
+     "kp": 3000.0,
+     "kd": 40.0,
+     "effort_limit": 32
+    },
+    "joint2": {
+     "kp": 3000.0,
+     "kd": 40.0,
+     "effort_limit": 32
+    },
+    "joint3": {
+     "kp": 3000.0,
+     "kd": 40.0,
+     "effort_limit": 32
+    },
+    "joint4": {
+     "kp": 1500.0,
+     "kd": 18.0,
+     "effort_limit": 13
+    },
+    "joint5": {
+     "kp": 1500.0,
+     "kd": 18.0,
+     "effort_limit": 13
+    },
+    "joint6": {
+     "kp": 1500.0,
+     "kd": 18.0,
+     "effort_limit": 13
+    },
+    "joint7": {
+     "kp": 2000.0,
+     "kd": 0.0,
+     "effort_limit": 15.0
+    },
+    "joint8": {
+     "kp": 0.0,
+     "kd": 0.0,
+     "effort_limit": 15.0
+    }
+   },
+   "joint_mimic": {
+    "joint8": {
+     "joint": "joint7",
+     "multiplier": -1.0,
+     "offset": 0.0,
+     "solref": [
+      0.002,
+      1.0
+     ],
+     "solimp": [
+      0.9,
+      0.95,
+      0.001,
+      0.5,
+      2.0
+     ]
+    }
+   },
+   "gravity_compensation": {
+    "base_link": 1.0,
+    "link1": 1.0,
+    "link2": 1.0,
+    "link3": 1.0,
+    "link4": 1.0,
+    "link5": 1.0,
+    "link6": 1.0,
+    "gripper_base": 1.0,
+    "link7": 1.0,
+    "link8": 1.0
+   },
+   "collision_materials": {
+    "base_link": [
+     {
+      "name": "left_base_link_0",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_base_link_1",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_base_link_2",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_base_link_3",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_base_link_4",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_base_link_5",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_base_link_6",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_base_link_7",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_base_link_8",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_base_link_9",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_base_link_10",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_base_link_11",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     }
+    ],
+    "link1": [
+     {
+      "name": "left_link1_0",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link1_1",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link1_2",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link1_3",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link1_4",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link1_5",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link1_6",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link1_7",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link1_8",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link1_9",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link1_10",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link1_11",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     }
+    ],
+    "link2": [
+     {
+      "name": "left_link2_0",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link2_1",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link2_2",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link2_3",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link2_4",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link2_5",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link2_6",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link2_7",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link2_8",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link2_9",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link2_10",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link2_11",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     }
+    ],
+    "link3": [
+     {
+      "name": "left_link3_0",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link3_1",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link3_2",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link3_3",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link3_4",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link3_5",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link3_6",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link3_7",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link3_8",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link3_9",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link3_10",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link3_11",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     }
+    ],
+    "link4": [
+     {
+      "name": "left_link4_0",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link4_1",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link4_2",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link4_3",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link4_4",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link4_5",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link4_6",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link4_7",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link4_8",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link4_9",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link4_10",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link4_11",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     }
+    ],
+    "link5": [
+     {
+      "name": "left_link5_0",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link5_1",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link5_2",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link5_3",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link5_4",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link5_5",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link5_6",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link5_7",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link5_8",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link5_9",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link5_10",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link5_11",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     }
+    ],
+    "link6": [
+     {
+      "name": "left_link6_0",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link6_1",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link6_2",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link6_3",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link6_4",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link6_5",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link6_6",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link6_7",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link6_8",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link6_9",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link6_10",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link6_11",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     }
+    ],
+    "gripper_base": [
+     {
+      "name": "left_gripper_base_0",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_gripper_base_1",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_gripper_base_2",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_gripper_base_3",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_gripper_base_4",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_gripper_base_5",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_gripper_base_6",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_gripper_base_7",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_gripper_base_8",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_gripper_base_9",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_gripper_base_10",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_gripper_base_11",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_gripper_base_12",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_gripper_base_13",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_gripper_base_14",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_gripper_base_15",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_gripper_base_16",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_gripper_base_17",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_gripper_base_18",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_gripper_base_19",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_gripper_base_20",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_gripper_base_21",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_gripper_base_22",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_gripper_base_23",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     }
+    ],
+    "link7": [
+     {
+      "name": "left_link7_0",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link7_1",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link7_2",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link7_3",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link7_4",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link7_5",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link7_6",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link7_7",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link7_8",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link7_9",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link7_10",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link7_11",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link7_12",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link7_13",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link7_14",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link7_15",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     }
+    ],
+    "link8": [
+     {
+      "name": "left_link8_0",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link8_1",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link8_2",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link8_3",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link8_4",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link8_5",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link8_6",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link8_7",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link8_8",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link8_9",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link8_10",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link8_11",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link8_12",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link8_13",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link8_14",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "left_link8_15",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     }
+    ]
+   },
+   "collision_hull_vertices": {
+    "base_link": 894,
+    "link1": 627,
+    "link2": 434,
+    "link3": 483,
+    "link4": 1024,
+    "link5": 933,
+    "link6": 74,
+    "gripper_base": 315,
+    "link7": 346,
+    "link8": 346
+   },
+   "visual_overrides": {
+    "link6": {
+     "parts": [
+      {
+       "path": "tasks/r4/real-replay-v1/robot/left-link6.glb",
+       "sha256": "a9060de121d72eee83c474455c6182341e247f56ad1564b20c9d66d410b6a6b9",
+       "material_sources": [
+        {
+         "path": "robot/piper/rig-gripper/link6-0.glb",
+         "sha256": "486dd575c0fdf4e48511336e2685560721527639e2ba78a33d922ac623c08fbd"
+        }
+       ],
+       "material_recipe_sha256": "763cabd27ebe4b84c160206d025c0b6d89fc48dc291644d5054f9b7838e581c4"
+      }
+     ]
+    },
+    "gripper_base": {
+     "parts": [
+      {
+       "path": "tasks/r4/real-replay-v1/robot/left-gripper_base-material-0.glb",
+       "sha256": "4d2a743aab01a01df95637acfa93ff46849a4c9e3c2a638dcbfe82953e365731",
+       "material_sources": [
+        {
+         "path": "robot/piper/rig-gripper/gripper_base-0.glb",
+         "sha256": "4e12b62af7cd11ea0f12e66c3265f39a9fb2a56a1ece769eeceab81459488b5e"
+        },
+        {
+         "path": "robot/piper/rig-gripper/gripper_base-1.glb",
+         "sha256": "a16072c1f2abaae8773ab891a1533585174fa46e83ed60929b28317695c7b9ae"
+        },
+        {
+         "path": "robot/piper/rig-gripper/gripper_base-2.glb",
+         "sha256": "88574596676b6e720ed0e1f6ffdd93df70ea407c1cab3162dd3841e175b9058f"
+        },
+        {
+         "path": "robot/piper/rig-gripper/gripper_base-3.glb",
+         "sha256": "90c98403479efa1612ff04de49954dd1af3b81c2bcd774a5a12c529c82af93b7"
+        }
+       ],
+       "material_recipe_sha256": "198043dc9ac2f32a3ed4e7fa4cb50f58755d62f9a8a6909b66b271268525457b"
+      },
+      {
+       "path": "tasks/r4/real-replay-v1/robot/left-gripper_base-material-1.glb",
+       "sha256": "691772d439e98c040233baebcda468d9069a3a1f4790108bd10f447c21a6f081",
+       "material_sources": [
+        {
+         "path": "robot/piper/rig-gripper/gripper_base-0.glb",
+         "sha256": "4e12b62af7cd11ea0f12e66c3265f39a9fb2a56a1ece769eeceab81459488b5e"
+        },
+        {
+         "path": "robot/piper/rig-gripper/gripper_base-1.glb",
+         "sha256": "a16072c1f2abaae8773ab891a1533585174fa46e83ed60929b28317695c7b9ae"
+        },
+        {
+         "path": "robot/piper/rig-gripper/gripper_base-2.glb",
+         "sha256": "88574596676b6e720ed0e1f6ffdd93df70ea407c1cab3162dd3841e175b9058f"
+        },
+        {
+         "path": "robot/piper/rig-gripper/gripper_base-3.glb",
+         "sha256": "90c98403479efa1612ff04de49954dd1af3b81c2bcd774a5a12c529c82af93b7"
+        }
+       ],
+       "material_recipe_sha256": "198043dc9ac2f32a3ed4e7fa4cb50f58755d62f9a8a6909b66b271268525457b"
+      }
+     ]
+    },
+    "link7": {
+     "parts": [
+      {
+       "path": "tasks/r4/real-replay-v1/robot/left-link7-material-0.glb",
+       "sha256": "ad1dec39d3c36c000e2ce5d13d69c1cc32dadc65102eabe7687cd4a3ba0333f6",
+       "material_sources": [
+        {
+         "path": "robot/piper/rig-gripper/link7-0.glb",
+         "sha256": "37a3528ac7b283917fd795e20ef9812f9cf03fb547a46cc90bf74c59edc01dc6"
+        },
+        {
+         "path": "robot/piper/rig-gripper/link7-1.glb",
+         "sha256": "78edb972af22fca7865196cc9b29ff93934cad2f00f358743cbb473ad2b9bc78"
+        },
+        {
+         "path": "robot/piper/rig-gripper/link7-2.glb",
+         "sha256": "c5e14d85880fdc30b28adcff57e3897a7b8c4d97e67ed632c2591370c7f85c59"
+        }
+       ],
+       "material_recipe_sha256": "f5c5267522abee6247552e64902b7fa6fa6a127f79e4e5f314b3a6f51c81697e"
+      },
+      {
+       "path": "tasks/r4/real-replay-v1/robot/left-link7-material-1.glb",
+       "sha256": "1502344ec8fd249ee9bc5ede9df3bf8bad6b3972cbafe9cf2cea9ef6633c57da",
+       "material_sources": [
+        {
+         "path": "robot/piper/rig-gripper/link7-0.glb",
+         "sha256": "37a3528ac7b283917fd795e20ef9812f9cf03fb547a46cc90bf74c59edc01dc6"
+        },
+        {
+         "path": "robot/piper/rig-gripper/link7-1.glb",
+         "sha256": "78edb972af22fca7865196cc9b29ff93934cad2f00f358743cbb473ad2b9bc78"
+        },
+        {
+         "path": "robot/piper/rig-gripper/link7-2.glb",
+         "sha256": "c5e14d85880fdc30b28adcff57e3897a7b8c4d97e67ed632c2591370c7f85c59"
+        }
+       ],
+       "material_recipe_sha256": "f5c5267522abee6247552e64902b7fa6fa6a127f79e4e5f314b3a6f51c81697e"
+      },
+      {
+       "path": "tasks/r4/real-replay-v1/robot/left-link7-material-2.glb",
+       "sha256": "b1f722e4af3f23dabaab4d546c7165a003a756d817f6be5a0f8206c12f92b38b",
+       "material_sources": [
+        {
+         "path": "robot/piper/rig-gripper/link7-0.glb",
+         "sha256": "37a3528ac7b283917fd795e20ef9812f9cf03fb547a46cc90bf74c59edc01dc6"
+        },
+        {
+         "path": "robot/piper/rig-gripper/link7-1.glb",
+         "sha256": "78edb972af22fca7865196cc9b29ff93934cad2f00f358743cbb473ad2b9bc78"
+        },
+        {
+         "path": "robot/piper/rig-gripper/link7-2.glb",
+         "sha256": "c5e14d85880fdc30b28adcff57e3897a7b8c4d97e67ed632c2591370c7f85c59"
+        }
+       ],
+       "material_recipe_sha256": "f5c5267522abee6247552e64902b7fa6fa6a127f79e4e5f314b3a6f51c81697e"
+      }
+     ]
+    },
+    "link8": {
+     "parts": [
+      {
+       "path": "tasks/r4/real-replay-v1/robot/left-link8-material-0.glb",
+       "sha256": "ad1dec39d3c36c000e2ce5d13d69c1cc32dadc65102eabe7687cd4a3ba0333f6",
+       "material_sources": [
+        {
+         "path": "robot/piper/rig-gripper/link8-0.glb",
+         "sha256": "90cd47ba505b11be7979b856585ef61dc3daae02df3541f2a7c4adcb1029b868"
+        },
+        {
+         "path": "robot/piper/rig-gripper/link8-1.glb",
+         "sha256": "72f6696c29419964c825de193b81dd0c3fd94ddcc5d5ece152389af2b2475458"
+        },
+        {
+         "path": "robot/piper/rig-gripper/link8-2.glb",
+         "sha256": "55f9a62eef03c6750f3776c5897e6497b7df3df2534482324a4ea7d551dcb966"
+        }
+       ],
+       "material_recipe_sha256": "dfe71341a2bcca10cef4191c44e37b1a6d4a2d00599bfa0f88c5192a18bc1886"
+      },
+      {
+       "path": "tasks/r4/real-replay-v1/robot/left-link8-material-1.glb",
+       "sha256": "1502344ec8fd249ee9bc5ede9df3bf8bad6b3972cbafe9cf2cea9ef6633c57da",
+       "material_sources": [
+        {
+         "path": "robot/piper/rig-gripper/link8-0.glb",
+         "sha256": "90cd47ba505b11be7979b856585ef61dc3daae02df3541f2a7c4adcb1029b868"
+        },
+        {
+         "path": "robot/piper/rig-gripper/link8-1.glb",
+         "sha256": "72f6696c29419964c825de193b81dd0c3fd94ddcc5d5ece152389af2b2475458"
+        },
+        {
+         "path": "robot/piper/rig-gripper/link8-2.glb",
+         "sha256": "55f9a62eef03c6750f3776c5897e6497b7df3df2534482324a4ea7d551dcb966"
+        }
+       ],
+       "material_recipe_sha256": "dfe71341a2bcca10cef4191c44e37b1a6d4a2d00599bfa0f88c5192a18bc1886"
+      },
+      {
+       "path": "tasks/r4/real-replay-v1/robot/left-link8-material-2.glb",
+       "sha256": "b1f722e4af3f23dabaab4d546c7165a003a756d817f6be5a0f8206c12f92b38b",
+       "material_sources": [
+        {
+         "path": "robot/piper/rig-gripper/link8-0.glb",
+         "sha256": "90cd47ba505b11be7979b856585ef61dc3daae02df3541f2a7c4adcb1029b868"
+        },
+        {
+         "path": "robot/piper/rig-gripper/link8-1.glb",
+         "sha256": "72f6696c29419964c825de193b81dd0c3fd94ddcc5d5ece152389af2b2475458"
+        },
+        {
+         "path": "robot/piper/rig-gripper/link8-2.glb",
+         "sha256": "55f9a62eef03c6750f3776c5897e6497b7df3df2534482324a4ea7d551dcb966"
+        }
+       ],
+       "material_recipe_sha256": "dfe71341a2bcca10cef4191c44e37b1a6d4a2d00599bfa0f88c5192a18bc1886"
+      }
+     ]
+    }
+   }
+  },
+  "right": {
+   "urdf": "tasks/r4/real-replay-v1/robot/right.urdf",
+   "position": [
+    -0.077560204494,
+    -0.26643446181999997,
+    0.03221430509499999
+   ],
+   "quaternion": [
+    -0.002179632982907399,
+    -0.003727894209841621,
+    0.013086530209444024,
+    0.9999050428575191
+   ],
+   "joint_limits": {
+    "joint1": [
+     -2.74504157072,
+     2.69095842928
+    ],
+    "joint2": [
+     -0.111985528766,
+     3.2280144712300003
+    ],
+    "joint3": [
+     -3.05579222782,
+     0.1112077721823
+    ],
+    "joint4": [
+     -1.85276278127,
+     1.8372372187300001
+    ],
+    "joint5": [
+     -1.30821380155,
+     1.3317861984500001
+    ],
+    "joint6": [
+     -2.19939540782,
+     2.1894045921800003
+    ],
+    "joint7": [
+     0.0,
+     0.05
+    ],
+    "joint8": [
+     -0.05,
+     0.0
+    ]
+   },
+   "joint_dynamics": {
+    "joint1": {
+     "armature": 0.1,
+     "damping": 0.1,
+     "frictionloss": 0.0,
+     "limit_solref": [
+      0.02,
+      1.0
+     ],
+     "limit_solimp": [
+      0.9,
+      0.95,
+      0.001,
+      0.5,
+      2.0
+     ]
+    },
+    "joint2": {
+     "armature": 0.1,
+     "damping": 0.1,
+     "frictionloss": 0.0,
+     "limit_solref": [
+      0.02,
+      1.0
+     ],
+     "limit_solimp": [
+      0.9,
+      0.95,
+      0.001,
+      0.5,
+      2.0
+     ]
+    },
+    "joint3": {
+     "armature": 0.1,
+     "damping": 0.1,
+     "frictionloss": 0.0,
+     "limit_solref": [
+      0.02,
+      1.0
+     ],
+     "limit_solimp": [
+      0.9,
+      0.95,
+      0.001,
+      0.5,
+      2.0
+     ]
+    },
+    "joint4": {
+     "armature": 0.05,
+     "damping": 0.1,
+     "frictionloss": 0.0,
+     "limit_solref": [
+      0.02,
+      1.0
+     ],
+     "limit_solimp": [
+      0.9,
+      0.95,
+      0.001,
+      0.5,
+      2.0
+     ]
+    },
+    "joint5": {
+     "armature": 0.05,
+     "damping": 0.1,
+     "frictionloss": 0.0,
+     "limit_solref": [
+      0.02,
+      1.0
+     ],
+     "limit_solimp": [
+      0.9,
+      0.95,
+      0.001,
+      0.5,
+      2.0
+     ]
+    },
+    "joint6": {
+     "armature": 0.05,
+     "damping": 0.1,
+     "frictionloss": 0.0,
+     "limit_solref": [
+      0.02,
+      1.0
+     ],
+     "limit_solimp": [
+      0.9,
+      0.95,
+      0.001,
+      0.5,
+      2.0
+     ]
+    },
+    "joint7": {
+     "armature": 0.01,
+     "damping": 15.0,
+     "frictionloss": 0.0,
+     "limit_solref": [
+      0.02,
+      1.0
+     ],
+     "limit_solimp": [
+      0.9,
+      0.95,
+      0.001,
+      0.5,
+      2.0
+     ]
+    },
+    "joint8": {
+     "armature": 0.01,
+     "damping": 15.0,
+     "frictionloss": 0.0,
+     "limit_solref": [
+      0.02,
+      1.0
+     ],
+     "limit_solimp": [
+      0.9,
+      0.95,
+      0.001,
+      0.5,
+      2.0
+     ]
+    }
+   },
+   "joint_actuation": {
+    "joint1": {
+     "kp": 3000.0,
+     "kd": 40.0,
+     "effort_limit": 32
+    },
+    "joint2": {
+     "kp": 3000.0,
+     "kd": 40.0,
+     "effort_limit": 32
+    },
+    "joint3": {
+     "kp": 3000.0,
+     "kd": 40.0,
+     "effort_limit": 32
+    },
+    "joint4": {
+     "kp": 1500.0,
+     "kd": 18.0,
+     "effort_limit": 13
+    },
+    "joint5": {
+     "kp": 1500.0,
+     "kd": 18.0,
+     "effort_limit": 13
+    },
+    "joint6": {
+     "kp": 1500.0,
+     "kd": 18.0,
+     "effort_limit": 13
+    },
+    "joint7": {
+     "kp": 2000.0,
+     "kd": 0.0,
+     "effort_limit": 15.0
+    },
+    "joint8": {
+     "kp": 0.0,
+     "kd": 0.0,
+     "effort_limit": 15.0
+    }
+   },
+   "joint_mimic": {
+    "joint8": {
+     "joint": "joint7",
+     "multiplier": -1.0,
+     "offset": 0.0,
+     "solref": [
+      0.002,
+      1.0
+     ],
+     "solimp": [
+      0.9,
+      0.95,
+      0.001,
+      0.5,
+      2.0
+     ]
+    }
+   },
+   "gravity_compensation": {
+    "base_link": 1.0,
+    "link1": 1.0,
+    "link2": 1.0,
+    "link3": 1.0,
+    "link4": 1.0,
+    "link5": 1.0,
+    "link6": 1.0,
+    "gripper_base": 1.0,
+    "link7": 1.0,
+    "link8": 1.0
+   },
+   "collision_materials": {
+    "base_link": [
+     {
+      "name": "right_base_link_0",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_base_link_1",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_base_link_2",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_base_link_3",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_base_link_4",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_base_link_5",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_base_link_6",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_base_link_7",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_base_link_8",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_base_link_9",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_base_link_10",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_base_link_11",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     }
+    ],
+    "link1": [
+     {
+      "name": "right_link1_0",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link1_1",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link1_2",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link1_3",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link1_4",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link1_5",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link1_6",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link1_7",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link1_8",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link1_9",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link1_10",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link1_11",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     }
+    ],
+    "link2": [
+     {
+      "name": "right_link2_0",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link2_1",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link2_2",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link2_3",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link2_4",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link2_5",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link2_6",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link2_7",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link2_8",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link2_9",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link2_10",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link2_11",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     }
+    ],
+    "link3": [
+     {
+      "name": "right_link3_0",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link3_1",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link3_2",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link3_3",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link3_4",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link3_5",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link3_6",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link3_7",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link3_8",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link3_9",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link3_10",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link3_11",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     }
+    ],
+    "link4": [
+     {
+      "name": "right_link4_0",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link4_1",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link4_2",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link4_3",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link4_4",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link4_5",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link4_6",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link4_7",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link4_8",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link4_9",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link4_10",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link4_11",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     }
+    ],
+    "link5": [
+     {
+      "name": "right_link5_0",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link5_1",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link5_2",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link5_3",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link5_4",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link5_5",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link5_6",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link5_7",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link5_8",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link5_9",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link5_10",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link5_11",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     }
+    ],
+    "link6": [
+     {
+      "name": "right_link6_0",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link6_1",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link6_2",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link6_3",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link6_4",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link6_5",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link6_6",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link6_7",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link6_8",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link6_9",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link6_10",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link6_11",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     }
+    ],
+    "gripper_base": [
+     {
+      "name": "right_gripper_base_0",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_gripper_base_1",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_gripper_base_2",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_gripper_base_3",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_gripper_base_4",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_gripper_base_5",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_gripper_base_6",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_gripper_base_7",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_gripper_base_8",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_gripper_base_9",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_gripper_base_10",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_gripper_base_11",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_gripper_base_12",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_gripper_base_13",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_gripper_base_14",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_gripper_base_15",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_gripper_base_16",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_gripper_base_17",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_gripper_base_18",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_gripper_base_19",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_gripper_base_20",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_gripper_base_21",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_gripper_base_22",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_gripper_base_23",
+      "condim": 3,
+      "friction": [
+       0.6,
+       0.005,
+       0.0001
+      ],
+      "solref": [
+       0.02,
+       1.0
+      ],
+      "solimp": [
+       0.9,
+       0.95,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     }
+    ],
+    "link7": [
+     {
+      "name": "right_link7_0",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link7_1",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link7_2",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link7_3",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link7_4",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link7_5",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link7_6",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link7_7",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link7_8",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link7_9",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link7_10",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link7_11",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link7_12",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link7_13",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link7_14",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link7_15",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     }
+    ],
+    "link8": [
+     {
+      "name": "right_link8_0",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link8_1",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link8_2",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link8_3",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link8_4",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link8_5",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link8_6",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link8_7",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link8_8",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link8_9",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link8_10",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link8_11",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link8_12",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link8_13",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link8_14",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     },
+     {
+      "name": "right_link8_15",
+      "condim": 4,
+      "friction": [
+       1.0,
+       0.02,
+       0.001
+      ],
+      "solref": [
+       0.004,
+       1.0
+      ],
+      "solimp": [
+       0.95,
+       0.99,
+       0.001,
+       0.5,
+       2.0
+      ],
+      "margin": 0.0,
+      "gap": 0.0,
+      "priority": 0,
+      "solmix": 1.0
+     }
+    ]
+   },
+   "collision_hull_vertices": {
+    "base_link": 894,
+    "link1": 627,
+    "link2": 434,
+    "link3": 483,
+    "link4": 1024,
+    "link5": 933,
+    "link6": 74,
+    "gripper_base": 315,
+    "link7": 346,
+    "link8": 346
+   },
+   "visual_overrides": {
+    "link6": {
+     "parts": [
+      {
+       "path": "tasks/r4/real-replay-v1/robot/right-link6.glb",
+       "sha256": "0ca25319196f293855d45163628cc16f5c8866750a647058b154e577a1e22e25",
+       "material_sources": [
+        {
+         "path": "robot/piper/rig-gripper/link6-0.glb",
+         "sha256": "486dd575c0fdf4e48511336e2685560721527639e2ba78a33d922ac623c08fbd"
+        }
+       ],
+       "material_recipe_sha256": "763cabd27ebe4b84c160206d025c0b6d89fc48dc291644d5054f9b7838e581c4"
+      }
+     ]
+    },
+    "gripper_base": {
+     "parts": [
+      {
+       "path": "tasks/r4/real-replay-v1/robot/right-gripper_base-material-0.glb",
+       "sha256": "4d2a743aab01a01df95637acfa93ff46849a4c9e3c2a638dcbfe82953e365731",
+       "material_sources": [
+        {
+         "path": "robot/piper/rig-gripper/gripper_base-0.glb",
+         "sha256": "4e12b62af7cd11ea0f12e66c3265f39a9fb2a56a1ece769eeceab81459488b5e"
+        },
+        {
+         "path": "robot/piper/rig-gripper/gripper_base-1.glb",
+         "sha256": "a16072c1f2abaae8773ab891a1533585174fa46e83ed60929b28317695c7b9ae"
+        },
+        {
+         "path": "robot/piper/rig-gripper/gripper_base-2.glb",
+         "sha256": "88574596676b6e720ed0e1f6ffdd93df70ea407c1cab3162dd3841e175b9058f"
+        },
+        {
+         "path": "robot/piper/rig-gripper/gripper_base-3.glb",
+         "sha256": "90c98403479efa1612ff04de49954dd1af3b81c2bcd774a5a12c529c82af93b7"
+        }
+       ],
+       "material_recipe_sha256": "198043dc9ac2f32a3ed4e7fa4cb50f58755d62f9a8a6909b66b271268525457b"
+      },
+      {
+       "path": "tasks/r4/real-replay-v1/robot/right-gripper_base-material-1.glb",
+       "sha256": "691772d439e98c040233baebcda468d9069a3a1f4790108bd10f447c21a6f081",
+       "material_sources": [
+        {
+         "path": "robot/piper/rig-gripper/gripper_base-0.glb",
+         "sha256": "4e12b62af7cd11ea0f12e66c3265f39a9fb2a56a1ece769eeceab81459488b5e"
+        },
+        {
+         "path": "robot/piper/rig-gripper/gripper_base-1.glb",
+         "sha256": "a16072c1f2abaae8773ab891a1533585174fa46e83ed60929b28317695c7b9ae"
+        },
+        {
+         "path": "robot/piper/rig-gripper/gripper_base-2.glb",
+         "sha256": "88574596676b6e720ed0e1f6ffdd93df70ea407c1cab3162dd3841e175b9058f"
+        },
+        {
+         "path": "robot/piper/rig-gripper/gripper_base-3.glb",
+         "sha256": "90c98403479efa1612ff04de49954dd1af3b81c2bcd774a5a12c529c82af93b7"
+        }
+       ],
+       "material_recipe_sha256": "198043dc9ac2f32a3ed4e7fa4cb50f58755d62f9a8a6909b66b271268525457b"
+      }
+     ]
+    },
+    "link7": {
+     "parts": [
+      {
+       "path": "tasks/r4/real-replay-v1/robot/right-link7-material-0.glb",
+       "sha256": "ad1dec39d3c36c000e2ce5d13d69c1cc32dadc65102eabe7687cd4a3ba0333f6",
+       "material_sources": [
+        {
+         "path": "robot/piper/rig-gripper/link7-0.glb",
+         "sha256": "37a3528ac7b283917fd795e20ef9812f9cf03fb547a46cc90bf74c59edc01dc6"
+        },
+        {
+         "path": "robot/piper/rig-gripper/link7-1.glb",
+         "sha256": "78edb972af22fca7865196cc9b29ff93934cad2f00f358743cbb473ad2b9bc78"
+        },
+        {
+         "path": "robot/piper/rig-gripper/link7-2.glb",
+         "sha256": "c5e14d85880fdc30b28adcff57e3897a7b8c4d97e67ed632c2591370c7f85c59"
+        }
+       ],
+       "material_recipe_sha256": "f5c5267522abee6247552e64902b7fa6fa6a127f79e4e5f314b3a6f51c81697e"
+      },
+      {
+       "path": "tasks/r4/real-replay-v1/robot/right-link7-material-1.glb",
+       "sha256": "1502344ec8fd249ee9bc5ede9df3bf8bad6b3972cbafe9cf2cea9ef6633c57da",
+       "material_sources": [
+        {
+         "path": "robot/piper/rig-gripper/link7-0.glb",
+         "sha256": "37a3528ac7b283917fd795e20ef9812f9cf03fb547a46cc90bf74c59edc01dc6"
+        },
+        {
+         "path": "robot/piper/rig-gripper/link7-1.glb",
+         "sha256": "78edb972af22fca7865196cc9b29ff93934cad2f00f358743cbb473ad2b9bc78"
+        },
+        {
+         "path": "robot/piper/rig-gripper/link7-2.glb",
+         "sha256": "c5e14d85880fdc30b28adcff57e3897a7b8c4d97e67ed632c2591370c7f85c59"
+        }
+       ],
+       "material_recipe_sha256": "f5c5267522abee6247552e64902b7fa6fa6a127f79e4e5f314b3a6f51c81697e"
+      },
+      {
+       "path": "tasks/r4/real-replay-v1/robot/right-link7-material-2.glb",
+       "sha256": "b1f722e4af3f23dabaab4d546c7165a003a756d817f6be5a0f8206c12f92b38b",
+       "material_sources": [
+        {
+         "path": "robot/piper/rig-gripper/link7-0.glb",
+         "sha256": "37a3528ac7b283917fd795e20ef9812f9cf03fb547a46cc90bf74c59edc01dc6"
+        },
+        {
+         "path": "robot/piper/rig-gripper/link7-1.glb",
+         "sha256": "78edb972af22fca7865196cc9b29ff93934cad2f00f358743cbb473ad2b9bc78"
+        },
+        {
+         "path": "robot/piper/rig-gripper/link7-2.glb",
+         "sha256": "c5e14d85880fdc30b28adcff57e3897a7b8c4d97e67ed632c2591370c7f85c59"
+        }
+       ],
+       "material_recipe_sha256": "f5c5267522abee6247552e64902b7fa6fa6a127f79e4e5f314b3a6f51c81697e"
+      }
+     ]
+    },
+    "link8": {
+     "parts": [
+      {
+       "path": "tasks/r4/real-replay-v1/robot/right-link8-material-0.glb",
+       "sha256": "ad1dec39d3c36c000e2ce5d13d69c1cc32dadc65102eabe7687cd4a3ba0333f6",
+       "material_sources": [
+        {
+         "path": "robot/piper/rig-gripper/link8-0.glb",
+         "sha256": "90cd47ba505b11be7979b856585ef61dc3daae02df3541f2a7c4adcb1029b868"
+        },
+        {
+         "path": "robot/piper/rig-gripper/link8-1.glb",
+         "sha256": "72f6696c29419964c825de193b81dd0c3fd94ddcc5d5ece152389af2b2475458"
+        },
+        {
+         "path": "robot/piper/rig-gripper/link8-2.glb",
+         "sha256": "55f9a62eef03c6750f3776c5897e6497b7df3df2534482324a4ea7d551dcb966"
+        }
+       ],
+       "material_recipe_sha256": "dfe71341a2bcca10cef4191c44e37b1a6d4a2d00599bfa0f88c5192a18bc1886"
+      },
+      {
+       "path": "tasks/r4/real-replay-v1/robot/right-link8-material-1.glb",
+       "sha256": "1502344ec8fd249ee9bc5ede9df3bf8bad6b3972cbafe9cf2cea9ef6633c57da",
+       "material_sources": [
+        {
+         "path": "robot/piper/rig-gripper/link8-0.glb",
+         "sha256": "90cd47ba505b11be7979b856585ef61dc3daae02df3541f2a7c4adcb1029b868"
+        },
+        {
+         "path": "robot/piper/rig-gripper/link8-1.glb",
+         "sha256": "72f6696c29419964c825de193b81dd0c3fd94ddcc5d5ece152389af2b2475458"
+        },
+        {
+         "path": "robot/piper/rig-gripper/link8-2.glb",
+         "sha256": "55f9a62eef03c6750f3776c5897e6497b7df3df2534482324a4ea7d551dcb966"
+        }
+       ],
+       "material_recipe_sha256": "dfe71341a2bcca10cef4191c44e37b1a6d4a2d00599bfa0f88c5192a18bc1886"
+      },
+      {
+       "path": "tasks/r4/real-replay-v1/robot/right-link8-material-2.glb",
+       "sha256": "b1f722e4af3f23dabaab4d546c7165a003a756d817f6be5a0f8206c12f92b38b",
+       "material_sources": [
+        {
+         "path": "robot/piper/rig-gripper/link8-0.glb",
+         "sha256": "90cd47ba505b11be7979b856585ef61dc3daae02df3541f2a7c4adcb1029b868"
+        },
+        {
+         "path": "robot/piper/rig-gripper/link8-1.glb",
+         "sha256": "72f6696c29419964c825de193b81dd0c3fd94ddcc5d5ece152389af2b2475458"
+        },
+        {
+         "path": "robot/piper/rig-gripper/link8-2.glb",
+         "sha256": "55f9a62eef03c6750f3776c5897e6497b7df3df2534482324a4ea7d551dcb966"
+        }
+       ],
+       "material_recipe_sha256": "dfe71341a2bcca10cef4191c44e37b1a6d4a2d00599bfa0f88c5192a18bc1886"
+      }
+     ]
+    }
+   }
+  }
+ },
+ "cameras": {
+  "top": {
+   "id": "top",
+   "model": "RealSense D435i",
+   "serial": "261722070761",
+   "width": 1280,
+   "height": 720,
+   "near_clip": 0.001,
+   "far_clip": 100.0,
+   "streams": [
+    "rgb",
+    "depth"
+   ],
+   "camera_to_world": [
+    [
+     0.040049269747143734,
+     -0.9493590264257017,
+     0.31163038192186,
+     -0.06240499711400001
+    ],
+    [
+     -0.9991896944894592,
+     -0.03930028977742683,
+     0.008685715253871767,
+     0.055327575279999985
+    ],
+    [
+     0.004001302135752727,
+     -0.311725722659286,
+     -0.9501637034815443,
+     0.87462866256
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "mount_body": null,
+   "mount_transform": null,
+   "intrinsics": {
+    "fx": 909.803466796875,
+    "fy": 907.7196044921875,
+    "cx": 650.8604736328125,
+    "cy": 375.8106994628906
+   },
+   "distortion": {
+    "model": 2,
+    "coeffs": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "left": {
+   "id": "left",
+   "model": "RealSense D435i",
+   "serial": "262722074859",
+   "width": 1280,
+   "height": 720,
+   "near_clip": 0.001,
+   "far_clip": 100.0,
+   "streams": [
+    "rgb"
+   ],
+   "mount_body": "left/link6",
+   "mount_transform": [
+    [
+     0.021415488428760072,
+     0.9480795226157688,
+     0.31731151200675545,
+     -0.07210244319999996
+    ],
+    [
+     -0.9994152227030467,
+     0.02876344083722277,
+     -0.01848991889173092,
+     0.005290449307000011
+    ],
+    [
+     -0.02665688437865261,
+     -0.31672998479439746,
+     0.9481410903696577,
+     0.032386529139999995
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "intrinsics": {
+    "fx": 915.6442260742188,
+    "fy": 914.3245239257812,
+    "cx": 644.3760986328125,
+    "cy": 377.396728515625
+   },
+   "distortion": {
+    "model": 2,
+    "coeffs": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "right": {
+   "id": "right",
+   "model": "RealSense D435i",
+   "serial": "262722072080",
+   "width": 1280,
+   "height": 720,
+   "near_clip": 0.001,
+   "far_clip": 100.0,
+   "streams": [
+    "rgb"
+   ],
+   "mount_body": "right/link6",
+   "mount_transform": [
+    [
+     0.0189620200230817,
+     0.9436263415450926,
+     0.33046901418872576,
+     -0.07384305358999994
+    ],
+    [
+     -0.9997732230748158,
+     0.02109965557821993,
+     -0.002882179223337565,
+     0.0008936095488000026
+    ],
+    [
+     -0.00969248261485129,
+     -0.3303394195016764,
+     0.9438124409563885,
+     0.032291054390000004
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "intrinsics": {
+    "fx": 909.093017578125,
+    "fy": 907.2072143554688,
+    "cx": 653.8097534179688,
+    "cy": 375.67572021484375
+   },
+   "distortion": {
+    "model": 2,
+    "coeffs": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "finger_contact": {
+  "total_thickness_m": 0.0008395275518926337,
+  "contact_faces": {
+   "link7": {
+    "vertices_m": [
+     [
+      0.00956002424247381,
+      -0.0003858218683067509,
+      -0.00041976377594631683
+     ],
+     [
+      -0.0025609721973060802,
+      -0.00038280689846497545,
+      -0.00041976377594631683
+     ],
+     [
+      -0.009560457853386639,
+      -0.00038280697932458266,
+      -0.00041976377594631683
+     ],
+     [
+      -0.010324384423891783,
+      -0.0019146803083625527,
+      -0.00041976377594631683
+     ],
+     [
+      -0.011091498723258863,
+      -0.004210999074715531,
+      -0.00041976377594631683
+     ],
+     [
+      -0.012619354742580555,
+      -0.010332489945744112,
+      -0.00041976377594631683
+     ],
+     [
+      -0.01261935426437302,
+      -0.01109390830158374,
+      -0.00041976377594631683
+     ],
+     [
+      -0.012619348995484763,
+      -0.012622782366475177,
+      -0.00041976377594631683
+     ],
+     [
+      0.012622095089188141,
+      -0.012625793997200787,
+      -0.00041976377594631683
+     ],
+     [
+      0.012622100148526771,
+      -0.011093909288419659,
+      -0.00041976377594631683
+     ],
+     [
+      0.012622099999954298,
+      -0.010329480121507782,
+      -0.00041976377594631683
+     ],
+     [
+      0.011091064974352286,
+      -0.004210997968738977,
+      -0.00041976377594631683
+     ],
+     [
+      0.010327133722689548,
+      -0.0019146771365800407,
+      -0.00041976377594631683
+     ]
+    ],
+    "faces": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      0,
+      2,
+      3
+     ],
+     [
+      0,
+      3,
+      4
+     ],
+     [
+      0,
+      4,
+      5
+     ],
+     [
+      0,
+      5,
+      6
+     ],
+     [
+      0,
+      6,
+      7
+     ],
+     [
+      0,
+      7,
+      8
+     ],
+     [
+      0,
+      8,
+      9
+     ],
+     [
+      0,
+      9,
+      10
+     ],
+     [
+      0,
+      10,
+      11
+     ],
+     [
+      0,
+      11,
+      12
+     ]
+    ],
+    "normal_in_finger": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "center_in_finger_m": [
+     -0.00019621946331514282,
+     -0.0062693195581095896,
+     -0.00041976377594631683
+    ],
+    "area_m2": 0.0002826272275320461
+   },
+   "link8": {
+    "vertices_m": [
+     [
+      0.00956002424247381,
+      -0.0003858218683067509,
+      -0.00041976377594631683
+     ],
+     [
+      -0.0025609721973060802,
+      -0.00038280689846497545,
+      -0.00041976377594631683
+     ],
+     [
+      -0.009560457853386639,
+      -0.00038280697932458266,
+      -0.00041976377594631683
+     ],
+     [
+      -0.010324384423891783,
+      -0.0019146803083625527,
+      -0.00041976377594631683
+     ],
+     [
+      -0.011091498723258863,
+      -0.004210999074715531,
+      -0.00041976377594631683
+     ],
+     [
+      -0.012619354742580555,
+      -0.010332489945744112,
+      -0.00041976377594631683
+     ],
+     [
+      -0.01261935426437302,
+      -0.01109390830158374,
+      -0.00041976377594631683
+     ],
+     [
+      -0.012619348995484763,
+      -0.012622782366475177,
+      -0.00041976377594631683
+     ],
+     [
+      0.012622095089188141,
+      -0.012625793997200787,
+      -0.00041976377594631683
+     ],
+     [
+      0.012622100148526771,
+      -0.011093909288419659,
+      -0.00041976377594631683
+     ],
+     [
+      0.012622099999954298,
+      -0.010329480121507782,
+      -0.00041976377594631683
+     ],
+     [
+      0.011091064974352286,
+      -0.004210997968738977,
+      -0.00041976377594631683
+     ],
+     [
+      0.010327133722689548,
+      -0.0019146771365800407,
+      -0.00041976377594631683
+     ]
+    ],
+    "faces": [
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      0,
+      2,
+      3
+     ],
+     [
+      0,
+      3,
+      4
+     ],
+     [
+      0,
+      4,
+      5
+     ],
+     [
+      0,
+      5,
+      6
+     ],
+     [
+      0,
+      6,
+      7
+     ],
+     [
+      0,
+      7,
+      8
+     ],
+     [
+      0,
+      8,
+      9
+     ],
+     [
+      0,
+      9,
+      10
+     ],
+     [
+      0,
+      10,
+      11
+     ],
+     [
+      0,
+      11,
+      12
+     ]
+    ],
+    "normal_in_finger": [
+     0.0,
+     0.0,
+     -1.0
+    ],
+    "center_in_finger_m": [
+     -0.00019621946331514282,
+     -0.0062693195581095896,
+     -0.00041976377594631683
+    ],
+    "area_m2": 0.0002826272275320461
+   }
+  }
+ }
+}

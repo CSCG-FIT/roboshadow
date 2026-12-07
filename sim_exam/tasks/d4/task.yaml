@@ -1,0 +1,154 @@
+# D4 Rotating Buffet — task data. Python: __init__.py (scene build, bowl, food, mat
+# and order-card assets, predicates), mechanism.py (turntable drive with the
+# speed schedule below, food adhesion).
+# Format: docs/task-config.md. Generated views: scenes/*.yaml.
+id: D4
+# Former task ID: salts the random streams and names the published assets
+# (tasks/e3/, goal cards), so layouts and scene_hash match the earlier numbering.
+source_id: E3
+name: Rotating Buffet
+capabilities: [dynamic, vision, long_horizon]
+
+physics:
+  profile: mujoco
+  mujoco_solver: newton
+  solver_iterations: 50
+  robot_contact: {finger_rolling_friction: 0.006}
+
+layout:
+  # Turntable centre on the centreline (y = 0). The bowls ride on a ring
+  # around it, one every 45 degrees from a random phase.
+  turntable_x_m: 0.34
+  bowl_ring_radius_m: 0.15
+  # Inventory is shuffled over the eight bowls each episode. At L3 the ring
+  # carries bowls 0-6; bowl 7, of a random food class, is on the return mat.
+  bowl_foods: [salmon, salmon, tuna, tuna, bun, bun, fruit, fruit]
+  # Food classes (this order) and how the L1 instruction names them; the
+  # order card prints food_names_en.
+  food_names: {salmon: salmon sushi, tuna: tuna sushi, bun: a steamed bun, fruit: a strawberry}
+  food_names_en: {salmon: SALMON SUSHI, tuna: TUNA SUSHI, bun: STEAMED BUN, fruit: STRAWBERRY}
+  # Serving mat (the tray) the ordered bowls are placed on.
+  tray_xy_m: [0.22, 0.37]
+  mat_size_m: [0.18, 0.28, 0.006]
+  # L3 speed schedule, drawn from the episode seed: the turntable holds each
+  # speed (rpm range) for a random interval (interval_s range); with
+  # reverse_probability it turns the other way from interval
+  # reverse_from_interval (counted from 0) on. L1 and L2 turn at their
+  # constant rpm.
+  speed_schedule:
+    intervals: 20
+    interval_s: [8, 15]
+    rpm: [2, 6]
+    reverse_probability: 0.3
+    reverse_from_interval: 2
+  # Local +Y is the printed top. Point it toward world +X, away from the
+  # robot bases, on both sides; swapping card position must not reverse yaw.
+  order_card:
+    size_m: [0.28, 0.20, 0.003]
+    xy_m: [0.42, -0.37]
+    yaw_deg: -90.0
+
+# rpm: turntable speed. turntable_bowls: bowls on the turntable ring.
+# tray_slots_xy_m: tray places of the served bowls, in pickup order.
+# order_kinds and order_quantity specify the sampled order per variant.
+levels:
+  1:
+    label: 2 rpm · 2 bowls of one dish
+    tolerance_m: 0.025
+    tolerance_rad: 0.26
+    timeout_s: 120
+    bonus_s: 40.0
+    time_mode: dynamic
+    substep_ms: 1.0
+    layout:
+      rpm: 2
+      turntable_bowls: 8
+      tray_slots_xy_m: [[0.22, 0.30], [0.22, 0.42]]
+      order_kinds: 1
+      order_quantity: 2
+      side_choices: [left, right]
+      # {count}: order_quantity; {food}: food_names; {side}/{card_side}: where
+      # the serving mat and the order card lie; {settle_s}: dish_on_tray's
+      # release-and-still time (__init__.DISH_SETTLE_S).
+      instruction: >-
+        Serve the {count} bowls that each hold {food}: take them from the
+        rotating wooden turntable to the linen serving mat on your {side}. The
+        order card lying flat on the table on your {card_side} shows the same
+        order. The turntable keeps turning; grip each bowl by its rim, lift it
+        off and set it upright on the mat without spilling food from any
+        bowl. Done when both bowls rest upright on the mat with their food
+        inside, released and untouched for {settle_s:g} s.
+  2:
+    label: 4 rpm · 3-dish order
+    tolerance_m: 0.025
+    tolerance_rad: 0.26
+    timeout_s: 160
+    bonus_s: 55.0
+    time_mode: dynamic
+    substep_ms: 1.0
+    layout:
+      rpm: 4
+      turntable_bowls: 8
+      side_choices: [left, right]
+      fixture_jitter_m: 0.03
+      fixture_attempts: 256
+      fixture_clearance_m: 0.005
+      # Slots leave room between bowl rims for the fingers when a bowl is
+      # lowered next to another (staggered slots left only 6 mm).
+      tray_xy_m: [0.25, 0.37]
+      mat_size_m: [0.28, 0.32, 0.006]
+      tray_slots_xy_m: [[0.18, 0.29], [0.32, 0.37], [0.18, 0.45]]
+      order_kinds: 3
+      order_quantity: 1
+      # {kinds}: order_kinds; other placeholders as in L1.
+      instruction: >-
+        Serve one bowl of each of the {kinds} dishes pictured on the order card
+        lying flat on the table on your {card_side}: take them from the
+        rotating wooden turntable to the linen serving mat on your {side}. The
+        turntable keeps turning; grip each bowl by its rim, lift it off and set
+        it upright on the mat without spilling food from any bowl. Done when
+        all {kinds} ordered dishes rest upright on the mat at the same time
+        with their food inside, released and untouched for {settle_s:g} s.
+  3:
+    label: Changing speed and direction · order change and return
+    tolerance_m: 0.025
+    tolerance_rad: 0.26
+    timeout_s: 290
+    bonus_s: 95.0
+    time_mode: dynamic
+    substep_ms: 1.0
+    layout:
+      # Recorded only: L3 follows speed_schedule.
+      rpm: 4
+      # Seven ring bowls; the eighth ring place is the marked empty slot the
+      # bowl preset on the return mat must be served back to.
+      turntable_bowls: 7
+      # Outside the serving mat and inside the shared pick/lift/return reach.
+      return_mat_xy_m: [0.24, 0.65]
+      return_mat_yaw_deg: 90
+      # Four dishes must fit simultaneously. Scale the same linen mat and its
+      # collision mesh; do not enlarge the scoring region beyond its surface.
+      tray_xy_m: [0.28, 0.39]
+      mat_size_m: [0.28, 0.32, 0.006]
+      tray_slots_xy_m: [[0.21, 0.31], [0.35, 0.31], [0.21, 0.47], [0.35, 0.47]]
+      order_kinds: 2
+      order_quantity: 1
+      # The measured first order triggers a motorized two-sided order card.
+      # The replacement asks for the two classes absent from the initial order.
+      order_change: initial_delivered
+      order_card_height_m: 0.12
+      order_card_stand_xy_m: [0.025, 0.025]
+      order_card_flip_s: 1.0
+      # {return_side}: side of the return mat; {hold_s}: served_to_slot's
+      # untouched ride time (__init__.RETURN_HOLD_S); others as in L1.
+      instruction: >-
+        Serve the order pictured on the card on the raised stand on your
+        {card_side}: move one bowl of each pictured dish from the turntable,
+        whose speed and direction change, onto the large linen serving mat on
+        your {side}. When those dishes have rested there untouched for
+        {settle_s:g} s, the card flips over to show a second order; serve it
+        the same way and keep the dishes of both orders on the mat. Also put
+        the bowl waiting on the small mat at your far {return_side}, which
+        counts for no order, into the empty turntable place marked by a gold
+        ring and release it so it rides along untouched for {hold_s:g} s. Keep
+        the food in every bowl.

@@ -1,0 +1,466 @@
+id: S1
+# Former task ID: salts the random streams and names the published assets
+# (tasks/a3/, goal cards), so layouts and scene_hash match the earlier numbering.
+source_id: A3
+name: Chinese Chess
+capabilities:
+- vision
+- reasoning
+- precision
+physics:
+  profile: mujoco
+  robot_contact:
+    stiffness: 200000
+    damping: 1000
+params:
+  board_size_m: 0.5
+  board_center_x: 0.37
+  board_yaw_deg: 90
+  board_thickness_m: 0.012
+  diameter_m: 0.044
+  height_m: 0.016
+  # chess_undisturbed: a piece that should stay put fails the level only when
+  # it was knocked over (tilted past this), pushed off its point (farther than
+  # the level's tolerance_m, the radius that counts as "on a point") or left
+  # tilted. Measured: pieces the robot never touched tilt <= 3.6 deg; light
+  # brushes tilted pieces 8.4 and 16.9 deg and they settled back flat; a
+  # knocked-over piece reached 129 deg. 30 deg lifts the
+  # rim 20 mm, well short of the 68 deg tip-over angle atan(39.1/16) of the
+  # collision hull's flat bottom (Ø39.1 mm, visuals.piece_collision).
+  knock_over_tilt_deg: 30
+  # A brush (robot contact, or a nudge farther than this) only costs Q.
+  # Untouched pieces moved <= 1.74 mm (a neighbour pushed through the held
+  # piece); light brushes moved pieces 2.2 and 3.0 mm.
+  brush_offset_m: 0.002
+  # Q lost per brushed piece (5 Score points at quality weight 0.5).
+  brush_quality_cost: 0.1
+layout:
+  reference_view:
+    eye_height_m: 1
+    width_m: 0.62
+  # Instruction names of the red movers (L1) and the glyph printed on them
+  # (traditional characters: 車 chariot, 炮 cannon, 馬 horse, 兵 soldier).
+  red_piece_names:
+    rook: {name: chariot, glyph: 車}
+    cannon: {name: cannon, glyph: 炮}
+    horse: {name: horse, glyph: 馬}
+    pawn: {name: soldier, glyph: 兵}
+levels:
+  1:
+    label: One move
+    tolerance_m: 0.012
+    tolerance_rad: 0.15
+    timeout_s: 60
+    bonus_s: 30.0
+    substep_ms: 2
+    params:
+      tray_center_xy:
+      - 0.27
+      - 0.34
+      tray_size_xy:
+      - 0.18
+      - 0.12
+    layout:
+      tray_walls: false
+      # {piece}: red_piece_names entry; {file}, {rank}: 1-based target point
+      # (file 1 at the far edge, rank 1 at black's back line on the robot's
+      # right); {files}, {ranks}: line counts; {tolerance_mm}: the level's
+      # tolerance; {still_s}: how long a released piece must stay still.
+      instruction: >-
+        Move the {piece} to a new point on the Chinese chess board in front of you and avoid
+        touching the other pieces: a brush lowers the grade, and knocking a piece over or pushing
+        it off its point fails. The board lies sideways: red's side is on your left, black's side
+        on your right, and the river runs away from you across the middle. Number the {files}
+        board lines that run from left to right 1 to {files}, starting at the far edge, and the
+        {ranks} lines that run toward you 1 to {ranks}, starting at your right. Set the piece down
+        flat within {tolerance_mm:g} mm of the point where left-right line {file} crosses
+        front-back line {rank}, then release it and let it rest for {still_s:g} s.
+      piece_kinds:
+      - rook
+      - cannon
+      - horse
+      - pawn
+      sample_squares:
+      - - 4
+        - 0
+      - - 4
+        - 1
+      - - 4
+        - 2
+      - - 4
+        - 3
+      - - 4
+        - 4
+      - - 5
+        - 0
+      - - 5
+        - 1
+      - - 5
+        - 2
+      - - 5
+        - 3
+      - - 5
+        - 4
+      - - 6
+        - 0
+      - - 6
+        - 1
+      - - 6
+        - 2
+      - - 6
+        - 3
+      - - 6
+        - 4
+      - - 7
+        - 0
+      - - 7
+        - 1
+      - - 7
+        - 2
+      - - 7
+        - 3
+      - - 7
+        - 4
+      - - 8
+        - 0
+      - - 8
+        - 1
+      - - 8
+        - 2
+      - - 8
+        - 3
+      - - 8
+        - 4
+  2:
+    label: Six-piece setup on the near side
+    tolerance_m: 0.008
+    tolerance_rad: 0.15
+    timeout_s: 340
+    bonus_s: 120.0
+    substep_ms: 2
+    params:
+      tray_center_xy:
+      - 0.27
+      - 0.36
+      tray_size_xy:
+      - 0.24
+      - 0.16
+    layout:
+      tray_walls: true
+      goal_card:
+        size_m:
+        - 0.26
+        - 0.26
+        - 0.0008
+        xy_m:
+        - 0.4
+        - -0.4
+        # Turned like the board (board_yaw_deg 90): the diagram's BLACK SIDE
+        # edge lies on the robot's right and its file 1 at the far edge.
+        yaw_deg: 180
+      preset:
+      - id: red_king
+        side: red
+        kind: king
+        square:
+        - 4
+        - 9
+      - id: black_king
+        side: black
+        kind: king
+        square:
+        - 4
+        - 0
+      - id: black_horse
+        side: black
+        kind: horse
+        square:
+        - 1
+        - 2
+      - id: black_elephant
+        side: black
+        kind: elephant
+        square:
+        - 2
+        - 0
+      tray_staging_pitch_m: 0.07
+      # {count}: pieces in the box; {preset_count}: pieces already on the board.
+      instruction: >-
+        Set up the position drawn on the printed diagram card lying flat on the table to the
+        right of the board. Take the {count} pieces from the wooden box on your left and set
+        each one flat, within {tolerance_mm:g} mm, on the point where the diagram shows it,
+        matching its colour (red or black) and its character. The diagram is printed turned
+        like the board, with its BLACK SIDE edge on your right and its RED SIDE edge on your
+        left. The {preset_count} pieces already on the board are drawn too; avoid touching them
+        or any piece you have placed: a brush lowers the grade, and knocking a piece over or
+        pushing it off its point fails. Release every piece and leave it still for {still_s:g} s.
+      piece_kinds:
+      - rook
+      - cannon
+      - horse
+      - pawn
+      target_layouts:
+      - - - 8
+          - 5
+        - - 8
+          - 7
+        - - 6
+          - 5
+        - - 6
+          - 7
+        - - 4
+          - 5
+        - - 4
+          - 7
+      - - - 8
+          - 6
+        - - 8
+          - 8
+        - - 6
+          - 6
+        - - 6
+          - 8
+        - - 4
+          - 5
+        - - 4
+          - 7
+      - - - 8
+          - 5
+        - - 8
+          - 8
+        - - 6
+          - 5
+        - - 6
+          - 8
+        - - 4
+          - 5
+        - - 4
+          - 7
+  3:
+    label: Mate in one by capture, several patterns
+    # 10 mm: the radius of "on a point" for both the move (chess_mate) and the
+    # bystanders (chess_undisturbed). The nearest other point is 40-50 mm
+    # away, so 10 mm cannot be mistaken for another point.
+    tolerance_m: 0.010
+    tolerance_rad: 0.15
+    timeout_s: 120
+    bonus_s: 60.0
+    substep_ms: 2
+    goal_mode: rule_objective
+    params:
+      tray_center_xy:
+      - 0.27
+      - -0.36
+      tray_size_xy:
+      - 0.24
+      - 0.16
+    layout:
+      tray_walls: true
+      instruction: >-
+        Red to move: find the one red move that checkmates black under standard Chinese chess
+        rules and play it on the board in front of you. Red pieces have red characters and
+        red's side is on your left; black's side is on your right. If the move captures a black
+        piece, first lift that piece off the board and lay it flat inside the wooden box to the
+        right of the board, then set the red piece flat within {tolerance_mm:g} mm of that point.
+        Avoid touching any other piece: a brush lowers the grade, and knocking a piece over or
+        pushing it off its point fails. Finish with every piece lying flat, released and still
+        for {still_s:g} s.
+      families:
+      - id: horse_cannon
+        pieces:
+        - id: red_king
+          side: red
+          kind: king
+          square:
+          - 4
+          - 9
+        - id: black_king
+          side: black
+          kind: king
+          square:
+          - 4
+          - 0
+        - id: red_horse
+          side: red
+          kind: horse
+          square:
+          - 4
+          - 2
+        - id: red_cannon
+          side: red
+          kind: cannon
+          square:
+          - 6
+          - 4
+        - id: red_pawn
+          side: red
+          kind: pawn
+          square:
+          - 4
+          - 6
+        - id: red_rook
+          side: red
+          kind: rook
+          square:
+          - 8
+          - 6
+        - id: black_rook
+          side: black
+          kind: rook
+          square:
+          - 0
+          - 8
+        - id: black_horse
+          side: black
+          kind: horse
+          square:
+          - 1
+          - 2
+        - id: black_elephant
+          side: black
+          kind: elephant
+          square:
+          - 8
+          - 2
+        - id: black_pawn_a
+          side: black
+          kind: pawn
+          square:
+          - 0
+          - 3
+        - id: black_pawn_b
+          side: black
+          kind: pawn
+          square:
+          - 8
+          - 3
+        - id: black_cannon
+          side: black
+          kind: cannon
+          square:
+          - 1
+          - 7
+        - id: red_screen
+          side: red
+          kind: pawn
+          square:
+          - 5
+          - 4
+        - id: black_victim
+          side: black
+          kind: pawn
+          square:
+          - 4
+          - 4
+        mover: red_cannon
+        origins:
+        - - 6
+          - 4
+        - - 7
+          - 4
+        - - 4
+          - 7
+        - - 4
+          - 8
+      - id: double_rook
+        pieces:
+        - &id001
+          id: red_king
+          side: red
+          kind: king
+          square:
+          - 4
+          - 9
+        - &id002
+          id: black_king
+          side: black
+          kind: king
+          square:
+          - 4
+          - 0
+        - &id003
+          id: red_screen
+          side: red
+          kind: pawn
+          square:
+          - 4
+          - 6
+        - id: red_support
+          side: red
+          kind: rook
+          square:
+          - 3
+          - 1
+        - id: red_mover
+          side: red
+          kind: rook
+          square:
+          - 6
+          - 2
+        - id: black_guard
+          side: black
+          kind: rook
+          square:
+          - 5
+          - 0
+        - id: black_victim
+          side: black
+          kind: elephant
+          square:
+          - 4
+          - 2
+        mover: red_mover
+        origins:
+        - - 5
+          - 2
+        - - 6
+          - 2
+        - - 7
+          - 2
+        - - 4
+          - 4
+      - id: horse_rook
+        pieces:
+        - *id001
+        - *id002
+        - *id003
+        - id: red_support
+          side: red
+          kind: rook
+          square:
+          - 5
+          - 1
+        - id: red_mover
+          side: red
+          kind: horse
+          square:
+          - 1
+          - 3
+        - id: black_guard
+          side: black
+          kind: advisor
+          square:
+          - 3
+          - 0
+        - id: black_victim
+          side: black
+          kind: advisor
+          square:
+          - 3
+          - 2
+        - id: red_block
+          side: red
+          kind: pawn
+          square:
+          - 2
+          - 1
+        mover: red_mover
+        origins:
+        - - 1
+          - 3
+        - - 2
+          - 4
+        - - 4
+          - 4
+        - - 5
+          - 3

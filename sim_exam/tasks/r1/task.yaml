@@ -1,0 +1,76 @@
+# R1: a teleoperated episode on the real rig (house3), rebuilt as a sim
+# task. Not part of the benchmark. Scene, robot bases and recorded commands
+# come from the imported asset tasks/r1/real-replay-v1 (written from the RBX
+# by scripts/assets/import-r1-house3.py; see
+# sim_exam/tasks/common/real_replay.py); the targets are where the operator
+# left the blocks. Format: docs/task-config.md. Generated views: scenes/*.yaml.
+id: R1
+name: "Real replay: Build a Small House"
+capabilities: [real_replay]
+benchmark: false
+
+physics:
+  profile: mujoco
+  # Native solver settings of the delivered MJCF, shared by all recordings.
+  solver_iterations: 100
+  mujoco_impratio: 10.0
+  mujoco_ls_iterations: 50
+  mujoco_noslip_iterations: 3
+  mujoco_noslip_tolerance: 1.0e-6
+  mujoco_cone: elliptic
+  mujoco_integrator: implicitfast
+  # Hundreds of convex parts per cup, plate, basket or sorting box: the
+  # shared profile's contact buffers overflow (narrowphase overflow, then an
+  # illegal memory access) in R4, R5 and R9.
+  mujoco_nconmax: 8192
+  mujoco_njmax: 32768
+
+params:
+  # Fingertip contact on the V100 (docs/real-replay.md#fingertip-friction): the
+  # finger's law wins over every object's (finger_priority), so a pinch on an
+  # edge or corner is squeezed out as on the real sponge, while flat-pad
+  # grasps of these light parts keep a wide margin.
+  robot_contact:
+    finger_friction: 0.3
+    finger_torsional_friction: 0.001
+    finger_rolling_friction: 0.0001
+    finger_priority: 1
+
+layout:
+  settle_s: 0.5
+  # Each target: body, optional relative_to body (its frame), rotation
+  # pose | tilt | none, and optional within_m box (centred on center_m in the
+  # relative_to frame, or on region_center_m for scoring only) replacing the
+  # position tolerance; point_m scores a body point instead of its origin and
+  # reference_turns accepts the recorded pose turned about the reference's z.
+  # A standing pillar and the arch look the same turned half a turn about
+  # their vertical axis, so which broad face the orange pillar stands at
+  # cannot be seen: either side counts (reference_turns: 2).
+  targets:
+    - {body: orange_pillar, relative_to: teal_pillar, rotation: tilt, reference_turns: 2}
+    - {body: arch, relative_to: teal_pillar, rotation: tilt, reference_turns: 2}
+    - {body: roof, relative_to: arch, rotation: tilt, reference_turns: 2}
+  instruction: >-
+    Build the little house around the teal pillar: stand the orange pillar next to it, broad sides facing each other about 4 cm apart; lay the arch across both pillars, opening down, one leg on each pillar top; put the roof on the middle of the arch, ridge up. Each block within {tolerance_mm:g} mm of its place; then let go and leave the house standing.
+  # Every block is independently scattered on the usable tabletop, the teal
+  # pillar (the house's root) within 2 cm of where the operator built house3,
+  # so the house goes up in the middle between the two arms.
+  initialization:
+    workspace_xy_m: [[0.04, -0.45], [0.60, 0.50]]
+    yaw_deg: [-180.0, 180.0]
+    bodies:
+      teal_pillar: {centre_xy_m: [[0.118, -0.009], [0.158, 0.031]]}
+    arm_workspace_radius_m: 0.58
+    camera_margin_px: 12.0
+    minimum_gap_m: 0.003
+    table_clearance_m: 0.0001
+    attempts: 2048
+
+setting:
+  name: Random tabletop layout
+  tolerance_m: 0.01
+  tolerance_deg: 10
+  timeout_s: 200
+  bonus_s: 20
+  substep_ms: 1.0
+  goal_mode: scene_objective

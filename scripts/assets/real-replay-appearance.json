@@ -1,0 +1,70 @@
+{
+  "schema": "sim_exam.real-replay-appearance.v1",
+  "scope": "Visual estimates from the four camera streams in the original Piper RBX recordings; not measured BRDF or geometry. No text or labels are visible on these props, so none are invented.",
+  "texture_size": 512,
+  "tile_m": 0.04,
+  "profiles": {
+    "painted_wood": {"roughness": 0.43, "variation": 0.025, "relief_um": 5, "pattern": "wood"},
+    "bamboo": {"roughness": 0.44, "variation": 0.13, "relief_um": 10, "pattern": "wood"},
+    "gloss_white": {"roughness": 0.19, "variation": 0.005, "relief_um": 0.5, "pattern": "fine"},
+    "glazed_ceramic": {"roughness": 0.13, "variation": 0.004, "relief_um": 0.3, "pattern": "fine"},
+    "coated_wire": {"roughness": 0.29, "variation": 0.018, "relief_um": 2, "pattern": "fine"},
+    "satin_plastic": {"roughness": 0.35, "variation": 0.012, "relief_um": 1.5, "pattern": "fine"},
+    "smoke_polymer": {"roughness": 0.11, "variation": 0.004, "relief_um": 0.2, "pattern": "fine", "transmission": 0.90, "ior": 1.49, "thickness_m": 0.0013},
+    "bristles": {"roughness": 0.65, "variation": 0.07, "relief_um": 14, "pattern": "fibres"},
+    "printed_polymer": {"roughness": 0.39, "variation": 0.018, "relief_um": 5, "pattern": "printed", "layer_m": 0.0002},
+    "pebbled_polymer": {"roughness": 0.52, "variation": 0.035, "relief_um": 10, "pattern": "photo"},
+    "pebbled_coating": {"roughness": 0.36, "variation": 0.025, "relief_um": 5, "pattern": "photo"}
+  },
+  "tasks": {
+    "R1": {
+      "default_profile": "painted_wood",
+      "objects": {"red": {"color": "#b43549"}, "orange": {"color": "#da944c"}}
+    },
+    "R2": {
+      "default_profile": "painted_wood",
+      "objects": {"arch": {"color": "#09979f"}, "cylinder": {"color": "#e0a34b"}}
+    },
+    "R3": {
+      "default_profile": "painted_wood",
+      "objects": {"triangle": {"color": "#099ba4"}, "arch": {"color": "#099ba4"}, "bar": {"color": "#616ca6"}}
+    },
+    "R4": {
+      "default_profile": "gloss_white",
+      "objects": {"*": {"color": "#e6edf0"}}
+    },
+    "R5": {
+      "default_profile": "coated_wire",
+      "objects": {"rack": {"color": "#202427"}, "plate": {"profile": "glazed_ceramic", "color": "#e4edf2"}}
+    },
+    "R6": {
+      "default_profile": "painted_wood",
+      "objects": {
+        "teal": {"color": "#099aa7"},
+        "red": {"color": "#c95d59"},
+        "orange_near": {"color": "#d99352"},
+        "orange_far": {"color": "#d99352"},
+        "basket": {"profile": "satin_plastic", "parts": {"basket_visual": {"color": "#d7e1e8"}, "basket_handles": {"color": "#526875"}}}
+      }
+    },
+    "R7": {
+      "default_profile": "satin_plastic",
+      "objects": {
+        "lower_cup": {"parts": {"lower_cup_visual0": {"color": "#70a9a0"}, "lower_cup_visual1": {"color": "#bfd8cb"}}},
+        "upper_cup": {"profile": "smoke_polymer", "color": "#d4d7b8"},
+        "toothbrush": {"profile": "bamboo", "parts": {"toothbrush_visual0": {"color": "#c6a965"}, "toothbrush_visual1": {"profile": "bristles", "color": "#d3dce1"}}}
+      }
+    },
+    "R8": {
+      "default_profile": "printed_polymer",
+      "objects": {"peg1": {"color": "#e6edf1"}, "peg2": {"color": "#e6edf1"}, "peg3": {"color": "#e6edf1"}, "blue": {"color": "#195da5"}, "black": {"color": "#242c34"}, "red": {"color": "#cc4c39"}}
+    },
+    "R9": {
+      "default_profile": "pebbled_coating",
+      "objects": {
+        "*": {"color": "#008dd0", "photo_detail": {"camera": 2, "sequence": 700, "crop_px": [590, 480, 735, 610]}},
+        "box": {"profile": "pebbled_polymer", "color": "#26343d", "photo_detail": {"camera": 2, "sequence": 950, "crop_px": [400, 40, 540, 180]}}
+      }
+    }
+  }
+}

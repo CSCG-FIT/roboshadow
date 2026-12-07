@@ -1,0 +1,9 @@
+[submodule "third_party/solver"]
+	path = third_party/solver
+	url = https://github.com/CSCG-FIT/solver.git
+[submodule "xpolicylab/XPolicyLab"]
+	path = xpolicylab/XPolicyLab
+	url = https://github.com/CSCG-FIT/XPolicyLab.git
+[submodule "xpolicylab/PyRUA-Lean"]
+	path = xpolicylab/PyRUA-Lean
+	url = https://github.com/CSCG-FIT/PyRUA-Lean.git

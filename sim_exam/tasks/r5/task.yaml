@@ -1,0 +1,83 @@
+# R5: a teleoperated episode on the real rig (put_plate), rebuilt as a sim
+# task. Not part of the benchmark. Scene, robot bases and recorded commands
+# come from the imported asset tasks/r5/real-replay-v1 (see
+# sim_exam/tasks/common/real_replay.py); the targets are where the operator
+# left the objects. Format: docs/task-config.md. Generated views: scenes/*.yaml.
+id: R5
+name: "Real replay: Plates into the Dish Rack"
+capabilities: [real_replay]
+benchmark: false
+
+params:
+  # Fingertip contact on the V100 (docs/real-replay.md#fingertip-friction): the
+  # finger's law wins over every object's (finger_priority), so a pinch on an
+  # edge or corner is squeezed out as on the real sponge, while flat-pad
+  # grasps of these light parts keep a wide margin.
+  robot_contact:
+    finger_friction: 0.3
+    finger_torsional_friction: 0.001
+    finger_rolling_friction: 0.0001
+    finger_priority: 1
+
+physics:
+  profile: mujoco
+  # Native solver settings of the delivered MJCF, shared by all recordings.
+  solver_iterations: 100
+  mujoco_impratio: 10.0
+  mujoco_ls_iterations: 50
+  mujoco_noslip_iterations: 3
+  mujoco_noslip_tolerance: 1.0e-6
+  mujoco_cone: elliptic
+  mujoco_integrator: implicitfast
+  # Hundreds of convex parts per cup, plate, basket or sorting box: the
+  # shared profile's contact buffers overflow (narrowphase overflow, then an
+  # illegal memory access) in R4, R5 and R9.
+  mujoco_nconmax: 8192
+  mujoco_njmax: 32768
+
+layout:
+  object_visuals:
+    rack: tasks/r5/appearance-calibrated/rack.glb
+    plate: tasks/r5/appearance-calibrated/plate.glb
+  settle_s: 0.5
+  # Each target: body, optional relative_to body (its frame), rotation
+  # pose | tilt | none, and optional within_m box (centred on center_m in the
+  # relative_to frame, or on region_center_m for scoring only) replacing the
+  # position tolerance; point_m scores a body point instead of its origin and
+  # reference_turns accepts the recorded pose turned about the reference's z.
+  # The recorded slot is the end of the rack's row of slots (rack -y); with
+  # the rack's yaw range it is the rightmost slot in the top image.
+  # rim_m [radius, height] scores the lowest point of the plate's rim bead
+  # (where it stands on the rack floor) instead of its centre, 9 cm above:
+  # leaning the plate in its slot moves the centre about 1.6 mm per degree.
+  # rotation upright bounds the plate's lean from the vertical to upright_deg:
+  # the recorded plate leans 6 deg; turned about its rim it meets the next
+  # rack wire at 14 deg, and released in the slot it can settle near 18 deg.
+  # within_m bounds that rim point in the rack frame: 20 mm along the slot
+  # (rack x; where along its slot the operator stood the plate is not shown),
+  # 10 mm across it (the slots are 27.3 mm apart) and in height.
+  targets:
+    - {body: plate, relative_to: rack, rotation: upright, upright_deg: 20, rim_m: [0.095, 0.0217], within_m: [0.02, 0.01, 0.01]}
+  instruction: >-
+    Pick up the white plate and stand it upright on its rim in the rightmost slot of the black wire dish rack, as the top camera sees it, pushed down into that slot within {tolerance_mm:g} mm of its place, and let go so it stays standing in the rack.
+  # Every object is independently scattered on the usable tabletop.
+  initialization:
+    workspace_xy_m: [[0.04, -0.45], [0.60, 0.50]]
+    yaw_deg: [-180.0, 180.0]
+    bodies:
+      rack: {centre_xy_m: [[0.26, 0.14], [0.36, 0.30]], yaw_deg: [-30.0, 10.0]}
+      plate: {centre_xy_m: [[0.17, -0.30], [0.24, -0.08]]}
+    arm_workspace_radius_m: 0.58
+    camera_margin_px: 12.0
+    minimum_gap_m: 0.003
+    table_clearance_m: 0.0001
+    attempts: 2048
+
+setting:
+  name: Random tabletop layout
+  tolerance_m: 0.01
+  tolerance_deg: 10
+  timeout_s: 100
+  bonus_s: 20
+  substep_ms: 1.0
+  goal_mode: scene_objective

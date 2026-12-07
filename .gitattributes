@@ -1,0 +1,13 @@
+* text=auto eol=lf
+*.obj -diff
+*.bin binary
+*.glb binary
+*.stl binary
+*.STL binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.npz binary
+*.zip binary
+*.mp4 binary

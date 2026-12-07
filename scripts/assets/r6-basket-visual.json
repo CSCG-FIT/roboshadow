@@ -1,0 +1,56 @@
+{
+  "schema": "sim_exam.r6-basket-visual.v1",
+  "scope": "Visual mesh of the R6 basket only. The 2 mm flared walls, floor top, handle windows, handle bars and rim lip lie on the delivered collision; perforations, rounded rim and materials follow the recording. Not a scan of the basket.",
+  "output": "tasks/r6/basket-perforated",
+  "collision_source": "tasks/r6/real-replay-v1/scene.json",
+  "reference": {
+    "recording": "clean_table/piper/data/episode_0000001.rbx",
+    "top_frame": {"camera": "top", "sequence": 0},
+    "method": "Floor rectified to 4 px/mm in the basket frame through the recording's top camera and the delivered initial pose; holes detected as dark blobs; grid and diameters averaged over the four symmetric cells. Wall holes and handle from wrist frames 250 (right) and 550 (left), placed by eye."
+  },
+  "body": {
+    "inner_bottom": {"z_m": 0.001, "half_m": [0.1109, 0.0687], "corner_radius_m": 0.0067},
+    "inner_top": {"z_m": 0.0636, "half_m": [0.1217, 0.0795], "corner_radius_m": 0.013},
+    "wall_m": 0.002,
+    "floor_half_m": [0.1127, 0.0705],
+    "floor_corner_radius_m": 0.0085,
+    "floor_m": 0.006,
+    "lip": {"radius_m": 0.002, "z_m": 0.0616, "offset_m": 0.0023}
+  },
+  "handle_window": {
+    "edge_abs_y_m": [[0.001, 0.0383], [0.0636, 0.041]],
+    "bottom_z_m": 0.028,
+    "corner_radius_m": 0.01,
+    "top_z_m": 0.0496
+  },
+  "floor_holes": {
+    "pitch_m": 0.0133,
+    "max_index_sum": 7,
+    "max_row": 4,
+    "skip_centre": true,
+    "diameter_mm_by_abs_index": {
+      "0": [null, 7.4, 6.9, 6.5, 5.9, 5.4, 4.9, 4.3],
+      "1": [7.5, 7.4, 6.5, 5.9, 5.4, 4.9, 4.4],
+      "2": [6.4, 6.4, 6.4, 5.5, 4.9, 4.4],
+      "3": [5.8, 5.9, 5.8, 4.8, 4.4],
+      "4": [5.3, 5.3, 4.8, 4.3]
+    }
+  },
+  "wall_holes": {
+    "long_wall_cluster": {
+      "centre_from_corner_m": 0.026,
+      "centre_z_m": 0.034,
+      "half_step_m": [0.0045, 0.0045],
+      "half_extent_steps": [7, 3],
+      "diameter_m": [0.0046, 0.0024]
+    },
+    "short_wall_grid": {"abs_y_m": [0.047, 0.055], "z_m": [0.018, 0.027, 0.036, 0.045], "diameter_m": 0.0032}
+  },
+  "materials": {
+    "note": "Colours fitted so the work-camera response renders them like the 2026-10-31 top frame: floor about L* 95, a* -2, b* +11 (real floor +15.7 includes interreflection; rim +7.7), handle insert L* 73, a* -3, b* +2.",
+    "body": {"profile": "satin_plastic", "color": "#fbe4c4"},
+    "handle": {"profile": "satin_plastic", "color": "#c9bfb0"}
+  },
+  "segments_per_quarter": 12,
+  "hole_segments": 20
+}

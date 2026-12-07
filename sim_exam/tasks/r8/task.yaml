@@ -1,0 +1,106 @@
+# R8: a teleoperated episode on the real rig (hannuo), rebuilt as a sim
+# task. Not part of the benchmark. Scene, robot bases and recorded commands
+# come from the imported asset tasks/r8/real-replay-v1 (see
+# sim_exam/tasks/common/real_replay.py); the targets are where the operator
+# left the objects. Format: docs/task-config.md. Generated views: scenes/*.yaml.
+id: R8
+name: "Real replay: Tower of Hanoi"
+capabilities: [real_replay]
+benchmark: false
+
+physics:
+  profile: mujoco
+  # Native solver settings of the delivered MJCF, shared by all recordings.
+  solver_iterations: 100
+  mujoco_impratio: 10.0
+  mujoco_ls_iterations: 50
+  mujoco_noslip_iterations: 3
+  mujoco_noslip_tolerance: 1.0e-6
+  mujoco_cone: elliptic
+  mujoco_integrator: implicitfast
+  # Hundreds of convex parts per cup, plate, basket or sorting box: the
+  # shared profile's contact buffers overflow (narrowphase overflow, then an
+  # illegal memory access) in R4, R5 and R9.
+  mujoco_nconmax: 8192
+  mujoco_njmax: 32768
+
+# Fingertip contact and the game's legal-move rules; the recorded physics is kept.
+params:
+  # Fingertip contact on the V100 (docs/real-replay.md#fingertip-friction): the
+  # finger's law wins over every object's (finger_priority), so a pinch on an
+  # edge or corner is squeezed out as on the real sponge, while flat-pad
+  # grasps of these light parts keep a wide margin.
+  robot_contact:
+    finger_friction: 0.3
+    finger_torsional_friction: 0.001
+    finger_rolling_friction: 0.0001
+    finger_priority: 1
+  # pegs: left, middle and right peg as the top camera sees them (layout.row).
+  hanoi_rules:
+    pegs: [peg1, peg2, peg3]
+    source_peg: peg1
+    target_peg: peg3
+    contact_tolerance_m: 0.0002
+    movement_tolerance_m: 0.002
+    # A peg may rock while a ring is threaded on; it is moved only when the
+    # foot of its shaft leaves its place by more than this (slid or tipped).
+    column_tolerance_m: 0.01
+    # A ring counts as placed once released and still for this long.
+    settle_s: 0.4
+
+layout:
+  object_visuals:
+    peg1: tasks/r8/appearance-calibrated/peg1.glb
+    peg2: tasks/r8/appearance-calibrated/peg2.glb
+    peg3: tasks/r8/appearance-calibrated/peg3.glb
+    blue: tasks/r8/appearance-calibrated/blue.glb
+    black: tasks/r8/appearance-calibrated/black.glb
+    red: tasks/r8/appearance-calibrated/red.glb
+  settle_s: 0.5
+  # Each target: body, optional relative_to body (its frame), rotation
+  # pose | tilt | none, and optional within_m box (centred on center_m in the
+  # relative_to frame, or on region_center_m for scoring only) replacing the
+  # position tolerance; point_m scores a body point instead of its origin and
+  # reference_turns accepts the recorded pose turned about the reference's z. The operator left
+  # the tower on the middle peg (peg2); the same tower is scored on the
+  # right one (peg3, the same CAD).
+  targets:
+    - {body: blue, relative_to: peg3, recorded_relative_to: peg2, rotation: tilt}
+    - {body: red, relative_to: peg3, recorded_relative_to: peg2, rotation: tilt}
+    - {body: black, relative_to: peg3, recorded_relative_to: peg2, rotation: tilt}
+  instruction: >-
+    Solve the Tower of Hanoi. Three pegs stand in a row, left, middle and right as the top camera sees them; the left peg holds a tower of three rings, the blue one (largest) at the bottom, the red one in the middle and the black one (smallest) on top. Move the whole tower to the right peg, using the middle peg as a helper: move one ring at a time, only ever the top ring of a peg, and put it straight onto another peg, never on the table and never on a smaller ring. Leave the pegs where they stand. This takes at least seven moves. Finish with blue, red and black stacked flat on the right peg in that order from the bottom, each within {tolerance_mm:g} mm of its place, and let go.
+  # The pegs stand in a row, left to right as in the recording: from the
+  # left arm's side (+y) to the right arm's. The row's centre box spans the
+  # middle between the bases (y 0.037), the top image's centre (0.076) and
+  # the recorded row (0.106). The gaps are wider than the recorded 109 and
+  # 127 mm (0.12-0.16 m, centres; bases are 63.5 mm across), so the pegs
+  # do not crowd each other.
+  # Neighbouring pegs' full projected bounds never overlap along the image
+  # x axis. The source tower moves with peg1; each peg (and the tower)
+  # turns about its own axis by yaw_deg.
+  initialization:
+    groups:
+      - {anchor: peg1, members: [blue, red, black]}
+    row:
+      order: [peg1, peg2, peg3]
+      centre_xy_m: [[0.16, 0.02], [0.24, 0.11]]
+      gap_m: [0.12, 0.16]
+      heading_deg: [-15.0, 15.0]
+      image_gap_px: 0.0
+    workspace_xy_m: [[0.04, -0.45], [0.60, 0.50]]
+    yaw_deg: [-180.0, 180.0]
+    arm_workspace_radius_m: 0.58
+    camera_margin_px: 12.0
+    minimum_gap_m: 0.003
+    table_clearance_m: 0.0001
+    attempts: 2048
+
+setting:
+  name: Random tabletop layout
+  tolerance_m: 0.01
+  tolerance_deg: 10
+  timeout_s: 300
+  bonus_s: 20
+  substep_ms: 1.0
+  goal_mode: scene_objective
