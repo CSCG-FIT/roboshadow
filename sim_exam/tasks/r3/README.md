@@ -82,4 +82,4 @@ python -m sim_exam assets dev --writable tasks/r3/real-replay-v1
 # The R2-R9 base assets ship with the published asset release (tasks/r*/real-replay-v1/)
 ```
 
-`PACKAGE` is the read-only unpacked replay-package directory (containing `tasks.json`) and `CAPTURES` is a separate output directory for the source captures. Each recording is captured in a fresh process, for example as a cluster job; the import reads only verified captures. After changes, publish a new version as described in [assets.md](../../../docs/assets.md).
+After changes, publish a new version as described in [assets.md](../../../docs/assets.md).

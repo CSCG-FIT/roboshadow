@@ -86,6 +86,6 @@ python -m sim_exam assets dev --writable tasks/r6/real-replay-v1
 python scripts/assets/prepare-r6-basket-visual.py
 ```
 
-`PACKAGE` is the read-only unpacked delivery directory (containing `tasks.json`), and `CAPTURES` is a separate source-capture output directory. The visual mesh of the basket does not come from the delivery package; `prepare-r6-basket-visual.py` generates it on the imported collision bodies ([appearance](../../../docs/real-replay.md#appearance-profile-and-asset-publishing)). Captures run as a cluster job with a fresh process per recording; the import reads only verified captures. After a change, publish a new version as described in [assets.md](../../../docs/assets.md).
+The visual mesh of the basket does not come from the delivery package; `prepare-r6-basket-visual.py` generates it on the imported collision bodies ([appearance](../../../docs/real-replay.md#appearance-profile-and-asset-publishing)). After a change, publish a new version as described in [assets.md](../../../docs/assets.md).
 
 The white basket on the real bench was about 338 x 230 x 86 mm (fitted to the top image, silhouette IoU 0.94), about 1.38 times the basket of the recording (247 x 163 x 64 mm), and has a different number of bottom holes: it is another basket of the same series. The simulation still models the basket of the recording.

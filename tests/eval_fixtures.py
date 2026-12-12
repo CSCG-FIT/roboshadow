@@ -576,8 +576,6 @@ class EvalFixture:
                     "python": "3.12.14",
                     "newton": "1.4.0",
                     "warp": "1.16.0",
-                    "rigid": "3.10.0",
-                    "mujoco_warp": "3.10.0.2",
                     "numpy": "2.5.3",
                     "scipy": "1.18.1",
                 },

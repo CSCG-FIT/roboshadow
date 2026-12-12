@@ -151,7 +151,7 @@ Assets are versioned, read-only releases kept outside Git, in an asset store (`S
 ### Tests
 
 ```bash
-scripts/check.sh              # ruff, formatting, tests that need no GPU, whitespace check
+scripts/check.sh              # ruff, formatting, release hygiene, tests that need no GPU, whitespace check
 scripts/check.sh --all        # also the GPU and renderer tests
 ```
 

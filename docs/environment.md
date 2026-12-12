@@ -46,9 +46,9 @@ python -m sim_exam scene show P3 --level 2 --variant 1
 | RoboShadow | the `third_party/solver` gitlink; Python 3.12 and `uv.lock` | `RigidSimulation` per-substep graph observers, device contact/coupling-force buffers |
 | Physics runtime | Newton 1.4.0 (modelling and I/O), Warp 1.16.0, the local rigid-body / collision / XPBD / SPH solvers of `third_party/solver` | CUDA physics; no-slip; monitoring reductions and pinned-memory readback captured in the same graph |
 | Offline rendering | the solver's `STARR` gitlink | calibrated projection, transmission, D1+I4 and real spp, independent per-camera history slots with first-frame warm-up, shader/pipeline caches, resident service (`starr_service`) |
-| Native build | `STARR` bundles all its header-only third-party libraries; offline builds add the toolchain archive | Vulkan, Slang, DLSS (optional), CUDA interop (optional), pybind11; the built Python extension must match the interpreter that imports it |
+| Native build | `STARR` bundles all its header-only third-party libraries; offline builds add the toolchain archive | Vulkan, Slang, DLSS, CUDA interop, pybind11 (DLSS and CUDA interop are optional in STARR but required here); the built Python extension must match the interpreter that imports it |
 
-The solver's demo dependencies and its rigid-body solver fork do not enter this project; `dependency-metadata` empties its transitive requirements and this project uses the locked versions above. The physics is computed by the local Warp solvers and collision pipeline in `third_party/solver` and does not depend on an external rigid-body solver package; all dependency versions are locked by `pyproject.toml` and `uv.lock`. Changing a submodule is not the same as changing a Python physics package.
+The solver's demo dependencies do not enter this project; `dependency-metadata` empties its transitive requirements and this project uses the locked versions above. The physics is computed by the local Warp solvers and collision pipeline in `third_party/solver` and does not depend on an external rigid-body solver package; all dependency versions are locked by `pyproject.toml` and `uv.lock`. Changing a submodule is not the same as changing a Python physics package.
 
 A remote branch does not change a gitlink. When updating, check from the inside out: the pushed Renderer commit, the solver commit, then the solver pointer in this repository. Afterwards run `git submodule update --init --recursive`, `python -m sim_exam assets link` (and `uv sync --locked`), and rebuild the renderer. `git submodule status --recursive` lists the commits; run and render provenance records the versions actually used.
 
@@ -98,6 +98,7 @@ scripts/build-renderer.sh            # --clean rebuilds from scratch
 | `SIM_EXAM_RENDERER` | `third_party/solver/STARR` | renderer sources and build directory |
 | `SIM_EXAM_TOOLCHAIN` | `$SIM_EXAM_STORE/toolchain/renderer-deps-2026.09.27` | renderer build dependencies (`build-renderer.sh`) |
 | `SIM_EXAM_CUDA_TOOLKIT` | the first that exists of `/opt/cuda-toolkit/nvidia/cu13`, `$SIM_EXAM_TOOLCHAIN/../cuda-toolkit/nvidia/cu13`, `/usr/local/cuda` | CUDA toolkit (headers and `libcudart.so*`) for a renderer build from the toolchain archive with CUDA interop |
+| `SIM_EXAM_RENDERER_VALIDATION` | `0` | `1` turns on the Vulkan validation layers in the renderer (debugging) |
 | `SIM_EXAM_XPOLICYLAB` | `<repo>/xpolicylab/XPolicyLab` | use another XPolicyLab checkout ([xpolicylab.md](xpolicylab.md#layout)) |
 | `SIM_EXAM_SOLVER_CACHE` | `~/.cache/sim-exam/solver` | shared solver checkouts used by `freeze-code.sh` |
 | `SIM_EXAM_SIF` | unset | container image path recorded in a batch plan's runtime (only if you run inside an Apptainer image); falls back to `APPTAINER_CONTAINER` |
@@ -147,7 +148,7 @@ scripts/freeze-code.sh <commit> /path/to/run-dir/code
 ## Testing
 
 ```bash
-scripts/check.sh            # ruff, format check, CPU tests, git diff --check (about 5 minutes on 16 CPUs)
+scripts/check.sh            # ruff, format check, release hygiene, CPU tests, git diff --check (about 5 minutes on 16 CPUs)
 scripts/check.sh --gpu      # also tests that need a GPU
 scripts/check.sh --render   # also tests that need the built offline renderer
 scripts/check.sh --all      # everything (about 14 minutes on two GPUs and 16 CPUs)

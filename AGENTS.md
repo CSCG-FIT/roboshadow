@@ -97,7 +97,7 @@ python3 -m scripts.eval.report EVAL --markdown              # per task-level rep
 
 | Change | Run at least |
 |---|---|
-| Any code | `scripts/check.sh`: ruff, formatting, tests that need no GPU (including the layering check in `tests/architecture`), `git diff --check` |
+| Any code | `scripts/check.sh`: ruff, formatting, the release hygiene check (`scripts/check_release_hygiene.py`), tests that need no GPU (including the layering check in `tests/architecture`), `git diff --check` |
 | Task definitions, `task.yaml` | The task's tests, `tests/tasks/test_task_config.py`, `tests/architecture` (including snapshot freshness), `scene export --check`, `docs --check` |
 | core, physics, control | `scripts/check.sh --gpu` |
 | Batch evaluation, the episode recorder | `tests/batch/`, `tests/episodes/`; after changing the worker or recorder, run a small `hold` evaluation through to the report |

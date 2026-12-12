@@ -144,7 +144,7 @@ class FakeServiceClient:
         self.calls.append(("env", env["enabled"]))
 
     def set_tonemap(self, tm):
-        self.calls.append(("tonemap", tm["exposure"]))
+        self.calls.append(("tonemap", tm["exposure"], tm["method"]))
 
     def load_glb(self, path):
         self.calls.append(("load_glb", path))
@@ -319,6 +319,17 @@ def test_service_batches_scene_and_preserves_measured_transform(monkeypatch, tmp
         )
         ih = renderer.renderer.add_instance(mh, vulkan.Z_TO_Y)
         assert renderer.renderer.update_mesh_vertices(mh, np.ones((3, 3), np.float32))
+        # The service gets what the in-process session sets: the scene's own
+        # tonemap method value, and blending for a see-through material.
+        calls = renderer.renderer._client.calls
+        method = renderer.project["tonemapping"]["method"]
+        assert next(c for c in calls if c[0] == "tonemap")[2] == method == 2
+        renderer.renderer.add_mesh(
+            np.zeros((3, 3), np.float32),
+            np.array([[0, 1, 2]], np.uint32),
+            material={"base_color": [1.0, 1.0, 1.0, 0.5]},
+        )
+        assert calls[-2][1]["alpha_mode"] == "BLEND"
         renderer.renderer.set_instance_visible(ih, True)
         pose = [1, 2, 3, 0, 0, 0, 1]
         pixels = renderer.capture(

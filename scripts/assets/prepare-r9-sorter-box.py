@@ -3,8 +3,8 @@
   python scripts/assets/prepare-r9-sorter-box.py
 
 Run against an assets dev tree (``assets dev --writable
-tasks/r9/real-replay-v1 tasks/r9/appearance-calibrated``) after the R9
-import (``import-real-replays.py``, then ``apply_finger_pads``), its
+tasks/r9/real-replay-v1 tasks/r9/appearance-calibrated``) of the published R9
+base assets with their finite finger pads (``apply_finger_pads``), after its
 appearance (``real_replay_appearance.py``) and the fitted appearance
 (``import-real-replay-calibration.py``). The recipe ``r9-sorter-box.json``
 pins the print in sources and every asset input by digest. The print is a

@@ -38,8 +38,6 @@ EXCEPTIONS = {
 SIMULATORS = {
     "warp",
     "newton",
-    "rigid",
-    "mujoco_warp",
     "solver",
     "torch",
     "starr",

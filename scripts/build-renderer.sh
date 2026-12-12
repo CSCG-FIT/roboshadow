@@ -37,7 +37,11 @@ elif [[ -x "$REPO/.venv/bin/python" ]]; then
 else
   PYTHON=$(command -v python3)
 fi
-[[ $PYTHON = /* ]] || PYTHON=$PWD/$PYTHON
+case "$PYTHON" in
+  /*) ;;
+  */*) PYTHON=$PWD/$PYTHON ;;
+  *) PYTHON=$(command -v "$PYTHON" || echo "$PYTHON") ;;
+esac
 JOBS=${JOBS:-$(nproc)}
 OUT=$RENDERER/_bin/Release
 BUILD_DIR=$RENDERER/build
@@ -166,8 +170,26 @@ this script again. docs/environment.md lists the other build dependencies.
 MSG
     exit 1
   fi
+  # The CUDA runtime the module links, searched where CMake looks for the
+  # toolkit. STARR copies the Slang and DLSS libraries next to the module;
+  # the CUDA runtime is copied here so that the module loads on its own.
+  CUDA_LIBDIR=""
+  if [[ "$ENABLE_CUDA_INTEROP" == "ON" ]]; then
+    NVCC=$(command -v nvcc || true)
+    for root in "${CUDAToolkit_ROOT:-}" "${CUDA_PATH:-}" "${NVCC%/bin/nvcc}" /usr/local/cuda; do
+      for dir in "$root/lib64" "$root/lib"; do
+        if [[ -n "$root" && -z "$CUDA_LIBDIR" ]] && ls "$dir"/libcudart.so* >/dev/null 2>&1; then
+          CUDA_LIBDIR=$dir
+        fi
+      done
+    done
+  fi
   PYTHON="$PYTHON" JOBS="$JOBS" OUT_DIR="$OUT" \
+    LD_LIBRARY_PATH="${CUDA_LIBDIR:+$CUDA_LIBDIR:}${LD_LIBRARY_PATH:-}" \
     bash "$RENDERER/scripts/build_linux.sh" "$@"
+  if [[ -n "$CUDA_LIBDIR" ]]; then
+    cp -P --remove-destination "$CUDA_LIBDIR"/libcudart.so* "$OUT/"
+  fi
 else
   echo "missing offline toolchain ($TOOLCHAIN/README.md) and $RENDERER/scripts/build_linux.sh" >&2
   exit 1

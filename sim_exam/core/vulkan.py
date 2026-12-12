@@ -278,7 +278,9 @@ class StarrSession:
         cfg.height = int(height)
         cfg.denoiser = starr_mod.DenoiserMode.DLSS_RR
         cfg.require_dlss = bool(require_dlss)
-        cfg.enable_validation = os.environ.get("VIBOT_VALIDATION", "0") == "1"
+        cfg.enable_validation = (
+            os.environ.get("SIM_EXAM_RENDERER_VALIDATION", "0") == "1"
+        )
         cfg.enable_cuda_interop = False
         self._r = starr_mod.Renderer(cfg)
         self.width = int(width)
@@ -740,13 +742,6 @@ class StarrSession:
 
 
 _LIGHT_TYPE_NAMES = {0: "DIRECTIONAL", 1: "POINT", 2: "SPOT"}
-_TONEMAP_METHOD_NAMES = {
-    0: "CLIP",
-    1: "FILMIC",
-    2: "ACES",
-    3: "AGX",
-    4: "KHRONOS_PBR",
-}
 
 
 class StarrServiceSession:
@@ -871,10 +866,10 @@ class StarrServiceSession:
         )
         tm_cfg = project.get("tonemapping", {})
         raw_method = tm_cfg.get("method", 2)
+        # The scene stores STARR's own TonemapMethod value, as the in-process
+        # session passes it; the service accepts the integer as it is.
         tm_method = (
-            _TONEMAP_METHOD_NAMES.get(int(raw_method), "ACES")
-            if isinstance(raw_method, int)
-            else str(raw_method).upper()
+            int(raw_method) if isinstance(raw_method, int) else str(raw_method).upper()
         )
         self._client.set_tonemap(
             {
@@ -975,6 +970,14 @@ class StarrServiceSession:
             ):
                 if k in material:
                     spec[k] = material[k]
+            # As in the in-process session: a see-through, non-transmissive
+            # material blends unless it names its own alpha mode.
+            if (
+                "alpha_mode" not in material
+                and opacity < 0.999
+                and float(material.get("transmission", 0.0)) <= 0.001
+            ):
+                spec["alpha_mode"] = "BLEND"
             max_b = int(material.get("max_bounces", 1))
             if max_b > 1:
                 spec["max_surface_index"] = max_b

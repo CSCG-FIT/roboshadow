@@ -87,4 +87,4 @@ python -m sim_exam assets dev --writable tasks/r7/real-replay-v1
 python scripts/assets/prepare-r7-lid-visual.py
 ```
 
-`PACKAGE` is the read-only unpacked delivery directory (containing `tasks.json`), and `CAPTURES` is a separate source-capture output directory. The lid material is rewritten on the fitted appearance by `prepare-r7-lid-visual.py`, which must run after `import-real-replay-calibration.py` has written `appearance-calibrated/upper_cup.glb` ([appearance](../../../docs/real-replay.md#appearance-profile-and-asset-publishing)). Captures run as a cluster job with a fresh process per recording; the import reads only verified captures. After a change, publish a new version as described in [assets.md](../../../docs/assets.md).
+The lid material is rewritten on the fitted appearance by `prepare-r7-lid-visual.py`, which must run after `import-real-replay-calibration.py` has written `appearance-calibrated/upper_cup.glb` ([appearance](../../../docs/real-replay.md#appearance-profile-and-asset-publishing)). After a change, publish a new version as described in [assets.md](../../../docs/assets.md).
