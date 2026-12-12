@@ -19,13 +19,13 @@ def test_merge_is_deep_and_null_deletes():
 def test_profile_plus_overrides():
     params = config.physics_params(
         {
-            "profile": "mujoco",
-            "mujoco_native_contacts": None,
+            "profile": "rigid",
+            "rigid_native_contacts": None,
             "robot_contact": {"stiffness": 3000},
         }
     )
-    assert params["physics_solver"] == "mujoco"
-    assert "mujoco_native_contacts" not in params
+    assert params["physics_solver"] == "rigid"
+    assert "rigid_native_contacts" not in params
     assert params["robot_contact"] == {"stiffness": 3000}
     with pytest.raises(ValueError, match="Unknown physics profile"):
         config.physics_params({"profile": "missing"})

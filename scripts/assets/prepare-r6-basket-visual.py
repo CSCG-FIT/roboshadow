@@ -44,7 +44,7 @@ def appearance_helpers():
     """Surface maps and box-projected UVs shared with the other R props."""
     spec = importlib.util.spec_from_file_location(
         "real_replay_appearance",
-        Path(__file__).with_name("prepare-real-replay-appearance.py"),
+        Path(__file__).with_name("real_replay_appearance.py"),
     )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

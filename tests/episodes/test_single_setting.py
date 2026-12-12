@@ -59,7 +59,7 @@ def single(monkeypatch):
 def test_setting_normalizes_shared_and_local_parameters_without_mutating_yaml(tmp_path):
     data = {
         "id": "fixture",
-        "physics": {"profile": "mujoco", "robot_actuation": {"arm_kp": 200}},
+        "physics": {"profile": "rigid", "robot_actuation": {"arm_kp": 200}},
         "params": {"nested": {"a": 1, "b": 2}},
         "layout": {"shared": 1, "nested": {"a": 2}},
         "setting": dict(

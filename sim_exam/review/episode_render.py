@@ -1,4 +1,4 @@
-"""Export stills/video from measured episodes using Renderer_offline."""
+"""Export stills/video from measured episodes using STARR."""
 
 from __future__ import annotations
 
@@ -370,7 +370,7 @@ def main(argv=None):
     )
     manifest = {
         "schema": "sim_exam.offline-render.v1",
-        "backend": "Renderer_offline/vibot_renderer",
+        "backend": "STARR",
         "visual_exporter": EXPORTER_VERSION,
         "episode": str(args.episode.resolve()),
         "scene_sha256": hashlib.sha256(scene_path.read_bytes()).hexdigest(),
@@ -392,7 +392,6 @@ def main(argv=None):
         "lens_margin_px": lens.margin if lens else 0,
         "spp": args.spp,
         "direct_samples": 1,
-        "adaptive_indirect": False,
         "ddgi_enabled": False,
         "smrt_enabled": False,
         "max_bounce_index": 1,

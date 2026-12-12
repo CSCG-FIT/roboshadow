@@ -205,7 +205,7 @@ def test_clutched_brick_is_reported_at_its_grid_cells_and_holds():
 
     scene = generate_scene("P3", 1, 0, variant=1)
     target = scene.goal["targets"][0]
-    # Start the brick seated. MuJoCo free bodies integrate generalized
+    # Start the brick seated. Rigid free bodies integrate generalized
     # coordinates, so a later body-pose teleport would not stick.
     body = next(b for b in scene.bodies if b["id"] == target["body"])
     body["position"] = list(target["position"])

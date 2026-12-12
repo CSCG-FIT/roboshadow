@@ -12,7 +12,7 @@ name: Block Building
 capabilities: [vision, precision, long_horizon]
 
 physics:
-  profile: mujoco
+  profile: rigid
   # The pads, not the pieces, resist rolling in the grip (docs/architecture.md#rolling-friction).
   robot_contact: {stiffness: 200000, damping: 1000, finger_rolling_friction: 0.006}
 

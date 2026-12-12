@@ -1,6 +1,6 @@
 """SPH tea water in the pouring vessel, measured by vessel cavity volume.
 
-Water shares the Newton state with the XPBD tea bag (``mujoco_xpbd_sph``). The
+Water shares the Newton state with the XPBD tea bag (``rigid_xpbd_sph``). The
 two materials do not interact: the bag is neither buoyant nor wetted.
 """
 
@@ -17,7 +17,7 @@ SPILL_HEIGHT_M = TABLE_TOP_Z + 0.02
 
 class TeaWater(Mechanism):
     name = "tea_water"
-    solver = "mujoco_xpbd_sph"
+    solver = "rigid_xpbd_sph"
 
     def __init__(self, scene):
         self.scene = scene
@@ -65,7 +65,7 @@ class TeaWater(Mechanism):
         self.env = env
         physics = env.runtime.config.physics
         env.metadata["fluid"] = {
-            "solver": "solver.solvers.mujoco_xpbd_sph.SolverMuJoCoXPBDSPH",
+            "solver": "solver.solvers.rigid_xpbd_sph.RigidXPBDSPHSolver",
             "pressure_model": physics.sph_method,
             "fluid_dt_s": physics.sph_dt,
             "material": (

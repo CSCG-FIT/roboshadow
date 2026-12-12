@@ -6,13 +6,13 @@ capabilities:
 - bimanual
 - long_horizon
 physics:
-  profile: mujoco
-  mujoco_native_contacts: null
-  mujoco_enable_multiccd: null
+  profile: rigid
+  rigid_native_contacts: null
+  enable_multiccd: null
   # Seven threaded joints and four pin fits hold more signed-distance contacts
   # than the default 2048: past the limit the solver drops the excess.
-  mujoco_nconmax: 4096
-  mujoco_njmax: 16384
+  nconmax: 4096
+  njmax: 16384
   # The four-threaded-leg route reached 1,024,705 mesh triangle pairs; keep
   # all candidates instead of truncating Newton's 1,000,000 default buffer.
   max_triangle_pairs: 2000000

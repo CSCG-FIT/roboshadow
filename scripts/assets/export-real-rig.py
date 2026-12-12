@@ -143,7 +143,14 @@ def rig():
             "tabletop": "median tabletop_z_m of the same-rig recordings",
         },
         "tabletop_z_m": heights[len(heights) // 2],
-        "table_contact": data["table_contact"],
+        "table_contact": {
+            (
+                f"contact_{k.split('_', 1)[1]}"
+                if k.endswith(("_solref", "_solref_mode", "_solimp", "_priority"))
+                else k
+            ): v
+            for k, v in data["table_contact"].items()
+        },
         "robots": robots,
         "cameras": cameras,
         "finger_contact": finger_contact(robots["left"]["urdf"]),

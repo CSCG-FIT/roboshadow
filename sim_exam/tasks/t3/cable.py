@@ -62,7 +62,7 @@ def cable_anchor_force(
 
 class SoftCable(Mechanism):
     name = "soft_cable"
-    solver = "mujoco_xpbd"
+    solver = "rigid_xpbd"
 
     def __init__(self, scene):
         self.scene = scene
@@ -111,7 +111,7 @@ class SoftCable(Mechanism):
                     spring(i, i + 2 * LANE_COUNT, BEND_KE, BEND_KD)
 
     def attach(self, env):
-        if env.solver not in {"xpbd", "mujoco_xpbd", "mujoco_xpbd_sph"}:
+        if env.solver not in {"xpbd", "rigid_xpbd", "rigid_xpbd_sph"}:
             raise ValueError("The flat cable requires an XPBD deformable solver")
         self.mass_kg = float(
             env.model.particle_mass.numpy()[self.start : self.end].sum()

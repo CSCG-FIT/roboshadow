@@ -41,7 +41,7 @@ def repository(path):
 
 def _versions():
     versions = {"python": platform.python_version()}
-    for name in ("newton", "warp", "mujoco", "mujoco_warp", "numpy", "scipy"):
+    for name in ("newton", "warp", "numpy", "scipy"):
         try:
             module = importlib.import_module(name)
             versions[name] = getattr(module, "__version__", None)

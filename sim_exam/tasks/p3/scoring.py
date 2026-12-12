@@ -25,7 +25,7 @@ def _snap(state):
 
 class SnapFit(Mechanism):
     name = "snap_fit"
-    solver = "mujoco"
+    solver = "rigid"
 
     def __init__(self, scene):
         self.scene = scene

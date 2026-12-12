@@ -199,12 +199,12 @@ python -m scripts.eval.plan EVAL_DIR --policy-kind xpolicylab|policy|hold --poli
 | `--name`, `--description` | directory name, empty | name and description of the evaluation |
 | `--jobs` | the available CPUs, at most 32 | processes generating scenes |
 | `--code` | the checkout running `plan` | the checkout that runs the episodes. The seed table always comes from the checkout running `plan`, so another one must generate the same scenes |
-| `--renderer` | `SIM_EXAM_RENDERER`, or the built renderer in this checkout | the `Renderer_offline` directory; required for `xpolicylab` and `policy` |
+| `--renderer` | `SIM_EXAM_RENDERER`, or the built renderer in this checkout | the `STARR` directory; required for `xpolicylab` and `policy` |
 | `--client-pythonpath` | for `xpolicylab`: `<data root>/xpl-site` when it exists | `PYTHONPATH` of an `xpolicylab` or `policy` episode: the environment-side client packages ([xpolicylab.md](xpolicylab.md#dependencies)), or where the policy module and its packages are found. Ignored for `hold` |
 | `--python` | the Python running `plan` | the Python that runs the episodes as `PYTHON -m sim_exam …`: an interpreter (for a virtual environment, its `bin/python`; the path is kept unresolved), or a wrapper script that runs one inside a container image. The worker checks that it is executable on the compute node |
 | `--sif` | `SIM_EXAM_SIF` or the current Apptainer image, `null` outside one | the container image the episodes run in, passed to them and to the policy servers as `SIM_EXAM_SIF`; the plan resolves symlinks and stores the actual file |
 
-A plan written inside an Apptainer image records that image in `runtime.sif`, so workers submitted later do not pick up another image from the submitting shell (mixing simulator versions at start-up). A worker refuses to start when the image is missing on its node. A plan made with a local interpreter records `null`, and the worker removes `SIM_EXAM_SIF` from the episodes' environment.
+A plan written inside an Apptainer image records that image in `runtime.sif`, so workers submitted later do not pick up another image from the submitting shell (mixing different versions of the runtime image at start-up). A worker refuses to start when the image is missing on its node. A plan made with a local interpreter records `null`, and the worker removes `SIM_EXAM_SIF` from the episodes' environment.
 
 Options of `--policy-kind policy` only:
 
@@ -383,7 +383,7 @@ python3 -m scripts.eval.report EVAL_DIR [--markdown] [--output FILE]
     "code_dirty": false,
     "frozen": true,
     "xpolicylab": "/abs/xpolicylab/XPolicyLab",
-    "renderer": "/abs/Renderer_offline",
+    "renderer": "/abs/third_party/solver/STARR",
     "client_pythonpath": "/abs/xpl-site"
   },
   "references": {"hold": "../hold"},
@@ -579,7 +579,7 @@ Orders of magnitude for estimating wall limits and job counts, measured on a sin
 | Evaluated | Scene | Setup | Wall time per episode |
 |---|---|---|---|
 | `hold`, 10 Hz | `example` L1, 60 s, XPBD backend | one GPU, two slots | episode process 278–295 s, of which the episode itself 233–247 s |
-| `hold`, 10 Hz | P3 L1, 60 s, MuJoCo backend | a single process | episode itself 45 s, whole command about 100 s |
+| `hold`, 10 Hz | P3 L1, 60 s, `rigid` backend | a single process | episode itself 45 s, whole command about 100 s |
 | untrained ACT, 25 Hz, 640×360 | `example` L1, 60 s | one GPU, two slots, two servers | episode process 498–508 s, of which the episode itself 447–456 s; median time per policy call 30–36 ms (ACT is called for every action) |
 | untrained ACT, 25 Hz, 640×360 | P3 L1, 60 s | one episode, one server | episode itself 239 s plus about 60 s start-up; median 29 ms |
 | fake remote policy: the server sleeps 1 s per request, chunks of 25; 25 Hz, 640×360 | P3 L1, 60 s | one episode, `--inference local` and `remote` alternating on the same node | episode itself `local` 136.6–137.3 s, `remote` 112.2–114.1 s. 30 requests (the 29 timed ones about 29 s in total), the robot waited 754 steps, all executed while waiting for an answer under `remote` |

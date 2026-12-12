@@ -10,7 +10,7 @@ from sim_exam.core.station import TABLE_TOP_Z as Z
 
 class Sweep(Mechanism):
     name = "sweep"
-    solver = "mujoco"
+    solver = "rigid"
 
     def __init__(self, scene):
         from . import debris_names

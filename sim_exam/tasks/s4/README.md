@@ -28,7 +28,7 @@ Shelf slots: four per level, front row at x = 0.505 m, y from +0.15 to -0.15 m i
 
 - The product appearance models are generated with Tripo P2 and uniformly scaled to fit within the nominal size (90 mm high); collision bodies are convex hulls sliced by height from the visual mesh (24 slices for bottles, 3 for boxes), plus an inset flat support patch at the bottom.
 - Both arms use the workbench's real-rig V100 model, with a contact detection margin of 0.1 mm (see [robot.md](../../../docs/robot.md)).
-- Physics: the `mujoco` tier, robot contact stiffness 200000, damping 1000, 1 ms substeps.
+- Physics: the `rigid` tier, robot contact stiffness 200000, damping 1000, 1 ms substeps.
 - All layout parameters are in [task.yaml](task.yaml); the expanded initial scenes are in [scenes/](scenes/).
 
 ## Levels
@@ -146,7 +146,7 @@ Additional success conditions: `all_placed`, `no_extras`; quality metric: `pick_
 - **Pictorial menu**: large real product photos with English names and `PICK N` quantities; out-of-stock and excluded items state the action in words rather than a bare 0 or a cross. The checkpoint still requires a wrist camera to dwell close to the menu or the menu to be lifted. The card content is generated from the current order; the L3 reference-image channel uses the same order recipe as the tabletop menu, and this channel directly gives the order content.
 - **Menu position**: the lower part of the menu, with the out-of-stock text, was covered by the initial left gripper because the card sat behind the gripper projection; the card is therefore moved 110 mm forward along the table x axis and 25 mm outward along y, and the whole menu is checked with the actual camera.
 - **Near-duplicates and quantities**: L2/L3 shelves hold products of the same kind with different flavours, and the list asks for two of one product, so that counting by the list matters, rather than taking something that "looks right".
-- **Contact geometry**: an analytic cylinder has only one support contact point in MuJoCo-Warp, so a bottle wobbles and rotates slowly on the shelf; convex hulls sliced from the visual mesh plus a flat-bottomed support patch keep products that are not taken still throughout. The shelves previously also had a 3 mm rolling-friction length, which made products lean on an edge (see "rolling friction" in [architecture.md](../../../docs/architecture.md)); with it removed, products in L1-L3 stay still for 10 s at rest. The product collision bodies match the appearance.
+- **Contact geometry**: an analytic cylinder has only one support contact point in the rigid-body solver, so a bottle wobbles and rotates slowly on the shelf; convex hulls sliced from the visual mesh plus a flat-bottomed support patch keep products that are not taken still throughout. The shelves previously also had a 3 mm rolling-friction length, which made products lean on an edge (see "rolling friction" in [architecture.md](../../../docs/architecture.md)); with it removed, products in L1-L3 stay still for 10 s at rest. The product collision bodies match the appearance.
 - **Contact detection margin**: the Newton default of 100 mm for the contact detection margin gives a complex gripper thousands of non-touching records, so the S4 arms use 0.1 mm.
 
 ## Assets and regeneration

@@ -26,13 +26,13 @@ tolerance:
   rotation_rad: 0.2
 quality_weight: 0.8
 params:
-  physics_solver: mujoco
+  physics_solver: rigid
   contact_damping: 1000
-  mujoco_enable_multiccd: true
-  mujoco_native_contacts: true
+  enable_multiccd: true
+  rigid_native_contacts: true
   cuda_graph_per_substep: true
-  mujoco_impratio: 1000.0
-  mujoco_solver: cg
+  impratio: 1000.0
+  constraint_solver: cg
   solver_iterations: 80
   robot_contact:
     stiffness: 200000
@@ -275,8 +275,8 @@ objects:
     tool_tip_m: [0.0, 0.0, -0.1]
     symmetry_axis: [0, 0, 1]
     grasp_preload_n: 3.0
-    mujoco_solref: [-120000.0, -692.8203]
-    mujoco_solref_mode: raw
+    contact_solref: [-120000.0, -692.8203]
+    contact_solref_mode: raw
     contact_dimension: 6
     torsional_friction: 0.003
     grasp_sites:
@@ -771,6 +771,6 @@ goal:
     metric: brush_quality
   success_conditions: []
 hashes:
-  scene_hash: 43e267f8915ea1a568a5c07886f7794d6abd40ed3fcf1ee09807c79677966a7e
+  scene_hash: e799a7bc49dc4e08671e7f4a58a430f4100653c44db35bb788e556bbc99843d6
   goal_hash: 32877d85cc8b22c20f93f6665306c1082399b2762c9d41f822d561b888530d40
-  config_hash: c0b240af5048c29ca3d35c46358395eba98114a5411977030f64d2141700050f
+  config_hash: e20f135bacf02e54d09238ae7077765d9624c8492dcaa99cdcb1554b4449f1fc

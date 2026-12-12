@@ -19,10 +19,10 @@ def pair_scene():
         {
             "limits": {"substep_ms": 1, "timeout_s": 1},
             "params": {
-                "physics_solver": "mujoco",
-                "mujoco_native_contacts": True,
-                "mujoco_nconmax": 128,
-                "mujoco_njmax": 256,
+                "physics_solver": "rigid",
+                "rigid_native_contacts": True,
+                "nconmax": 128,
+                "njmax": 256,
                 "cuda_graph_per_substep": True,
             },
         },
@@ -107,10 +107,10 @@ def test_robotless_models_omit_robot_pairs_and_keep_object_pairs(robot_endpoint)
     pair[robot_endpoint] = dict(body="arm/finger", collision=0)
     scene.contact_pairs.append(pair)
     original = copy.deepcopy(scene.contact_pairs)
-    model, ids = build_model(scene, "cpu", robots=False, solver="mujoco")
+    model, ids = build_model(scene, "cpu", robots=False, solver="rigid")
     assert set(ids) == {"floor", "ball"}
-    assert len(model.mujoco.pair_condim.numpy()) == 1
-    assert model.mujoco.pair_condim.numpy()[0] == 6
+    assert len(model.rigid.pair_condim.numpy()) == 1
+    assert model.rigid.pair_condim.numpy()[0] == 6
     assert scene.contact_pairs == original
 
 
@@ -126,20 +126,20 @@ def test_robot_namespace_does_not_hide_declared_object_endpoints(object_ordinal)
     scene.contact_pairs.append(pair)
     if object_ordinal:
         with pytest.raises(ValueError, match="Unknown collision contact-pair endpoint"):
-            build_model(scene, "cpu", robots=False, solver="mujoco")
+            build_model(scene, "cpu", robots=False, solver="rigid")
     else:
-        model, ids = build_model(scene, "cpu", robots=False, solver="mujoco")
+        model, ids = build_model(scene, "cpu", robots=False, solver="rigid")
         assert set(ids) == {"floor", "arm/object"}
-        assert len(model.mujoco.pair_condim.numpy()) == 1
+        assert len(model.rigid.pair_condim.numpy()) == 1
 
 
-@pytest.mark.parametrize("solver,native", [("xpbd", True), ("mujoco", False)])
+@pytest.mark.parametrize("solver,native", [("xpbd", True), ("rigid", False)])
 def test_pair_laws_cannot_be_silently_ignored_by_another_contact_pipeline(
     solver, native
 ):
     scene = pair_scene()
-    scene.config["params"]["mujoco_native_contacts"] = native
-    with pytest.raises(ValueError, match="require native MuJoCo contacts"):
+    scene.config["params"]["rigid_native_contacts"] = native
+    with pytest.raises(ValueError, match="require native rigid contacts"):
         build_model(scene, "cpu", robots=False, solver=solver)
 
 
@@ -170,8 +170,8 @@ def test_robot_collision_ordinal_survives_fixed_carrier_merge(tmp_path):
         }
     ]
     scene.contact_pairs[0]["shape1"] = {"body": "arm/carrier", "collision": 1}
-    model, _ = build_model(scene, "cpu", solver="mujoco")
-    shape = int(model.mujoco.pair_geom2.numpy()[0])
+    model, _ = build_model(scene, "cpu", solver="rigid")
+    shape = int(model.rigid.pair_geom2.numpy()[0])
     body = int(model.shape_body.numpy()[shape])
     assert model.body_label[body].endswith("/link6")
     assert not any(label.endswith("/carrier") for label in model.body_label)
@@ -184,22 +184,24 @@ def test_native_pair_law_survives_authored_masks_and_reaches_measured_contacts()
     original = copy.deepcopy(scene.contact_pairs)
     with PhysicsEnvironment(scene, robots=False, mechanisms=[]) as env:
         backend = env.runtime.backend_solver
-        native = backend.mj_model
+        native = backend.rigid_model
         assert native.npair == 1
-        assert native.pair_dim[0] == 6
+        assert int(native.pair_dim.numpy()[0]) == 6
         for name in ("friction", "solref", "solreffriction", "solimp", "margin", "gap"):
             np.testing.assert_allclose(
-                getattr(native, f"pair_{name}")[0],
+                getattr(native, f"pair_{name}").numpy()[0, 0],
                 original[0][name],
                 rtol=1e-7,
                 atol=1e-10,
             )
         # Explicit native pairs remain active even when geom masks exclude the
         # implicit pair. Candidate rebuilding and CUDA capture must retain it.
-        first, second = native.pair_geom1[0], native.pair_geom2[0]
+        first = int(native.pair_geom1.numpy()[0])
+        second = int(native.pair_geom2.numpy()[0])
+        contype = native.geom_contype.numpy()
+        conaffinity = native.geom_conaffinity.numpy()
         assert not (
-            native.geom_contype[first] & native.geom_conaffinity[second]
-            or native.geom_contype[second] & native.geom_conaffinity[first]
+            contype[first] & conaffinity[second] or contype[second] & conaffinity[first]
         )
         state = env.step(0.001)
         assert any(
@@ -207,7 +209,7 @@ def test_native_pair_law_survives_authored_masks_and_reaches_measured_contacts()
             == {"ball/collision_0", "floor/collision_0"}
             for row in state["contacts"]
         )
-        data = backend.mjw_data
+        data = backend.rigid_data
         count = int(data.nacon.numpy()[0])
         assert count > 0
         assert set(data.contact.dim.numpy()[:count]) == {6}
@@ -238,9 +240,9 @@ def test_point_pair_caps_the_actual_contact_when_a_soft_prop_has_priority(
             torsional_friction=friction[1],
             rolling_friction=friction[2],
             contact_dimension=dimension,
-            mujoco_priority=priority,
-            mujoco_solref=[0.004, 1.0],
-            mujoco_solimp=[0.95, 0.99, 0.001, 0.5, 2.0],
+            contact_priority=priority,
+            contact_solref=[0.004, 1.0],
+            contact_solimp=[0.95, 0.99, 0.001, 0.5, 2.0],
             margin=0.0,
             gap=0.0,
         )
@@ -249,8 +251,8 @@ def test_point_pair_caps_the_actual_contact_when_a_soft_prop_has_priority(
                 condim=dimension,
                 priority=priority,
                 friction=friction,
-                solref=part["mujoco_solref"],
-                solimp=part["mujoco_solimp"],
+                solref=part["contact_solref"],
+                solimp=part["contact_solimp"],
                 solmix=1.0,
                 margin=0.0,
                 gap=0.0,
@@ -271,7 +273,7 @@ def test_point_pair_caps_the_actual_contact_when_a_soft_prop_has_priority(
     with PhysicsEnvironment(scene, robots=False, mechanisms=[]) as env:
         state = env.step(0.001)
         assert state["contacts"]
-        data = env.runtime.backend_solver.mjw_data
+        data = env.runtime.backend_solver.rigid_data
         count = int(data.nacon.numpy()[0])
         assert count > 0
         # A point geom alone does not cap the higher-priority soft prop. The
@@ -280,7 +282,7 @@ def test_point_pair_caps_the_actual_contact_when_a_soft_prop_has_priority(
         for actual in data.contact.friction.numpy()[:count, :2]:
             np.testing.assert_allclose(actual, [0.5, 0.5], rtol=1e-7, atol=1e-10)
         if point_override:
-            backend = env.runtime.backend_solver
-            assert backend.mj_model.pair_dim.tolist() == [3]
-            np.testing.assert_allclose(backend.mj_model.pair_solref[0], law["solref"])
-            np.testing.assert_allclose(backend.mj_model.pair_solimp[0], law["solimp"])
+            model = env.runtime.backend_solver.rigid_model
+            assert model.pair_dim.numpy().tolist() == [3]
+            np.testing.assert_allclose(model.pair_solref.numpy()[0, 0], law["solref"])
+            np.testing.assert_allclose(model.pair_solimp.numpy()[0, 0], law["solimp"])

@@ -97,7 +97,7 @@ def run(
         "source_sha256": hashlib.sha256(trajectory.read_bytes()).hexdigest(),
         "source_frame_indices": indices,
         "times_s": [frames[i]["time_s"] for i in indices],
-        "backend": "Renderer_offline/vibot_renderer Vulkan GPU",
+        "backend": "STARR Vulkan GPU",
         "status": "rendering",
         "completed_frame_indices": [],
         "material_profile": materials,

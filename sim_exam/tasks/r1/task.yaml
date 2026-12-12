@@ -10,20 +10,20 @@ capabilities: [real_replay]
 benchmark: false
 
 physics:
-  profile: mujoco
+  profile: rigid
   # Native solver settings of the delivered MJCF, shared by all recordings.
   solver_iterations: 100
-  mujoco_impratio: 10.0
-  mujoco_ls_iterations: 50
-  mujoco_noslip_iterations: 3
-  mujoco_noslip_tolerance: 1.0e-6
-  mujoco_cone: elliptic
-  mujoco_integrator: implicitfast
+  impratio: 10.0
+  ls_iterations: 50
+  noslip_iterations: 3
+  noslip_tolerance: 1.0e-6
+  cone: elliptic
+  integrator: implicitfast
   # Hundreds of convex parts per cup, plate, basket or sorting box: the
   # shared profile's contact buffers overflow (narrowphase overflow, then an
   # illegal memory access) in R4, R5 and R9.
-  mujoco_nconmax: 8192
-  mujoco_njmax: 32768
+  nconmax: 8192
+  njmax: 32768
 
 params:
   # Fingertip contact on the V100 (docs/real-replay.md#fingertip-friction): the

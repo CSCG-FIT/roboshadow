@@ -10,9 +10,9 @@ six joints in rad, then the jaw opening in m) and the top-camera frames the
 block poses were fitted on. The blocks, their fitted first and last poses and
 their paint are in ``r1-house3.json`` (``fit-r1-house3-poses.py``).
 
-R2-R9 come from a MuJoCo replay package (``import-real-replays.py``); house3
-has none, so this writes the same records into ``tasks/r1/real-replay-v1`` of
-an assets dev tree from the recording itself:
+R2-R9 already ship published real-replay assets; house3 has none, so this writes
+the same records into ``tasks/r1/real-replay-v1`` of an assets dev tree from
+the recording itself:
 
 ``scene.json``
     The R2-R9 delivered robot (``tasks/r2``'s import: URDFs, meshes and
@@ -221,7 +221,7 @@ def paint_maps(relative):
 
 
 def appearance(objects, meshes, recipe, destination):
-    helper = _module("prepare-real-replay-appearance")
+    helper = _module("real_replay_appearance")
     paints = {name: paint_maps(p["source"]) for name, p in recipe["paints"].items()}
     entries = {}
     for item in objects:

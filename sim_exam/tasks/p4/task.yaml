@@ -13,7 +13,7 @@ name: Interlocking Puzzles
 capabilities: [precision, spatial, bimanual]
 
 physics:
-  profile: mujoco
+  profile: rigid
   robot_contact: {stiffness: 200000, damping: 1000}
 
 layout:

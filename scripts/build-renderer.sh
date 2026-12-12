@@ -1,101 +1,164 @@
 #!/usr/bin/env bash
-# Build Renderer_offline's Python module (vibot_renderer) for this checkout.
+# Build STARR's Python module (starr) for this checkout.
 #
 #   scripts/build-renderer.sh [--clean]
 #
-# Every build dependency (Vulkan headers and loader, glslang, shaderc, oneTBB,
-# DLSS, Slang, pybind11) comes from the archived toolchain, so the build needs
-# no root access. CUDA tools are pinned separately and cached on first build.
-# nvpro_core2 is copied into the build tree
-# and patched there (third_party/patches/nvpro_core2), which CMake prefers over
-# the submodule; the submodules stay clean. The module and the shared
-# libraries it loads end up in <renderer>/_bin/Release with an $ORIGIN
-# runpath, so no LD_LIBRARY_PATH is needed. See docs/environment.md.
+# By default this delegates to STARR's own scripts/build_linux.sh, which
+# fetches its build dependencies. When an offline dependency archive is present
+# ($TOOLCHAIN/README.md exists), every dependency (Vulkan headers and loader,
+# Slang, DLSS, pybind11, CUDA runtime) comes from that archive instead, so the
+# build needs no root access or network downloads. The module and shared
+# libraries end up in <renderer>/_bin/Release with an $ORIGIN runpath.
 #
-# Environment: SIM_EXAM_RENDERER (renderer checkout), SIM_EXAM_TOOLCHAIN
-# (dependency archive), PYTHON (interpreter the module is built for), JOBS.
+# Environment: SIM_EXAM_RENDERER (STARR checkout), SIM_EXAM_TOOLCHAIN
+# (offline dependency archive), SIM_EXAM_CUDA_TOOLKIT, PYTHON, JOBS,
+# ENABLE_DLSS, ENABLE_CUDA_INTEROP.
 set -euo pipefail
 
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-RENDERER=${SIM_EXAM_RENDERER:-$REPO/third_party/solver/Renderer_offline}
+if [[ -n "${SIM_EXAM_RENDERER:-}" ]]; then
+  RENDERER="$SIM_EXAM_RENDERER"
+elif [[ -d "$REPO/third_party/solver/STARR" ]]; then
+  RENDERER="$REPO/third_party/solver/STARR"
+elif [[ -d "$REPO/third_party/STARR" ]]; then
+  RENDERER="$REPO/third_party/STARR"
+else
+  RENDERER="$REPO/third_party/solver/STARR"
+fi
+
 TOOLCHAIN=${SIM_EXAM_TOOLCHAIN:-${SIM_EXAM_STORE:-$HOME/.local/share/roboshadow}/toolchain/renderer-deps-2026.09.27}
-PYTHON=${PYTHON:-$REPO/.venv/bin/python}
+if [[ -n "${PYTHON:-}" ]]; then
+  :
+elif [[ -x "$REPO/.venv/bin/python" ]]; then
+  PYTHON="$REPO/.venv/bin/python"
+else
+  PYTHON=$(command -v python3)
+fi
 [[ $PYTHON = /* ]] || PYTHON=$PWD/$PYTHON
 JOBS=${JOBS:-$(nproc)}
-BUILD=$RENDERER/build
 OUT=$RENDERER/_bin/Release
-SYSROOT=$TOOLCHAIN/sysroot/usr
-LIBDIR=$SYSROOT/lib/x86_64-linux-gnu
-SLANG=$TOOLCHAIN/Slang-linux-x86_64-2026.8
+BUILD_DIR=$RENDERER/build
 
-if [[ ! -e $RENDERER/nvpro_core2/cmake/Setup.cmake ]]; then
-  echo "missing renderer sources in $RENDERER; run: git submodule update --init --recursive" >&2
+if [[ ! -f "$RENDERER/CMakeLists.txt" ]]; then
+  echo "missing STARR sources in $RENDERER (run git submodule update --init --recursive or set SIM_EXAM_RENDERER)" >&2
   exit 1
 fi
-for path in "$TOOLCHAIN/README.md" "$PYTHON"; do
-  [[ -e $path ]] || { echo "missing: $path" >&2; exit 1; }
+[[ -e "$PYTHON" ]] || { echo "missing: $PYTHON" >&2; exit 1; }
+
+CLEAN=0
+for arg in "$@"; do
+  case "$arg" in
+    --clean) CLEAN=1 ;;
+    *)
+      echo "Usage: $0 [--clean]" >&2
+      exit 2
+      ;;
+  esac
 done
-if [[ ${1:-} == --clean ]]; then
-  rm -rf "$BUILD" "$RENDERER/_bin"
+
+if [[ -f "$TOOLCHAIN/README.md" ]]; then
+  if [[ "$CLEAN" -eq 1 ]]; then
+    rm -rf "$BUILD_DIR" "$OUT"
+  fi
+  mkdir -p "$BUILD_DIR" "$OUT"
+
+  SYSROOT=$TOOLCHAIN/sysroot/usr
+  LIBDIR=$SYSROOT/lib/x86_64-linux-gnu
+  SLANG=$TOOLCHAIN/Slang-linux-x86_64-2026.8
+  ENABLE_DLSS=${ENABLE_DLSS:-ON}
+  ENABLE_CUDA_INTEROP=${ENABLE_CUDA_INTEROP:-ON}
+
+  EXTRA_ARGS=()
+  if [[ "$ENABLE_DLSS" == "ON" ]]; then
+    EXTRA_ARGS+=(-DDLSS_SDK_DIR="$TOOLCHAIN/DLSS")
+  fi
+
+  CUDA_LIBDIR=""
+  if [[ "$ENABLE_CUDA_INTEROP" == "ON" ]]; then
+    CUDA_TOOLKIT=${SIM_EXAM_CUDA_TOOLKIT:-${CUDA_TOOLKIT:-}}
+    if [[ -z "$CUDA_TOOLKIT" ]]; then
+      for cand in \
+        /opt/cuda-toolkit/nvidia/cu13 \
+        "$TOOLCHAIN/../cuda-toolkit/nvidia/cu13" \
+        /usr/local/cuda; do
+        if [[ -d "$cand/include" ]] && [[ -d "$cand/lib" || -d "$cand/lib64" ]]; then
+          CUDA_TOOLKIT="$cand"
+          break
+        fi
+      done
+    fi
+    if [[ -n "$CUDA_TOOLKIT" ]]; then
+      for ld in "$CUDA_TOOLKIT/lib" "$CUDA_TOOLKIT/lib64"; do
+        if ls "$ld"/libcudart.so* >/dev/null 2>&1; then
+          CUDA_LIBDIR="$ld"
+          break
+        fi
+      done
+    fi
+    if [[ -z "$CUDA_TOOLKIT" || -z "$CUDA_LIBDIR" || ! -d "$CUDA_TOOLKIT/include" ]]; then
+      echo "ERROR: SIM_EXAM_CUDA_TOOLKIT with libcudart.so* not found for ENABLE_CUDA_INTEROP=ON" >&2
+      exit 1
+    fi
+    CUDART_SO=""
+    for cand in "$CUDA_LIBDIR"/libcudart.so.13 "$CUDA_LIBDIR"/libcudart.so.* "$CUDA_LIBDIR"/libcudart.so; do
+      if [[ -e "$cand" ]]; then
+        CUDART_SO="$cand"
+        break
+      fi
+    done
+    if [[ -z "$CUDART_SO" ]]; then
+      echo "ERROR: libcudart.so not found under $CUDA_LIBDIR" >&2
+      exit 1
+    fi
+    EXTRA_ARGS+=(
+      -DCUDAToolkit_ROOT="$CUDA_TOOLKIT"
+      -DCUDA_CUDART="$CUDART_SO"
+      -DCUDA_cudart_LIBRARY="$CUDART_SO"
+    )
+  fi
+
+  echo "=== STARR Offline Build: ENABLE_DLSS=$ENABLE_DLSS ENABLE_CUDA_INTEROP=$ENABLE_CUDA_INTEROP ==="
+  cmake -S "$RENDERER" -B "$BUILD_DIR" \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DENABLE_DLSS="$ENABLE_DLSS" \
+    -DENABLE_CUDA_INTEROP="$ENABLE_CUDA_INTEROP" \
+    -DBUILD_PYTHON_MODULE=ON \
+    -DSTARR_OUTPUT_DIR="$OUT" \
+    -DSTARR_PYBIND11_DIR="$TOOLCHAIN/pybind11-2.13.6" \
+    -DFETCHCONTENT_FULLY_DISCONNECTED=ON \
+    -U '*Python*' \
+    -DPython_EXECUTABLE="$PYTHON" \
+    -DCMAKE_PREFIX_PATH="$SYSROOT" \
+    -DCMAKE_C_FLAGS="-I$SYSROOT/include" \
+    -DCMAKE_CXX_FLAGS="-I$SYSROOT/include" \
+    -DVulkan_INCLUDE_DIR="$TOOLCHAIN/Vulkan-Headers/include" \
+    -DVulkan_LIBRARY="$LIBDIR/libvulkan.so" \
+    -DSLANG_ROOT="$SLANG" \
+    "${EXTRA_ARGS[@]}"
+
+  cmake --build "$BUILD_DIR" --target starr --parallel "$JOBS"
+
+  for lib in "$SLANG"/lib/libslang-compiler.so* "$SLANG"/lib/libslang.so*; do
+    [[ -e "$lib" ]] && cp -P --remove-destination "$lib" "$OUT/"
+  done
+  if [[ "$ENABLE_CUDA_INTEROP" == "ON" ]]; then
+    for lib in "$CUDA_LIBDIR"/libcudart.so*; do
+      [[ -e "$lib" ]] && cp -P --remove-destination "$lib" "$OUT/"
+    done
+  fi
+elif [[ -f "$RENDERER/scripts/build_linux.sh" ]]; then
+  PYTHON="$PYTHON" JOBS="$JOBS" OUT_DIR="$OUT" \
+    bash "$RENDERER/scripts/build_linux.sh" "$@"
+else
+  echo "missing offline toolchain ($TOOLCHAIN/README.md) and $RENDERER/scripts/build_linux.sh" >&2
+  exit 1
 fi
 
-# nvpro_core2: a patched copy in the build tree (FindNvproCore2 looks in
-# <build>/_deps first), refreshed on every run.
-NVPRO=$BUILD/_deps/nvpro_core2
-rm -rf "$NVPRO"
-mkdir -p "$NVPRO"
-tar -C "$RENDERER/nvpro_core2" --exclude=.git -cf - . | tar -C "$NVPRO" -xf -
-for patch in "$REPO"/third_party/patches/nvpro_core2/*.patch; do
-  echo "applying $(basename "$patch")"
-  patch --directory="$NVPRO" --strip=1 --forward --quiet < "$patch"
-done
-
-CUDA_TOOLKIT=${SIM_EXAM_CUDA_TOOLKIT:-$BUILD/cuda-toolkit/nvidia/cu13}
-if [[ ! -x $CUDA_TOOLKIT/bin/nvcc ]]; then
-  uv pip install --python "$PYTHON" --target "$BUILD/cuda-toolkit" \
-    -r "$REPO/scripts/renderer-build-requirements.txt"
-fi
-
-cmake -S "$RENDERER" -B "$BUILD" \
-  -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
-  -DBUILD_PYTHON_MODULE=ON \
-  -DVKGS_CUDA_INTEROP=ON \
-  -DCUDAToolkit_ROOT="$CUDA_TOOLKIT" \
-  -DCMAKE_CUDA_COMPILER="$CUDA_TOOLKIT/bin/nvcc" \
-  -DCMAKE_CUDA_ARCHITECTURES=native \
-  -DCUDA_CUDART="$CUDA_TOOLKIT/lib/libcudart.so.13" \
-  -DCUDA_cudart_LIBRARY="$CUDA_TOOLKIT/lib/libcudart.so.13" \
-  -DDISABLE_DEFAULT_SCENE=ON \
-  -DUSE_DLSS=ON \
-  -DDLSS_ROOT_OVERRIDE="$TOOLCHAIN/DLSS" \
-  -U '*Python*' \
-  -DPython_EXECUTABLE="$PYTHON" \
-  -DFETCHCONTENT_SOURCE_DIR_PYBIND11="$TOOLCHAIN/pybind11-2.13.6" \
-  -DFETCHCONTENT_FULLY_DISCONNECTED=ON \
-  -DCMAKE_PREFIX_PATH="$SYSROOT" \
-  -DCMAKE_C_FLAGS="-I$SYSROOT/include" \
-  -DCMAKE_CXX_FLAGS="-I$SYSROOT/include" \
-  -DVulkan_INCLUDE_DIR="$TOOLCHAIN/Vulkan-Headers/include" \
-  -DVulkan_LIBRARY="$LIBDIR/libvulkan.so" \
-  -DVulkan_GLSLANG_VALIDATOR_EXECUTABLE="$SYSROOT/bin/glslangValidator" \
-  -DTBB_DIR="$LIBDIR/cmake/TBB" \
-  -DSlang_ROOT="$SLANG" \
-  -DCMAKE_SKIP_BUILD_RPATH=ON \
-  -DCMAKE_MODULE_LINKER_FLAGS='-Wl,-rpath,$ORIGIN' \
-  -DCMAKE_EXE_LINKER_FLAGS='-Wl,-rpath,$ORIGIN'
-cmake --build "$BUILD" --target vibot_renderer vibot_renderer_app --parallel "$JOBS"
-
-# Shared libraries vibot_renderer loads that the build does not copy itself.
-for library in "$SLANG"/lib/libslang-compiler.so.* "$LIBDIR"/libtbb.so.12* "$CUDA_TOOLKIT"/lib/libcudart.so*; do
-  cp -P --remove-destination "$library" "$OUT/"
-done
-
-MODULE=$(ls "$OUT"/vibot_renderer.cpython-*.so)
-if readelf -d "$MODULE" | grep -q "$TOOLCHAIN"; then
+MODULE=$(ls "$OUT"/starr.cpython-*.so)
+if command -v readelf >/dev/null 2>&1 && readelf -d "$MODULE" | grep -q "$TOOLCHAIN"; then
   echo "unexpected absolute runpath in $MODULE" >&2
   exit 1
 fi
 env -u LD_LIBRARY_PATH "$PYTHON" -c "
 import sys; sys.path.insert(0, '$OUT')
-import vibot_renderer; print('vibot_renderer', getattr(vibot_renderer, '__version__', 'built'), 'from', vibot_renderer.__file__)"
+import starr; print('starr', getattr(starr, '__version__', 'built'), 'from', starr.__file__)"

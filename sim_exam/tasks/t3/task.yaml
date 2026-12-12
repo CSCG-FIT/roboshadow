@@ -12,7 +12,7 @@ name: Bimanual Coordination
 capabilities: [bimanual, precision, dynamic, soft_body]
 
 physics:
-  profile: mujoco
+  profile: rigid
   robot_contact: {stiffness: 200000, damping: 1000}
 
 layout:
@@ -87,10 +87,10 @@ levels:
     bonus_s: 90.0
     substep_ms: 0.5
     physics:
-      # Rigid MuJoCo bodies coupled with the XPBD cable string.
-      physics_solver: mujoco_xpbd
-      mujoco_solver: newton
-      mujoco_impratio: 1000.0
+      # Rigid bodies coupled with the XPBD cable string.
+      physics_solver: rigid_xpbd
+      constraint_solver: newton
+      impratio: 1000.0
       solver_iterations: 40
     layout:
       donor_choices: [left, right]

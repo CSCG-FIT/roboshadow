@@ -1,8 +1,7 @@
 """Tasks reconstructed from teleoperated episodes on the real rig (R1-R9).
 
-Each task's asset directory (``tasks/<id>/real-replay-v1``, written by
-``scripts/assets/import-real-replays.py``) holds one recorded episode: the
-objects as rigid bodies with their measured masses and convex collision
+Each task's asset directory (``tasks/<id>/real-replay-v1``) holds one recorded
+episode: the objects as rigid bodies with their measured masses and convex collision
 parts, both arm bases, the robot's recorded joint commands and the object
 trajectory that the reconstruction accepted. Task geometry and relative
 goals come from that record; the live initial layout is sampled independently.
@@ -96,7 +95,7 @@ ROTATION_MODES = ("pose", "tilt", "upright", "none")
 # ``{side[BODY]}`` in an instruction, left to right in the top image.
 SIDE_WORDS = {2: ("left", "right"), 3: ("left", "middle", "right")}
 FOAM_PADS = "robot/piper/foam-pads-v100/manifest.json"
-# MuJoCo (contype, conaffinity) of each arm's shapes; see build().
+# rigid (contype, conaffinity) of each arm's shapes; see build().
 ARM_COLLISION_FILTERS = {"left": [2, 5], "right": [4, 3]}
 RIG = Path(__file__).with_name("real-rig-calibration.json")
 
@@ -111,10 +110,31 @@ def directory(task):
 RECORDING = "scene-finite-pads.json"
 
 
+_ASSET_CONTACT_KEY_PREFIX = "mujoco_"
+_ASSET_CONTACT_KEY_MAP = {
+    f"{_ASSET_CONTACT_KEY_PREFIX}solref": "contact_solref",
+    f"{_ASSET_CONTACT_KEY_PREFIX}solref_mode": "contact_solref_mode",
+    f"{_ASSET_CONTACT_KEY_PREFIX}solimp": "contact_solimp",
+    f"{_ASSET_CONTACT_KEY_PREFIX}priority": "contact_priority",
+}
+
+
+def _normalize_asset_contact_keys(value):
+    if isinstance(value, dict):
+        return {
+            _ASSET_CONTACT_KEY_MAP.get(k, k): _normalize_asset_contact_keys(v)
+            for k, v in value.items()
+        }
+    if isinstance(value, list):
+        return [_normalize_asset_contact_keys(item) for item in value]
+    return value
+
+
 @lru_cache(maxsize=16)
 def recording(task):
     """The imported scene record of ``task`` (see the module docstring)."""
-    return json.loads(asset_path(f"{directory(task)}/{RECORDING}").read_text())
+    raw = json.loads(asset_path(f"{directory(task)}/{RECORDING}").read_text())
+    return _normalize_asset_contact_keys(raw)
 
 
 @lru_cache(maxsize=16)
@@ -830,7 +850,7 @@ def _finger_pair_friction(scene):
     """Give explicit finger contact pairs the task's finger friction.
 
     ``robot_contact`` sets the friction of every link7/link8 shape, and
-    ``finger_priority`` makes it win MuJoCo's geom mixing. Explicit pairs (the
+    ``finger_priority`` makes it win rigid geom mixing. Explicit pairs (the
     R5 and R9 pads) bypass geom mixing, so they take the same values here.
     """
     contact = scene.config["params"].get("robot_contact", {})

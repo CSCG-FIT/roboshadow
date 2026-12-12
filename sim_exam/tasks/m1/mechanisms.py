@@ -27,7 +27,7 @@ def advance_belt(
     x = start + phase - wp.floor(phase / length) * length
     q[body] = wp.transform(wp.vec3(x, 0.0, z), wp.quat_identity())
     qd[body] = wp.spatial_vector(wp.vec3(-speed, 0.0, 0.0), wp.vec3())
-    # MuJoCo consumes generalized coordinates; body transforms alone are
+    # rigid consumes generalized coordinates; body transforms alone are
     # overwritten by FK. Drive only these prescribed conveyor free joints.
     qs, ds = q_starts[i], qd_starts[i]
     joint_q[qs] = x

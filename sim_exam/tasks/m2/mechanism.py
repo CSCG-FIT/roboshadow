@@ -24,7 +24,7 @@ def prescribe(
     i = ids[k]
     q[i] = poses[k]
     qd[i] = vel[k]
-    # MuJoCo is reduced-coordinate: body transforms alone are overwritten by
+    # rigid is reduced-coordinate: body transforms alone are overwritten by
     # FK. Prescribed free objects must carry the same pose in joint space.
     for axis in range(7):
         joint_q[q_starts[k] + axis] = poses[k][axis]
@@ -34,7 +34,7 @@ def prescribe(
 
 class Shuffle(Mechanism):
     name = "cup_shuffle"
-    # Both Newton XPBD and MuJoCo-Warp support prescribed-to-dynamic bodies.
+    # Both Newton XPBD and the rigid solver support prescribed-to-dynamic bodies.
     solver = None
 
     def __init__(self, scene):

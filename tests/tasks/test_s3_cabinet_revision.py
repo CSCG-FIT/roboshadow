@@ -128,6 +128,7 @@ def test_authored_convex_vertices_survive_runtime_hull_build():
     from scipy.spatial import cKDTree
 
     from sim_exam.core.physics import _add_shapes
+    from solver.runtime import register_physics_attributes
 
     # A single-hull fruit carries more than 64 authored vertices.
     scene, body = next(
@@ -139,7 +140,7 @@ def test_authored_convex_vertices_survive_runtime_hull_build():
     )
     asset = scene.assets[body["asset_id"]]
     builder = newton.ModelBuilder()
-    newton.solvers.SolverMuJoCo.register_custom_attributes(builder)
+    register_physics_attributes(builder)
     cache = {}
     _add_shapes(builder, -1, body, asset, builder.default_shape_cfg, cache)
     source = np.asarray(asset["collision"][0]["vertices"])

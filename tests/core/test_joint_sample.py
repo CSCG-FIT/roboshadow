@@ -99,34 +99,39 @@ def test_servo_jaw_reference_is_not_a_geometric_opening():
 @pytest.mark.gpu
 def test_native_piper_servo_ctrl_is_not_clipped_and_keeps_joint_effort_limits():
     scene = generate_scene("example", 1, 0)
-    scene.config["params"].update(physics_solver="mujoco", cuda_graph_per_substep=True)
+    scene.config["params"].update(physics_solver="rigid", cuda_graph_per_substep=True)
     with PhysicsEnvironment(scene, device="cuda:0") as env:
         action, driven = _outside_action(scene, env.model)
         env.step(env.dt, action=action, action_mode="joint_sample")
         backend = env.runtime.backend_solver
-        native = backend.mj_model
-        native_dofs = backend.mjc_jnt_to_newton_dof.numpy()[0]
-        measured_ctrl = backend.mjw_data.ctrl.numpy()[0]
-        measured_effort = backend.mjw_data.qfrc_actuator.numpy()[0]
+        native = backend.rigid_model
+        trnid = native.actuator_trnid.numpy()
+        ctrllimited = native.actuator_ctrllimited.numpy()
+        jnt_limited = native.jnt_limited.numpy()
+        jnt_range = native.jnt_range.numpy()[0]
+        jnt_actfrclimited = native.jnt_actfrclimited.numpy()
+        jnt_actfrcrange = native.jnt_actfrcrange.numpy()[0]
+        jnt_dofadr = native.jnt_dofadr.numpy()
+        native_dofs = backend.rigid_jnt_to_dof.numpy()[0]
+        measured_ctrl = backend.rigid_data.ctrl.numpy()[0]
+        measured_effort = backend.rigid_data.qfrc_actuator.numpy()[0]
         lower = env.model.joint_limit_lower.numpy()
         upper = env.model.joint_limit_upper.numpy()
         effort = env.model.joint_effort_limit.numpy()
         for dof, target in driven:
             joint = int(np.flatnonzero(native_dofs == dof)[0])
-            actuator = int(np.flatnonzero(native.actuator_trnid[:, 0] == joint)[0])
-            assert not native.actuator_ctrllimited[actuator]
+            actuator = int(np.flatnonzero(trnid[:, 0] == joint)[0])
+            assert not ctrllimited[actuator]
             assert measured_ctrl[actuator] == pytest.approx(target)
-            assert native.jnt_limited[joint]
+            assert jnt_limited[joint]
+            np.testing.assert_allclose(jnt_range[joint], [lower[dof], upper[dof]])
+            assert jnt_actfrclimited[joint]
             np.testing.assert_allclose(
-                native.jnt_range[joint], [lower[dof], upper[dof]]
-            )
-            assert native.jnt_actfrclimited[joint]
-            np.testing.assert_allclose(
-                native.jnt_actfrcrange[joint], [-effort[dof], effort[dof]]
+                jnt_actfrcrange[joint], [-effort[dof], effort[dof]]
             )
             # The intentionally large PD error saturates at the original
             # actuator effort bound, within float32 conversion roundoff.
-            assert abs(measured_effort[native.jnt_dofadr[joint]]) == pytest.approx(
+            assert abs(measured_effort[jnt_dofadr[joint]]) == pytest.approx(
                 float(effort[dof]), rel=1e-6, abs=1e-6
             )
 
@@ -165,24 +170,26 @@ def test_jaw_servo_reference_encodes_force_with_original_motor_and_joint_limits(
         assert action[6] < 0 and action[13] > 0.1
         env.step(env.dt, action=action, action_mode="joint_sample")
         backend = env.runtime.backend_solver
-        native = backend.mj_model
-        native_dofs = backend.mjc_jnt_to_newton_dof.numpy()[0]
-        controls = backend.mjw_data.ctrl.numpy()[0]
-        forces = backend.mjw_data.qfrc_actuator.numpy()[0]
+        native = backend.rigid_model
+        trnid = native.actuator_trnid.numpy()
+        ctrllimited = native.actuator_ctrllimited.numpy()
+        jnt_limited = native.jnt_limited.numpy()
+        jnt_range = native.jnt_range.numpy()[0]
+        jnt_actfrcrange = native.jnt_actfrcrange.numpy()[0]
+        jnt_dofadr = native.jnt_dofadr.numpy()
+        native_dofs = backend.rigid_jnt_to_dof.numpy()[0]
+        controls = backend.rigid_data.ctrl.numpy()[0]
+        forces = backend.rigid_data.qfrc_actuator.numpy()[0]
         lower = env.model.joint_limit_lower.numpy()
         upper = env.model.joint_limit_upper.numpy()
         for dof, target, request, capacity in driven:
             joint = int(np.flatnonzero(native_dofs == dof)[0])
-            actuator = int(np.flatnonzero(native.actuator_trnid[:, 0] == joint)[0])
-            assert not native.actuator_ctrllimited[actuator]
+            actuator = int(np.flatnonzero(trnid[:, 0] == joint)[0])
+            assert not ctrllimited[actuator]
             assert controls[actuator] == pytest.approx(target, abs=1e-7)
-            assert native.jnt_limited[joint]
-            np.testing.assert_allclose(
-                native.jnt_range[joint], [lower[dof], upper[dof]]
-            )
-            np.testing.assert_allclose(
-                native.jnt_actfrcrange[joint], [-capacity, capacity]
-            )
-            assert forces[native.jnt_dofadr[joint]] == pytest.approx(
+            assert jnt_limited[joint]
+            np.testing.assert_allclose(jnt_range[joint], [lower[dof], upper[dof]])
+            np.testing.assert_allclose(jnt_actfrcrange[joint], [-capacity, capacity])
+            assert forces[jnt_dofadr[joint]] == pytest.approx(
                 np.clip(request, -capacity, capacity), rel=1e-5, abs=1e-5
             )

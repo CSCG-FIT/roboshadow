@@ -32,15 +32,15 @@ def test_native_joint_limit_material_keeps_raw_units_and_all_impedance_values(so
             for joint, (reference, impedance) in materials[robot["id"]].items()
         }
 
-    model, _ = build_model(scene, "cpu", solver="mujoco")
+    model, _ = build_model(scene, "cpu", solver="rigid")
     joints = {station_label(label): i for i, label in enumerate(model.joint_label)}
     starts = model.joint_qd_start.numpy()
-    references = model.mujoco.solreflimit.numpy()
-    impedances = model.mujoco.solimplimit.numpy()
-    modes = model.mujoco.solreflimit_mode.numpy()
+    references = model.rigid.solreflimit.numpy()
+    impedances = model.rigid.solimplimit.numpy()
+    modes = model.rigid.solreflimit_mode.numpy()
     for side, values in materials.items():
         for joint, (reference, impedance) in values.items():
             dof = starts[joints[f"{side}/{joint}"]]
             np.testing.assert_allclose(references[dof], reference)
             np.testing.assert_allclose(impedances[dof], impedance)
-            assert modes[dof] == 1  # Newton RAW: preserve MuJoCo's signed units.
+            assert modes[dof] == 1  # RAW mode: preserve explicit signed solver units.

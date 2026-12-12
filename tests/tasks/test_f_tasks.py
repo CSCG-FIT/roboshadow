@@ -87,7 +87,7 @@ def test_water_level_uses_measured_wcsph_volume():
     ev = RewardEvaluator(scene)
     state = {"bodies": {b["id"]: copy.deepcopy(b) for b in scene.bodies}}
     assert not any(b["id"].startswith("water_") for b in scene.bodies)
-    assert scene.config["params"]["physics_solver"] == "mujoco_xpbd_sph"
+    assert scene.config["params"]["physics_solver"] == "rigid_xpbd_sph"
     # No measurement, or a non-finite one, never counts as filled.
     assert not water_level(ev, state)
     measured = {"cup_ml": 60.0, "spilled_ml": 0.0, "total_ml": 150.0, "finite": True}

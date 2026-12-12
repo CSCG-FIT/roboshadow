@@ -121,14 +121,14 @@ def test_a_dropped_object_is_detected_and_lands_on_the_floor():
 
 
 @pytest.mark.gpu
-def test_a_body_off_the_table_rests_on_the_floor_under_mujoco_contacts():
+def test_a_body_off_the_table_rests_on_the_floor_under_rigid_contacts():
     # Without a floor this piece fell until the solver's divergence check
     # ended an S1 episode with an error 44 s later.
     scene = generate_scene("S1", 1, 0, variant=0)
     piece = next(b for b in scene.bodies if "chess_piece" in b["tags"])
     piece["position"] = [1.1, 0.0, 0.05]  # beyond the table's far edge
     with PhysicsEnvironment(scene, device="cuda:0") as env:
-        assert env.metadata["contact_generation"] == "mujoco-native"
+        assert env.metadata["contact_generation"] == "rigid-native"
         for _ in range(30):
             state = env.step(0.1)
     rest = state["bodies"][piece["id"]]

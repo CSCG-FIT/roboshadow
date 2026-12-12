@@ -96,7 +96,7 @@ def main():
         "solver": repository(Path(solver.__file__).resolve().parents[1]),
         "versions": {
             name: importlib.metadata.version(name)
-            for name in ("warp-lang", "newton", "mujoco-warp", "mujoco", "numpy")
+            for name in ("warp-lang", "newton", "numpy")
         },
         "python": platform.python_version(),
         "solver_path": str(Path(solver.__file__).resolve()),

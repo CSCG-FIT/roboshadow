@@ -11,8 +11,8 @@
 #
 # third_party/solver is a symlink to a shared checkout of the pinned solver
 # commit under $SIM_EXAM_SOLVER_CACHE (default ~/.cache/sim-exam/solver/<sha>),
-# created on first use from this repository's submodule objects. The renderer
-# build (_bin) is copied from any worktree that has built the same renderer
+# created on first use from this repository's submodule objects. The nested
+# STARR build (_bin) is copied from any worktree that has built the same STARR
 # commit; otherwise the script prints the build command. `assets` links the
 # release named in DEST's assets.lock.json. Runs from DEST record REV as a
 # clean commit in provenance.json, so they trace back to REV.
@@ -76,21 +76,23 @@ if [[ ! -d $SOLVER ]]; then
   trap - EXIT
 fi
 
-# Renderer build: reuse one made for the same renderer commit.
-RENDERER=$SOLVER/Renderer_offline
+# Renderer build: reuse one made for the same STARR commit.
+RENDERER=$SOLVER/STARR
 RENDERER_SHA=$(git -C "$RENDERER" rev-parse HEAD)
-if ! compgen -G "$RENDERER/_bin/Release/vibot_renderer*.so" > /dev/null; then
+if ! compgen -G "$RENDERER/_bin/Release/starr*.so" > /dev/null; then
+  candidates=()
+  [[ -n "${SIM_EXAM_RENDERER:-}" ]] && candidates+=("$SIM_EXAM_RENDERER")
   while read -r key worktree; do
     [[ $key == worktree ]] || continue
-    candidate=$worktree/third_party/solver/Renderer_offline
-    compgen -G "$candidate/_bin/Release/vibot_renderer*.so" > /dev/null || continue
-    [[ $(git -C "$candidate" rev-parse HEAD 2>/dev/null) == "$RENDERER_SHA" ]] || continue
-    echo "copying renderer build from $candidate"
-    cp -a "$candidate/_bin" "$RENDERER/"
-    generated=3rdparty/vrdx/src/generated
-    [[ -d $candidate/$generated ]] && cp -a "$candidate/$generated" "$RENDERER/$generated"
-    break
+    candidates+=("$worktree/third_party/solver/STARR" "$worktree/third_party/STARR")
   done < <(git -C "$REPO" worktree list --porcelain)
+  for candidate in "${candidates[@]}"; do
+    compgen -G "$candidate/_bin/Release/starr*.so" > /dev/null || continue
+    [[ $(git -C "$candidate" rev-parse HEAD 2>/dev/null) == "$RENDERER_SHA" ]] || continue
+    echo "copying STARR build from $candidate"
+    cp -a "$candidate/_bin" "$RENDERER/"
+    break
+  done
 fi
 
 rmdir "$DEST/third_party/solver"
@@ -115,7 +117,7 @@ cat > "$DEST/FROZEN.json" <<EOF
 EOF
 
 echo "frozen ${SHA:0:12} -> $DEST (solver ${SOLVER_SHA:0:12}, assets $RELEASE)"
-if ! compgen -G "$RENDERER/_bin/Release/vibot_renderer*.so" > /dev/null; then
+if ! compgen -G "$RENDERER/_bin/Release/starr*.so" > /dev/null; then
   echo "renderer ${RENDERER_SHA:0:12} is not built yet; cameras and rendering need it once:"
   echo "  cd $DEST && scripts/build-renderer.sh   (on a machine with a GPU)"
 fi

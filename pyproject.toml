@@ -7,8 +7,6 @@ requires-python = "==3.12.*"
 dependencies = [
     "newton==1.4.0",
     "warp-lang==1.16.0",
-    "mujoco==3.15.0",
-    "mujoco-warp==3.17.0",
     "numpy==2.5.3",
     "scipy==1.18.1",
     "trimesh==5.1.0",
@@ -58,25 +56,17 @@ packages = ["sim_exam"]
 [tool.uv]
 # The asset generator group is opt-in: uv sync --group assets
 default-groups = ["dev", "planning"]
-# SolverMuJoCoFrames adapts Newton 1.4 to these exact upstream interfaces.
-# Newton metadata still constrains both packages to 3.10.
-override-dependencies = ["mujoco==3.15.0", "mujoco-warp==3.17.0"]
 # Transitive versions from the validated simulation environment.
 constraint-dependencies = [
-    "absl-py==2.5.0",
-    "etils==1.14.0",
     "execnet==2.1.2",
     "fsspec==2026.7.0",
-    "glfw==2.10.2",
     "iniconfig==2.3.0",
     "packaging==26.3",
     "pluggy==1.6.0",
     "pygments==2.21.0",
-    "pyopengl==3.1.10",
     "python-dateutil==2.9.0.post0",
     "six==1.17.0",
     "typing-extensions==4.16.0",
-    "zipp==4.1.0",
 ]
 
 [tool.uv.sources]
@@ -86,9 +76,8 @@ nvidia-curobo = { git = "https://github.com/NVlabs/curobo.git", rev = "78fd485fa
 [tool.uv.extra-build-variables]
 nvidia-curobo = { SETUPTOOLS_SCM_PRETEND_VERSION_FOR_NVIDIA_CUROBO = "0.8.0+g78fd485" }
 
-# The solver submodule declares torch, genesis-world and a git fork of
-# mujoco-warp for its own demos. sim-exam only uses its rigid runtime, so its
-# requirements are replaced by the pins above (equivalent to --no-deps).
+# The solver submodule declares extra demo dependencies. sim-exam only uses its
+# rigid/coupled runtime, so its requirements are replaced by the pins above.
 [[tool.uv.dependency-metadata]]
 name = "solver"
 version = "0.1.0"

@@ -1,8 +1,8 @@
-"""Preserve authored geom masks after Newton's native MuJoCo export.
+"""Preserve authored geom masks after Newton's native rigid export.
 
 Newton's collision graph coloring preserves fully excluded body pairs, but
 cannot represent every filter between parts of compound bodies. Rebuild only
-MuJoCo-Warp's collision lookup tables before the runtime captures its graph.
+the rigid solver collision lookup tables before the runtime captures its graph.
 Authored joint-coupling compliance is restored on existing equality rows too.
 The simulator state remains in place.
 """
@@ -11,10 +11,10 @@ import numpy as np
 
 
 def native_solver(runtime):
-    """The MuJoCo solver: the backend itself, or a coupled backend's rigid part.
+    """The rigid solver: the backend itself, or a coupled backend's rigid part.
 
-    The MuJoCo+XPBD backends (T2's tea bag) solve every rigid body and joint,
-    including the V100's mimic finger, in their MuJoCo ``rigid_solver``.
+    The rigid+XPBD backends (T2's tea bag) solve every rigid body and joint,
+    including the V100's mimic finger, in their rigid ``rigid_solver``.
     """
     backend = runtime.backend_solver
     return getattr(backend, "rigid_solver", None) or backend
@@ -32,14 +32,11 @@ def apply_native_collision_filters(runtime, collision_masks):
     if runtime.cuda_graph_enabled:
         raise ValueError("Native collision masks must be set before graph capture")
 
-    import mujoco
-    import mujoco_warp
-    import warp as wp
+    from solver.solvers.rigid_model import rebuild_collision_pairs
 
     backend = native_solver(runtime)
-    native = backend.mj_model
-    device_model = backend.mjw_model
-    forward = backend.mjc_geom_to_newton_shape.numpy()
+    device_model = backend.rigid_model
+    forward = backend.rigid_geom_to_shape.numpy()
     masks = {}
     for row in forward:
         for geom, shape in enumerate(row):
@@ -54,14 +51,14 @@ def apply_native_collision_filters(runtime, collision_masks):
             ):
                 raise ValueError("Native collision masks must be two 31-bit integers")
             if geom in masks and masks[geom] != value:
-                raise ValueError(
-                    "Shared MuJoCo geoms require identical collision masks"
-                )
+                raise ValueError("Shared rigid geoms require identical collision masks")
             masks[geom] = value
 
     if not masks:
         return None
-    used = int(np.bitwise_or.reduce(native.geom_contype, initial=0))
+    base_contype = np.asarray(device_model.geom_contype.numpy(), dtype=np.int32)
+    base_affinity = np.asarray(device_model.geom_conaffinity.numpy(), dtype=np.int32)
+    used = int(np.bitwise_or.reduce(base_contype, initial=0))
     for contype, affinity in masks.values():
         used |= int(contype) | int(affinity)
     reserved = next(
@@ -72,62 +69,35 @@ def apply_native_collision_filters(runtime, collision_masks):
 
     # Give undeclared shapes a private type bit. Declared affinity accepts it;
     # undeclared affinity excludes it, preserving their existing mutual masks.
-    contype = native.geom_contype.copy()
-    affinity = native.geom_conaffinity.copy()
+    contype = base_contype.copy()
+    affinity = base_affinity.copy()
     colliding = (contype != 0) | (affinity != 0)
     contype[colliding] |= reserved
     affinity[colliding] &= ~reserved
     for geom, (source_type, source_affinity) in masks.items():
         contype[geom] = source_type
         affinity[geom] = source_affinity | reserved
-    native.geom_contype[:] = contype
-    native.geom_conaffinity[:] = affinity
-    for attribute, values in (
-        ("body_contype", contype),
-        ("body_conaffinity", affinity),
-    ):
-        combined = np.zeros(native.nbody, dtype=np.int32)
-        np.bitwise_or.at(combined, native.geom_bodyid, values)
-        getattr(native, attribute)[:] = combined
 
-    # MuJoCo-Warp filters all candidate pairs when put_model runs. Updating
-    # geom masks alone leaves those cached pairs active during every substep.
     before_pairs = device_model.nxn_geom_pair_filtered.shape[0]
-    disableflags = native.opt.disableflags
-    try:
-        # The CPU reference adapter disables MIDPHASE after creating its Warp
-        # mirror. Warp cannot import that CPU-only flag; its pair tables do not
-        # depend on the flag, and the CPU model keeps its original setting.
-        native.opt.disableflags &= ~int(mujoco.mjtDisableBit.mjDSBL_MIDPHASE)
-        with wp.ScopedDevice(device_model.geom_contype.device):
-            rebuilt = mujoco_warp.put_model(native)
-    finally:
-        native.opt.disableflags = disableflags
-    for name in (
-        "geom_contype",
-        "geom_conaffinity",
-        "body_contype",
-        "body_conaffinity",
-        "nxn_geom_pair",
-        "nxn_geom_pair_filtered",
-        "nxn_pairid",
-        "nxn_pairid_filtered",
-        "geom_pair_type_count",
-    ):
-        setattr(device_model, name, getattr(rebuilt, name))
-    device_model.opt.broadphase = rebuilt.opt.broadphase
+    exclude_signature = getattr(device_model, "exclude_signature", ())
+    rebuilt = rebuild_collision_pairs(
+        device_model,
+        contype,
+        affinity,
+        exclude_signature=exclude_signature,
+    )
     return {
         "authored_geom_count": len(masks),
         "reserved_undeclared_type": reserved,
         "candidate_pairs_before": before_pairs,
-        "candidate_pairs_after": device_model.nxn_geom_pair_filtered.shape[0],
+        "candidate_pairs_after": rebuilt["candidate_pairs"],
     }
 
 
 def apply_native_joint_couplings(runtime, robots):
     """Restore authored compliance on existing native JOINT equality rows.
 
-    Newton exports URDF mimic coefficients but leaves MuJoCo's default equality
+    Newton exports URDF mimic coefficients but leaves rigid default equality
     compliance. Match each declared follower/leader to its existing row and update
     the CPU model and the same Warp arrays before graph capture. No constraint,
     actuator, contact, or simulator state is added or changed.
@@ -138,14 +108,19 @@ def apply_native_joint_couplings(runtime, robots):
     if runtime.cuda_graph_enabled:
         raise ValueError("Native joint couplings must be set before graph capture")
 
-    import mujoco
+    from solver.solvers.rigid_types import EqType
 
     backend = native_solver(runtime)
-    native = backend.mj_model
-    device_model = backend.mjw_model
+    device_model = backend.rigid_model
     labels = list(getattr(backend, "model", runtime.model).joint_label)
-    mapping = getattr(backend, "mj_q_start", None)
+    mapping = getattr(backend, "rigid_q_start", None)
     starts = None if mapping is None else np.asarray(mapping.numpy()).reshape(-1)
+    jnt_qposadr = np.asarray(device_model.jnt_qposadr.numpy(), dtype=np.int32)
+    eq_type = np.asarray(device_model.eq_type.numpy(), dtype=np.int32)
+    eq_obj1id = np.asarray(device_model.eq_obj1id.numpy(), dtype=np.int32)
+    eq_obj2id = np.asarray(device_model.eq_obj2id.numpy(), dtype=np.int32)
+    eq_data = np.asarray(device_model.eq_data.numpy(), dtype=float)
+    eq_data_w0 = eq_data[0] if eq_data.ndim == 3 else eq_data
 
     def native_joint(robot_id, joint):
         candidates = [
@@ -157,14 +132,14 @@ def apply_native_joint_couplings(runtime, robots):
             raise ValueError(f"Joint coupling requires one joint {robot_id}/{joint}")
         index = candidates[0]
         if starts is not None and len(starts) == len(labels) and starts[index] >= 0:
-            found = np.flatnonzero(native.jnt_qposadr == starts[index])
+            found = np.flatnonzero(jnt_qposadr == starts[index])
             if len(found) == 1:
                 return int(found[0])
         identity = labels[index].replace("/", "_")
-        found = mujoco.mj_name2id(native, mujoco.mjtObj.mjOBJ_JOINT, identity)
-        if found < 0:
-            raise ValueError(f"Native joint coupling cannot resolve {robot_id}/{joint}")
-        return found
+        joint_names = getattr(device_model, "jnt_names", None)
+        if joint_names is not None and identity in joint_names:
+            return int(joint_names.index(identity))
+        raise ValueError(f"Native joint coupling cannot resolve {robot_id}/{joint}")
 
     updates = {}
     metadata = []
@@ -187,16 +162,14 @@ def apply_native_joint_couplings(runtime, robots):
             first = native_joint(robot["id"], follower)
             second = native_joint(robot["id"], leader)
             rows = np.flatnonzero(
-                (native.eq_type == mujoco.mjtEq.mjEQ_JOINT)
-                & (native.eq_obj1id == first)
-                & (native.eq_obj2id == second)
+                (eq_type == int(EqType.JOINT))
+                & (eq_obj1id == first)
+                & (eq_obj2id == second)
             )
             if len(rows) != 1:
                 raise ValueError("Joint coupling requires one existing native equality")
             row = int(rows[0])
-            if not np.allclose(
-                native.eq_data[row, :2], coefficients, atol=1e-12, rtol=0
-            ):
+            if not np.allclose(eq_data_w0[row, :2], coefficients, atol=1e-6, rtol=0):
                 raise ValueError(
                     "Joint coupling coefficients disagree with native equality"
                 )
@@ -230,9 +203,6 @@ def apply_native_joint_couplings(runtime, robots):
     for row, (solref, solimp) in updates.items():
         device_ref[:, row] = solref
         device_imp[:, row] = solimp
-    for row, (solref, solimp) in updates.items():
-        native.eq_solref[row] = solref
-        native.eq_solimp[row] = solimp
     device_model.eq_solref.assign(device_ref)
     device_model.eq_solimp.assign(device_imp)
     return {"authored_joint_couplings": metadata}

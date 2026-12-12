@@ -10,7 +10,7 @@ def test_fixed_carrier_merge_filters_parent_but_preserves_grasp_and_sibling_cont
     from sim_exam.tasks import generate_scene
 
     scene = generate_scene("S4", 3, 0, variant=0)
-    model, _ = build_model(scene, "cpu", robots=True, solver="mujoco")
+    model, _ = build_model(scene, "cpu", robots=True, solver="rigid")
     labels = [station_label(label) for label in model.body_label]
     bodies = model.shape_body.numpy()
     flags = model.shape_flags.numpy()

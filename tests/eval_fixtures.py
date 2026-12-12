@@ -207,7 +207,7 @@ def make_spec(
             "xpolicylab": code + "/xpolicylab/XPolicyLab"
             if kind == "xpolicylab"
             else None,
-            "renderer": code + "/third_party/solver/Renderer_offline",
+            "renderer": code + "/third_party/solver/STARR",
             "client_pythonpath": code + "/data/xpl-site",
         },
         "references": dict(references or {}),
@@ -576,7 +576,7 @@ class EvalFixture:
                     "python": "3.12.14",
                     "newton": "1.4.0",
                     "warp": "1.16.0",
-                    "mujoco": "3.10.0",
+                    "rigid": "3.10.0",
                     "mujoco_warp": "3.10.0.2",
                     "numpy": "2.5.3",
                     "scipy": "1.18.1",
@@ -693,7 +693,7 @@ class EvalFixture:
             "backend": {
                 "scene_hash": report["scene_hash"],
                 "adapter": "solver.runtime.RigidSimulation",
-                "solver": "mujoco",
+                "solver": "rigid",
                 "newton_version": "1.4.0",
                 "warp_version": "1.16.0",
                 "device": "cuda:0",

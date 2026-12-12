@@ -24,10 +24,10 @@ tolerance:
   rotation_rad: 0.26
 quality_weight: 0.5
 params:
-  physics_solver: mujoco
+  physics_solver: rigid
   contact_damping: 1000
-  mujoco_enable_multiccd: true
-  mujoco_native_contacts: true
+  enable_multiccd: true
+  rigid_native_contacts: true
   cuda_graph_per_substep: true
 control:
   schema: sim_exam.task-control.v1
@@ -252,4 +252,4 @@ goal:
 hashes:
   scene_hash: e9eda7e86543b58b67df6cacb06ea42b3f2467c4c1adfdc34df32f045cda717f
   goal_hash: 2a8c59751495bed9b06c2dbf78e1086c01355cf7ee513d51a86a4570353494fc
-  config_hash: 72ef3d32c13087dec09fba2d11f3b3cab26a6a3469bc64eb2fb78afd4381982c
+  config_hash: df0d168f7ac2d176fa3ebfec3b04202e13df5b1007049a06baefdd85c83974bf
