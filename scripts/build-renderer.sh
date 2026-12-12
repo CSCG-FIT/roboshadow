@@ -3,16 +3,19 @@
 #
 #   scripts/build-renderer.sh [--clean]
 #
-# By default this delegates to STARR's own scripts/build_linux.sh, which
-# fetches its build dependencies. When an offline dependency archive is present
-# ($TOOLCHAIN/README.md exists), every dependency (Vulkan headers and loader,
-# Slang, DLSS, pybind11, CUDA runtime) comes from that archive instead, so the
-# build needs no root access or network downloads. The module and shared
-# libraries end up in <renderer>/_bin/Release with an $ORIGIN runpath.
+# By default this delegates to STARR's own scripts/build_linux.sh with DLSS
+# and CUDA interop turned on (sim_exam needs both). That build takes its
+# dependencies from the machine: a Vulkan SDK, Slang (SLANG_ROOT), the NVIDIA
+# DLSS SDK (DLSS_SDK_DIR), a CUDA toolkit and pybind11; see docs/environment.md.
+# When an offline dependency archive is present ($TOOLCHAIN/README.md exists),
+# every dependency comes from that archive instead, so the build needs no root
+# access or network downloads. The module and shared libraries end up in
+# <renderer>/_bin/Release.
 #
 # Environment: SIM_EXAM_RENDERER (STARR checkout), SIM_EXAM_TOOLCHAIN
 # (offline dependency archive), SIM_EXAM_CUDA_TOOLKIT, PYTHON, JOBS,
-# ENABLE_DLSS, ENABLE_CUDA_INTEROP.
+# ENABLE_DLSS, ENABLE_CUDA_INTEROP, and for the default build DLSS_SDK_DIR,
+# SLANG_ROOT, VULKAN_SDK, CUDAToolkit_ROOT, STARR_PYBIND11_DIR.
 set -euo pipefail
 
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -147,6 +150,22 @@ if [[ -f "$TOOLCHAIN/README.md" ]]; then
     done
   fi
 elif [[ -f "$RENDERER/scripts/build_linux.sh" ]]; then
+  # sim_exam renders every camera with DLSS Ray Reconstruction on the CUDA
+  # device it simulates on (sim_exam/core/vulkan.py); a module built without
+  # either is rejected when the renderer starts. STARR's own script leaves
+  # both off, so turn them on here and ask for the SDK before configuring.
+  export ENABLE_DLSS=${ENABLE_DLSS:-ON}
+  export ENABLE_CUDA_INTEROP=${ENABLE_CUDA_INTEROP:-ON}
+  if [[ "$ENABLE_DLSS" == "ON" && ! -f "${DLSS_SDK_DIR:-}/include/nvsdk_ngx_vk.h" ]]; then
+    cat >&2 <<MSG
+DLSS_SDK_DIR does not point at the NVIDIA DLSS SDK (no include/nvsdk_ngx_vk.h).
+The cameras are rendered with DLSS Ray Reconstruction, so the renderer has to
+be built with it. Get the SDK from https://github.com/NVIDIA/DLSS (it comes
+under NVIDIA's own licence) and export DLSS_SDK_DIR=/path/to/DLSS, then run
+this script again. docs/environment.md lists the other build dependencies.
+MSG
+    exit 1
+  fi
   PYTHON="$PYTHON" JOBS="$JOBS" OUT_DIR="$OUT" \
     bash "$RENDERER/scripts/build_linux.sh" "$@"
 else

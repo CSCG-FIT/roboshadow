@@ -314,3 +314,24 @@ def test_recorded_scene_hash_leaves_out_provenance_only_files():
     tampered = old_record()
     tampered["scene_hash"] = "1" * 64
     assert recorded_scene_hash(tampered) == "1" * 64
+
+    # A record from before the asset contact keys were renamed is the same
+    # physical scene; one with another contact value is not.
+    contact = generate_scene("S2", 1, 0)
+
+    def former_record(change=None):
+        text = json.dumps(contact.to_dict()).replace('"contact_sol', '"mujoco_sol')
+        record = json.loads(text)
+        if change:
+            change(record)
+        record["scene_hash"] = Scene.from_dict(record).scene_hash
+        return record
+
+    assert former_record()["scene_hash"] != contact.scene_hash
+    assert recorded_scene_hash(former_record()) == contact.scene_hash
+
+    def stiffen(record):
+        asset = next(a for a in record["assets"].values() if "mujoco_solref" in a)
+        asset["mujoco_solref"][0] *= 2
+
+    assert recorded_scene_hash(former_record(stiffen)) != contact.scene_hash

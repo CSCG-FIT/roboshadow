@@ -59,6 +59,13 @@ python -m sim_exam tasks                          # tasks and their levels
 python -m sim_exam scene show P3 --level 2        # print an initial scene as YAML
 ```
 
+Build the renderer once. A policy observes through the rendered work cameras, so this comes before the first run; it needs the NVIDIA DLSS SDK and a few other build dependencies ([docs/environment.md](docs/environment.md#offline-renderer)):
+
+```bash
+export DLSS_SDK_DIR=/path/to/DLSS                 # https://github.com/NVIDIA/DLSS
+scripts/build-renderer.sh
+```
+
 Run a policy on the GPU — here the bundled example that holds the arms still:
 
 ```bash
@@ -69,10 +76,9 @@ python -m sim_exam run P3 --level 1 --policy examples.hold_policy --device cuda:
 - The same directory holds the initial scene, the 14-D actions, the measured trajectory, a per-step trace, camera previews and the run provenance `provenance.json`.
 - Choose the GPU with `CUDA_VISIBLE_DEVICES`. The first run compiles Warp kernels and is noticeably slower.
 
-Render a preview video (build the renderer once first):
+Render a preview video:
 
 ```bash
-scripts/build-renderer.sh
 python -m sim_exam render data/runs/p3-l1-hold --video
 ```
 

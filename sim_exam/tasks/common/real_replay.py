@@ -79,7 +79,7 @@ from sim_exam.core.assets import geometry_mesh
 from sim_exam.core.contacts import robot_contact_bodies
 from sim_exam.core.lens import project
 from sim_exam.core.reward import tolerance_kernel
-from sim_exam.core.scene import Checkpoint, Scene, add_body
+from sim_exam.core.scene import Checkpoint, Scene, add_body, current_contact_keys
 from sim_exam.core.station import add_station, reference_view, robot_link_poses
 from sim_exam.core.station_appearance import (
     appearance_profile,
@@ -110,31 +110,11 @@ def directory(task):
 RECORDING = "scene-finite-pads.json"
 
 
-_ASSET_CONTACT_KEY_PREFIX = "mujoco_"
-_ASSET_CONTACT_KEY_MAP = {
-    f"{_ASSET_CONTACT_KEY_PREFIX}solref": "contact_solref",
-    f"{_ASSET_CONTACT_KEY_PREFIX}solref_mode": "contact_solref_mode",
-    f"{_ASSET_CONTACT_KEY_PREFIX}solimp": "contact_solimp",
-    f"{_ASSET_CONTACT_KEY_PREFIX}priority": "contact_priority",
-}
-
-
-def _normalize_asset_contact_keys(value):
-    if isinstance(value, dict):
-        return {
-            _ASSET_CONTACT_KEY_MAP.get(k, k): _normalize_asset_contact_keys(v)
-            for k, v in value.items()
-        }
-    if isinstance(value, list):
-        return [_normalize_asset_contact_keys(item) for item in value]
-    return value
-
-
 @lru_cache(maxsize=16)
 def recording(task):
     """The imported scene record of ``task`` (see the module docstring)."""
     raw = json.loads(asset_path(f"{directory(task)}/{RECORDING}").read_text())
-    return _normalize_asset_contact_keys(raw)
+    return current_contact_keys(raw)
 
 
 @lru_cache(maxsize=16)

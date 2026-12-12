@@ -72,16 +72,17 @@ python -m sim_exam assets verify                       # SHA-256 of every file (
 
 ## Offline renderer
 
-Review videos and high-quality renders use the Python module `starr` from `third_party/solver/STARR`. Build it once before the first render, after a fresh clone, and after the solver or renderer submodule changes:
+The work cameras a policy observes through, review videos and high-quality renders all use the Python module `starr` from `third_party/solver/STARR`. Build it once before the first policy run or render, after a fresh clone, and after the solver or renderer submodule changes:
 
 ```bash
 scripts/build-renderer.sh            # --clean rebuilds from scratch
 ```
 
-- With the offline toolchain archive, located by `SIM_EXAM_TOOLCHAIN` (default `$SIM_EXAM_STORE/toolchain/renderer-deps-2026.09.27`; the archive's `README.md` records sources and versions), the build dependencies (Vulkan headers and loader, Slang, DLSS, pybind11) come from the archive and the CUDA runtime from a local CUDA toolkit (`SIM_EXAM_CUDA_TOOLKIT`); the build then needs neither network access nor root access. Without the archive, the script falls back to `STARR/scripts/build_linux.sh`.
+- The renderer is always built with DLSS Ray Reconstruction and CUDA interop (`ENABLE_DLSS=ON`, `ENABLE_CUDA_INTEROP=ON`). `sim_exam` renders every camera with DLSS on the CUDA device it simulates on, and a module built without either is rejected when the renderer starts; there is no DLSS-free mode.
+- By default the script runs `STARR/scripts/build_linux.sh`, which takes the build dependencies from the machine: CMake 3.22 or newer and a C++20 compiler (GCC 11 or newer); Vulkan headers 1.3.260 or newer with the loader (a Vulkan SDK, `VULKAN_SDK`); the Slang SDK (`SLANG_ROOT`); the NVIDIA DLSS SDK from <https://github.com/NVIDIA/DLSS>, under NVIDIA's own licence (`DLSS_SDK_DIR`); a CUDA toolkit 12 or newer (`CUDAToolkit_ROOT`); and pybind11 in the Python environment or as sources (`STARR_PYBIND11_DIR`). None of them is downloaded by the build. The builds used for validation took Vulkan-Headers 1.4.362, Slang 2026.8, DLSS SDK 310.5.0, pybind11 2.13.6 and CUDA 13.
+- With an offline toolchain archive, located by `SIM_EXAM_TOOLCHAIN` (default `$SIM_EXAM_STORE/toolchain/renderer-deps-2026.09.27`; the archive's `README.md` records sources and versions), the build dependencies (Vulkan headers and loader, Slang, DLSS, pybind11) come from the archive and the CUDA runtime from a local CUDA toolkit (`SIM_EXAM_CUDA_TOOLKIT`); the build then needs neither network access nor root access.
 - The build output is in `third_party/solver/STARR/_bin/Release` (`starr.cpython-*.so` with the runtime shaders and shared libraries). The libraries it loads are copied into the same directory and the runpath is `$ORIGIN`, so no `LD_LIBRARY_PATH` is needed.
-- A build from the toolchain archive turns on `ENABLE_DLSS=ON` and `ENABLE_CUDA_INTEROP=ON` by default; on a machine without the DLSS SDK, `ENABLE_DLSS=OFF` builds a baseline version without proprietary dependencies.
-- STARR keeps persistent Slang SPIR-V and Vulkan pipeline caches by default, in `STARR/.cache/`. A mismatching driver or device, or a corrupt cache, is rebuilt automatically. The caches only shorten start-up; they do not change the frame's spp.
+- STARR keeps persistent Slang SPIR-V and Vulkan pipeline caches by default, in `starr_pipeline_cache` under the system temporary directory. A mismatching driver or device, or a corrupt cache, is rebuilt automatically. The caches only shorten start-up; they do not change the frame's spp.
 - To render the same scene repeatedly, use the resident renderer service `starr_service` ([rendering.md](rendering.md#resident-renderer)).
 - The online policy cameras reuse one Vulkan/DLSS context in the process and switch scenes per environment; the standalone review commands run in their own process. Both share the loading of the `starr` module. The native context cannot be re-created in a process, so a scene must be closed before switching; the GPU is selected at first initialisation, and switching GPU needs a new process.
 - If rendering fails with `NGX Error: NVSDK_NGX_Result_FAIL_FeatureNotSupported`, the driver's `libnvidia-ngx.so` is not visible to the process (inside a container, add it to the NVIDIA library list that exposes driver libraries).
