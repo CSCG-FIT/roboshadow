@@ -160,7 +160,7 @@ def test_r_arm_masks_collide_the_arms_but_not_their_own_links():
 
 def test_compound_masks_reach_native_geoms_and_warp_candidate_tables():
     from sim_exam.core.contact_filters import apply_native_collision_filters
-    from solver.solvers.rigid_solver import RigidSolver
+    from simphysica.solvers.rigid_solver import RigidSolver
 
     scene = contact_scene()
     table = primitive_asset("table", [1, 1, 0.02], "#805030")
@@ -259,8 +259,8 @@ def test_source_hull_surfaces_survive_fixed_carriers_and_native_export(
     import trimesh
 
     from sim_exam.core.station import robot_link_poses
-    from solver.solvers.rigid_solver import RigidSolver
-    from solver.solvers.rigid_types import GeomType
+    from simphysica.solvers.rigid_solver import RigidSolver
+    from simphysica.solvers.rigid_types import GeomType
 
     carrier = trimesh.creation.icosphere(subdivisions=3, radius=0.04)
     carrier.vertices *= [1, 0.6, 0.4]
@@ -369,8 +369,8 @@ def test_plane_body_and_part_transforms_preserve_world_surface_and_native_masks(
     import newton
 
     from sim_exam.core.contact_filters import apply_native_collision_filters
-    from solver.solvers.rigid_solver import RigidSolver
-    from solver.solvers.rigid_types import GeomType
+    from simphysica.solvers.rigid_solver import RigidSolver
+    from simphysica.solvers.rigid_types import GeomType
 
     scene = contact_scene()
     body_rotation = Rotation.from_euler("xyz", [0.3, -0.2, 0.1])

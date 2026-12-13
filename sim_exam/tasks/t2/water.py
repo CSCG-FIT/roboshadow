@@ -65,7 +65,7 @@ class TeaWater(Mechanism):
         self.env = env
         physics = env.runtime.config.physics
         env.metadata["fluid"] = {
-            "solver": "solver.solvers.rigid_xpbd_sph.RigidXPBDSPHSolver",
+            "solver": "simphysica.solvers.rigid_xpbd_sph.RigidXPBDSPHSolver",
             "pressure_model": physics.sph_method,
             "fluid_dt_s": physics.sph_dt,
             "material": (

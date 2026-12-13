@@ -17,7 +17,7 @@ def test_cuda_native_ccd_has_the_configured_candidate_buffer():
     import warp as wp
 
     from sim_exam.core.physics import PhysicsEnvironment
-    from solver.solvers.rigid_step import collision_context
+    from simphysica.solvers.rigid_step import collision_context
 
     scene = generate_scene("D1", 1, 0)
     # Retain both physical hands, including their pads and mounted cameras.

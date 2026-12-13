@@ -32,7 +32,7 @@ def apply_native_collision_filters(runtime, collision_masks):
     if runtime.cuda_graph_enabled:
         raise ValueError("Native collision masks must be set before graph capture")
 
-    from solver.solvers.rigid_model import rebuild_collision_pairs
+    from simphysica.solvers.rigid_model import rebuild_collision_pairs
 
     backend = native_solver(runtime)
     device_model = backend.rigid_model
@@ -108,7 +108,7 @@ def apply_native_joint_couplings(runtime, robots):
     if runtime.cuda_graph_enabled:
         raise ValueError("Native joint couplings must be set before graph capture")
 
-    from solver.solvers.rigid_types import EqType
+    from simphysica.solvers.rigid_types import EqType
 
     backend = native_solver(runtime)
     device_model = backend.rigid_model

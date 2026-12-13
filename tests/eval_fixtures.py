@@ -690,7 +690,7 @@ class EvalFixture:
             "error": error,
             "backend": {
                 "scene_hash": report["scene_hash"],
-                "adapter": "solver.runtime.RigidSimulation",
+                "adapter": "simphysica.runtime.RigidSimulation",
                 "solver": "rigid",
                 "newton_version": "1.4.0",
                 "warp_version": "1.16.0",

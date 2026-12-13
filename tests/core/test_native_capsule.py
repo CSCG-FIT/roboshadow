@@ -45,13 +45,13 @@ def test_capsule_preview_uses_centered_full_length_and_local_pose():
     "device", ["cpu", pytest.param("cuda:0", marks=pytest.mark.gpu)]
 )
 def test_capsule_keeps_native_type_dimensions_and_world_frame(device):
-    from solver.runtime import (
+    from simphysica.runtime import (
         PhysicsConfig,
         RigidSimulation,
         RigidSimulationConfig,
     )
-    from solver.solvers.rigid_kinematics import kinematics
-    from solver.solvers.rigid_types import GeomType
+    from simphysica.solvers.rigid_kinematics import kinematics
+    from simphysica.solvers.rigid_types import GeomType
 
     scene = Scene("primitive-component", 1, 0, "test", "capsule", {})
     part = capsule_part()

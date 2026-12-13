@@ -156,7 +156,7 @@ class Brush(Mechanism):
         }
 
     def attach(self, env):
-        from solver.runtime import BrushConfig, BrushSimulation
+        from simphysica.runtime import BrushConfig, BrushSimulation
 
         self.simulation = BrushSimulation(
             BrushConfig(

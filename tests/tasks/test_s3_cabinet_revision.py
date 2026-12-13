@@ -128,7 +128,7 @@ def test_authored_convex_vertices_survive_runtime_hull_build():
     from scipy.spatial import cKDTree
 
     from sim_exam.core.physics import _add_shapes
-    from solver.runtime import register_physics_attributes
+    from simphysica.runtime import register_physics_attributes
 
     # A single-hull fruit carries more than 64 authored vertices.
     scene, body = next(

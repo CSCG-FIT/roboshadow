@@ -73,7 +73,7 @@ def main():
 
     import warp as wp
 
-    import solver
+    import simphysica
     from sim_exam.core.control import ArmController
     from sim_exam.core.physics import PhysicsEnvironment
     from sim_exam.core.scene import Scene
@@ -82,7 +82,7 @@ def main():
     from sim_exam.paths import REPO_ROOT, asset_release
 
     code = repository(REPO_ROOT)
-    solver_code = repository(Path(solver.__file__).resolve().parents[1])
+    solver_code = repository(Path(simphysica.__file__).resolve().parents[1])
     if any(
         item["dirty"] is not False or not item["commit"] for item in [code, solver_code]
     ):
@@ -97,7 +97,7 @@ def main():
         "scene_hash": scene.scene_hash,
         "code": code,
         "solver": solver_code,
-        "solver_path": solver.__file__,
+        "solver_path": simphysica.__file__,
         "asset_release": asset_release(),
         "status": "running",
         "steps": [],

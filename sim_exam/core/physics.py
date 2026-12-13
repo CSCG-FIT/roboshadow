@@ -191,7 +191,7 @@ def _robot_builder(serialized, preserve_base=False, native_mimic=True):
 
     builder = newton.ModelBuilder()
     if source_contact or native_limits:
-        from solver.runtime import register_physics_attributes
+        from simphysica.runtime import register_physics_attributes
 
         register_physics_attributes(builder)
     builder.add_urdf(
@@ -648,7 +648,7 @@ def build_model(
         for asset in scene.assets.values()
         for item in [asset, *asset["collision"]]
     ):
-        from solver.runtime import register_physics_attributes
+        from simphysica.runtime import register_physics_attributes
 
         register_physics_attributes(builder)
     tolerance = scene.config.get("tolerance", {}).get("position_m", 0.01)
@@ -762,7 +762,7 @@ def build_model(
             for first, second in combinations(shapes, 2):
                 builder.add_shape_collision_filter_pair(first, second)
     if scene.contact_pairs:
-        from solver.runtime import add_contact_pairs
+        from simphysica.runtime import add_contact_pairs
 
         pairs = []
         omitted_robot_prefixes = (
@@ -834,7 +834,7 @@ class PhysicsEnvironment:
         solver=None,
         mechanisms=None,
     ):
-        from solver.runtime import (
+        from simphysica.runtime import (
             PhysicsConfig,
             RigidSimulation,
             RigidSimulationConfig,
@@ -985,7 +985,7 @@ class PhysicsEnvironment:
         contact = _contact_parameters(scene)
         self.metadata = {
             "scene_hash": scene.scene_hash,
-            "adapter": "solver.runtime.RigidSimulation",
+            "adapter": "simphysica.runtime.RigidSimulation",
             "solver": solver,
             "constraint_solver": params.get("constraint_solver", "newton")
             if is_rigid

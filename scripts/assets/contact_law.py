@@ -1,7 +1,7 @@
 """Resolve implicit geom mixing directly, matching the rigid contact law.
 
 Pure-Python implementation of the solver's implicit contact material mixing
-(see ``solver.solvers.contact_material``). Its cached result contains immutable
+(see ``simphysica.solvers.contact_material``). Its cached result contains immutable
 numbers, never a shared model, data, or result dictionary. A point pair
 preserves the normal/sliding law and disables only the three moment
 coefficients. Global contact overrides are not applied.

@@ -17,7 +17,7 @@ dependencies = [
     "shapely==2.1.2",
     "imageio-ffmpeg==0.6.0",
     "pyyaml==6.0.3",
-    "solver",
+    "simphysica",
     "threadpoolctl==3.6.0",
 ]
 
@@ -70,16 +70,17 @@ constraint-dependencies = [
 ]
 
 [tool.uv.sources]
-solver = { path = "third_party/solver", editable = true }
+simphysica = { path = "third_party/solver", editable = true }
 nvidia-curobo = { git = "https://github.com/NVlabs/curobo.git", rev = "78fd485fa82d9b9a063fb4985e371814587e666a" }
 
 [tool.uv.extra-build-variables]
 nvidia-curobo = { SETUPTOOLS_SCM_PRETEND_VERSION_FOR_NVIDIA_CUROBO = "0.8.0+g78fd485" }
 
-# The solver submodule declares extra demo dependencies. sim-exam only uses its
+# The simphysica submodule (third_party/solver) declares extra demo
+# dependencies. sim-exam only uses its
 # rigid/coupled runtime, so its requirements are replaced by the pins above.
 [[tool.uv.dependency-metadata]]
-name = "solver"
+name = "simphysica"
 version = "0.1.0"
 requires-dist = []
 requires-python = ">=3.11"
@@ -104,7 +105,7 @@ target-version = "py312"
 select = ["E4", "E7", "E9", "F", "I"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["sim_exam", "solver"]
+known-first-party = ["sim_exam", "simphysica"]
 
 [tool.pytest.ini_options]
 addopts = "--strict-markers"

@@ -1,6 +1,6 @@
 """Snap-fit physics for P3 and connection-based scoring.
 
-``SnapFit`` wires ``solver.runtime.snap_fit`` (a BrickSim port) into the
+``SnapFit`` wires ``simphysica.runtime.snap_fit`` (a BrickSim port) into the
 environment: bricks are ordinary scene bodies, and the mechanism adopts their
 two collision boxes, allocates the weld pool while the model is built, and
 runs the assembly monitor and breakage check between physics substeps. A
@@ -45,7 +45,7 @@ class SnapFit(Mechanism):
         self._interval = 1
 
     def _config(self):
-        from solver.runtime.snap_fit import BreakageConfig, SnapFitConfig
+        from simphysica.runtime.snap_fit import BreakageConfig, SnapFitConfig
 
         return SnapFitConfig(
             required_force=self.params["snap_force_n"],
@@ -57,7 +57,7 @@ class SnapFit(Mechanism):
     def build(self, builder, scene, body_ids):
         from scipy.spatial.transform import Rotation
 
-        from solver.runtime.snap_fit import BrickSpec, BrickSystem, SnapFitBuilder
+        from simphysica.runtime.snap_fit import BrickSpec, BrickSystem, SnapFitBuilder
 
         shapes = {label: index for index, label in enumerate(builder.shape_label)}
         parts = SnapFitBuilder(builder, self._config())
@@ -88,7 +88,7 @@ class SnapFit(Mechanism):
         self.layout = parts.finalize()
 
     def attach(self, env):
-        from solver.runtime.snap_fit import SnapFitSystem
+        from simphysica.runtime.snap_fit import SnapFitSystem
 
         self.system = SnapFitSystem(env.runtime, self.layout, self._config())
         period = self.params.get("snap_update_s", 0.004)

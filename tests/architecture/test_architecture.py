@@ -38,7 +38,7 @@ EXCEPTIONS = {
 SIMULATORS = {
     "warp",
     "newton",
-    "solver",
+    "simphysica",
     "torch",
     "starr",
 }

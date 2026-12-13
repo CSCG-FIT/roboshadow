@@ -26,7 +26,7 @@ requires-dist = ["importlib-resources", "matplotlib", "networkx", "numpy", "nump
 requires-python = ">=3.10"
 
 [[manifest.dependency-metadata]]
-name = "solver"
+name = "simphysica"
 version = "0.1.0"
 requires-python = ">=3.11"
 
@@ -1208,7 +1208,7 @@ dependencies = [
     { name = "pyyaml" },
     { name = "scipy" },
     { name = "shapely" },
-    { name = "solver" },
+    { name = "simphysica" },
     { name = "threadpoolctl" },
     { name = "trimesh" },
     { name = "usd-core" },
@@ -1252,7 +1252,7 @@ requires-dist = [
     { name = "pyyaml", specifier = "==6.0.3" },
     { name = "scipy", specifier = "==1.18.1" },
     { name = "shapely", specifier = "==2.1.2" },
-    { name = "solver", editable = "third_party/solver" },
+    { name = "simphysica", editable = "third_party/solver" },
     { name = "threadpoolctl", specifier = "==3.6.0" },
     { name = "trimesh", specifier = "==5.1.0" },
     { name = "usd-core", specifier = "==26.8" },
@@ -1425,6 +1425,11 @@ wheels = [
 ]
 
 [[package]]
+name = "simphysica"
+version = "0.1.0"
+source = { editable = "third_party/solver" }
+
+[[package]]
 name = "six"
 version = "1.17.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1432,11 +1437,6 @@ sdist = { url = "https://files.pythonhosted.org/packages/94/e7/b2c673351809dca68
 wheels = [
     { url = "https://files.pythonhosted.org/packages/b7/ce/149a00dd41f10bc29e5921b496af8b574d8413afcd5e30dfa0ed46c2cc5e/six-1.17.0-py2.py3-none-any.whl", hash = "sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274", size = 11050, upload-time = "2024-12-04T17:35:26.475Z" },
 ]
-
-[[package]]
-name = "solver"
-version = "0.1.0"
-source = { editable = "third_party/solver" }
 
 [[package]]
 name = "svg-path"

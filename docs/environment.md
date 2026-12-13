@@ -28,7 +28,7 @@ uv sync --locked
   | `xpolicylab` | `uv sync --locked --group xpolicylab` | the XPolicyLab WebSocket client for `python -m sim_exam xpolicylab` |
 
 - `uv.lock` resolves packages from a PyPI mirror (`pypi.tuna.tsinghua.edu.cn`). If that mirror is unreachable from your network, re-lock against your own index (`uv lock --default-index <URL>`) and expect an unrelated diff in `uv.lock`; the version pins do not change.
-- `solver` is installed in editable mode from the submodule. The transitive dependencies it declares are blanked by `[[tool.uv.dependency-metadata]]`, equivalent to `pip install --no-deps -e`; the dependencies actually used at run time are all locked by this repository's `uv.lock`. Do not run the solver's own `uv sync` in this environment.
+- `simphysica` (the SimPhysica physics engine) is installed in editable mode from the `third_party/solver` submodule. The transitive dependencies it declares are blanked by `[[tool.uv.dependency-metadata]]`, equivalent to `pip install --no-deps -e`; the dependencies actually used at run time are all locked by this repository's `uv.lock`. Do not run the solver's own `uv sync` in this environment.
 - In the commands in these docs, `python` means the project interpreter: `.venv/bin/python` or `uv run python`.
 
 First checks:

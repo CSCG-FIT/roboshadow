@@ -4,8 +4,8 @@
 Verifies that:
 1. Dependency manifests and lockfiles contain zero ``mujoco`` / ``mujoco-warp``
    entries.
-2. Runtime code (``sim_exam/``, ``third_party/solver/solver/runtime/``,
-   ``third_party/solver/solver/solvers/``) has zero AST imports of ``mujoco`` or
+2. Runtime code (``sim_exam/``, ``third_party/solver/simphysica/runtime/``,
+   ``third_party/solver/simphysica/solvers/``) has zero AST imports of ``mujoco`` or
    ``mujoco_warp``.
 3. No legacy ``mujoco_*`` or ``newton_*`` solver/collision filenames remain.
 4. No legacy ``mujoco_*`` config keys or solver names remain in ``sim_exam/``
@@ -55,9 +55,9 @@ FORBIDDEN_CONFIG_TOKENS = re.compile(
 REQUIRED_NOTICE_FILES = [
     "THIRD_PARTY_NOTICES.md",
     "third_party/solver/THIRD_PARTY_NOTICES.md",
-    "third_party/solver/solver/solvers/LICENSE.MuJoCo-Warp",
-    "third_party/solver/solver/runtime/snap_fit/LICENSE.BrickSim",
-    "third_party/solver/solver/solvers/GENESIS_LICENSE",
+    "third_party/solver/simphysica/solvers/LICENSE.MuJoCo-Warp",
+    "third_party/solver/simphysica/runtime/snap_fit/LICENSE.BrickSim",
+    "third_party/solver/simphysica/solvers/GENESIS_LICENSE",
 ]
 
 
@@ -85,7 +85,7 @@ def check_ast_imports() -> list[str]:
         ROOT / "sim_exam",
         ROOT / "scripts",
         ROOT / "tests",
-        SOLVER_ROOT / "solver",
+        SOLVER_ROOT / "simphysica",
         SOLVER_ROOT / "tests",
     ]
     for base in roots:
@@ -115,7 +115,7 @@ def check_ast_imports() -> list[str]:
 
 def check_filenames() -> list[str]:
     errors = []
-    for base in (ROOT / "sim_exam", SOLVER_ROOT / "solver"):
+    for base in (ROOT / "sim_exam", SOLVER_ROOT / "simphysica"):
         for path in sorted(base.rglob("*.py")):
             if FORBIDDEN_FILENAMES.match(path.name):
                 errors.append(
@@ -128,8 +128,8 @@ def check_tokens() -> list[str]:
     errors = []
     roots = [
         ROOT / "sim_exam",
-        SOLVER_ROOT / "solver" / "runtime",
-        SOLVER_ROOT / "solver" / "solvers",
+        SOLVER_ROOT / "simphysica" / "runtime",
+        SOLVER_ROOT / "simphysica" / "solvers",
     ]
     for base in roots:
         for path in sorted(base.rglob("*")):

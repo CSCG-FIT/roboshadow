@@ -145,7 +145,7 @@ class CameraRenderer:
         import newton
         import warp as wp
 
-        from solver.output import CameraSpec, build_tiled_camera_viewer
+        from simphysica.output import CameraSpec, build_tiled_camera_viewer
 
         self.physical_poses = physical_poses
         self.scene = copy.deepcopy(scene)

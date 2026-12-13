@@ -27,7 +27,7 @@ def coupling():
 def native_runtime(mapped):
     import warp as wp
 
-    from solver.solvers.rigid_types import EqType, vec5
+    from simphysica.solvers.rigid_types import EqType, vec5
 
     vec11 = wp.types.vector(11, wp.float32)
 
@@ -110,7 +110,7 @@ def test_single_motor_keeps_the_passive_finger_coupled_under_load(record_propert
     import newton
     import warp as wp
 
-    from solver.runtime import (
+    from simphysica.runtime import (
         PhysicsConfig,
         RigidSimulation,
         RigidSimulationConfig,

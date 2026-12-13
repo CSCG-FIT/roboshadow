@@ -21,7 +21,7 @@ This file is the single rule book for people and coding agents working in this r
 | `scripts/assets/` | Asset generators, writing to the asset development tree | Write into a published asset release |
 | `scripts/eval/` | Batch evaluation: `plan` (seed table and `eval.json`), `state` (directory layout, claims and status rules), `worker`, `submit`, `report` | Re-implement the layout or status rules outside `state.py`; import `sim_exam` or third-party packages anywhere but `plan` (the others run on a host Python 3.9); rewrite an existing `eval.json` or attempt directory; average episodes that did not finish |
 | `scripts/benchmark/` | Simulation throughput, action replay and online-camera performance tests | Treat throughput as success; relax step size, contacts or checks |
-| `third_party/solver` | Physics runtime and the `STARR` renderer (submodule) | Be modified from this repository |
+| `third_party/solver` | The SimPhysica physics engine (Python package `simphysica`) and the `STARR` renderer (submodule) | Be modified from this repository |
 | `xpolicylab/` | XPolicyLab benchmark root: `env_cfg/`, `envs/` (policy-server requirements), `scripts/`; `XPolicyLab/` and `PyRUA-Lean/` are pinned submodules | Patch submodules with patch files or uncommitted changes; track a moving remote branch; hold policy code or weights |
 
 Dependency direction: `paths`/`io` → `core` → `tasks` → `episodes` → `review` and the CLI ([docs/architecture.md](docs/architecture.md)). Tests live in `tests/`, with subdirectories matching the layers (`core`, `tasks`, `episodes`, `review`) plus `assets`, `batch` (`scripts/eval`), `architecture` and `docs`.
@@ -43,7 +43,7 @@ Dependency direction: `paths`/`io` → `core` → `tasks` → `episodes` → `re
 
 ## 4. Hard rules
 
-1. **Grasping and placing happen only through physical contact.** No attaching, welding or rewriting object poses. The one exception is the P3 snap-fit: `solver.runtime.snap_fit` creates a constraint only after the measured press force and alignment conditions are met, and breaks it when the load exceeds the clip's capacity; grasping, carrying and aligning still happen through contact.
+1. **Grasping and placing happen only through physical contact.** No attaching, welding or rewriting object poses. The one exception is the P3 snap-fit: `simphysica.runtime.snap_fit` creates a constraint only after the measured press force and alignment conditions are met, and breaks it when the load exceeds the clip's capacity; grasping, carrying and aligning still happen through contact.
 2. **Task mechanisms never act for the robot.** They simulate the task's own physics (conveyors, door hinges, fluids, snap-fits) and never move the target objects on the robot's behalf.
 3. **Policies advance the simulation only through `env.step`** (14-D actions) and see only their observation.
 4. **Never relax a check instead of fixing the cause.** Checkpoints, predicates, tolerances and test thresholds change only with a design change, explained in the same pull request; a flaky test needs its cause found, not a looser threshold.

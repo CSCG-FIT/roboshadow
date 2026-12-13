@@ -33,7 +33,7 @@ def test_native_raw_material_holds_real_thin_tag_with_submillimeter_penetration(
     record_property,
     impratio,
 ):
-    from solver.runtime import (
+    from simphysica.runtime import (
         PhysicsConfig,
         RigidSimulation,
         RigidSimulationConfig,

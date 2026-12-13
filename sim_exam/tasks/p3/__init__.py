@@ -363,7 +363,7 @@ def build(level_config, seed, split, rng):
         structure_shift=[int(v) for v in shift],
         preview_focus=[*PLATE_CENTER, 0.03],
         preview_distance=0.9,
-        snap_model="BrickSim port (solver.runtime.snap_fit)",
+        snap_model="BrickSim port (simphysica.runtime.snap_fit)",
     )
     from sim_exam.tasks.p3.appearance import apply_appearance
 
