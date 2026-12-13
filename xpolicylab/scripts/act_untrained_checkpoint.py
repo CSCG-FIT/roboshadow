@@ -16,7 +16,7 @@ The policy returns the home pose plus a few --action-std of offset, so the
 arms stay near home. Its scores mean nothing; it exists to exercise the chain
 from policy server to report without a trained model.
 
-Environment: SIM_EXAM_XPOLICYLAB (checkout, default the submodule),
+Environment: SIM_EXAM_XPOLICYLAB (checkout, default xpolicylab/XPolicyLab),
 SIM_EXAM_DATA and TORCH_HOME (the ResNet18 download, default
 <data root>/cache/torch, where serve_policy.sh looks for it too).
 """

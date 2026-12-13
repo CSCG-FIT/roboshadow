@@ -18,7 +18,7 @@ cd roboshadow
 uv sync --locked
 ```
 
-- Submodules: `third_party/simphysica` ([SimPhysica](https://github.com/CSCG-FIT/simphysica), the physics engine), `third_party/simoptica` ([SimOptica](https://github.com/CSCG-FIT/simoptica), the renderer), and `xpolicylab/XPolicyLab` and `xpolicylab/PyRUA-Lean` ([xpolicylab.md](xpolicylab.md#layout)). For an existing clone: `git submodule update --init`.
+- Submodules: `third_party/simphysica` ([SimPhysica](https://github.com/CSCG-FIT/simphysica), the physics engine) and `third_party/simoptica` ([SimOptica](https://github.com/CSCG-FIT/simoptica), the renderer). For an existing clone: `git submodule update --init`. The parts of XPolicyLab and PyRUA-Lean that RoboShadow uses are ordinary directories under `xpolicylab/` ([xpolicylab.md](xpolicylab.md#layout)).
 - `uv sync --locked` installs the dependencies pinned in `uv.lock` and the default dependency groups, `dev` (pytest, pytest-xdist, ruff) and `planning` (cuRobo, torch). Dependencies are exact versions because the physics results depend on them.
 - Optional groups:
 
@@ -101,7 +101,7 @@ scripts/build-renderer.sh            # --clean rebuilds from scratch
 | `SIM_EXAM_TOOLCHAIN` | `$SIM_EXAM_STORE/toolchain/renderer-deps-2026.09.27` | renderer build dependencies (`build-renderer.sh`) |
 | `SIM_EXAM_CUDA_TOOLKIT` | the first that exists of `/opt/cuda-toolkit/nvidia/cu13`, `$SIM_EXAM_TOOLCHAIN/../cuda-toolkit/nvidia/cu13`, `/usr/local/cuda` | CUDA toolkit (headers and `libcudart.so*`) for a renderer build from the toolchain archive with CUDA interop |
 | `SIM_EXAM_RENDERER_VALIDATION` | `0` | `1` turns on the Vulkan validation layers in the renderer (debugging) |
-| `SIM_EXAM_XPOLICYLAB` | `<repo>/xpolicylab/XPolicyLab` | use another XPolicyLab checkout ([xpolicylab.md](xpolicylab.md#layout)) |
+| `SIM_EXAM_XPOLICYLAB` | `<repo>/xpolicylab/XPolicyLab` | use another XPolicyLab checkout, for example one with more policies ([xpolicylab.md](xpolicylab.md#layout)) |
 | `SIM_EXAM_CHECKOUT_CACHE` | `~/.cache/roboshadow` | shared SimPhysica and SimOptica checkouts used by `freeze-code.sh` (`<name>/<sha>`) |
 | `SIM_EXAM_SIF` | unset | container image path recorded in a batch plan's runtime (only if you run inside an Apptainer image); falls back to `APPTAINER_CONTAINER` |
 | `CUDA_VISIBLE_DEVICES` | all GPUs | which GPUs the process sees; `cuda:0` in code is the first visible one |

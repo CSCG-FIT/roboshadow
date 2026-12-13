@@ -397,8 +397,9 @@ def load_xpolicylab(policy_name):
     policy = root / "policy" / policy_name
     if not (policy / "deploy.py").is_file():
         raise ValueError(
-            f"No XPolicyLab policy at {policy}; run `git submodule update --init "
-            "xpolicylab/XPolicyLab` or set SIM_EXAM_XPOLICYLAB (docs/xpolicylab.md)"
+            f"No XPolicyLab policy at {policy}: this repository has demo_policy, ACT "
+            "and PyRUA_Lean; copy another policy's directory from upstream XPolicyLab "
+            "into policy/ or set SIM_EXAM_XPOLICYLAB (docs/xpolicylab.md)"
         )
     add_to_import_path()
     try:

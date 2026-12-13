@@ -10,7 +10,8 @@ Every file the package reads or writes resolves through this module:
     sources_root()   raw inputs of the asset generators (SIM_EXAM_SOURCES)
     renderer_root()  the SimOptica checkout (SIM_EXAM_RENDERER, default
                      third_party/simoptica)
-    xpolicylab_root()  the XPolicyLab submodule (SIM_EXAM_XPOLICYLAB)
+    xpolicylab_root()  the XPolicyLab copy (SIM_EXAM_XPOLICYLAB, default
+                       xpolicylab/XPolicyLab)
 
 Asset references inside scenes are paths relative to the asset root, e.g.
 ``tasks/b3/b3-abs-v1/manifest.json``.
@@ -126,7 +127,7 @@ def renderer_root() -> Path:
 
 
 def xpolicylab_root() -> Path:
-    """The XPolicyLab submodule; its parent directory is the XPolicyLab bench root."""
+    """The XPolicyLab checkout; its parent directory is the XPolicyLab bench root."""
     return Path(
         os.environ.get("SIM_EXAM_XPOLICYLAB", REPO_ROOT / "xpolicylab" / "XPolicyLab")
     )

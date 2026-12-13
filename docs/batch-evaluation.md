@@ -92,8 +92,7 @@ DEV=/path/to/dev-checkout
 CKPT=/path/to/checkpoint
 python -m scripts.eval.plan $B/evals/act \
   --policy-kind xpolicylab --policy-id 'ACT@<weights>' --policy-name ACT --checkpoint $CKPT \
-  --camera-size 640x360 --tasks all --seeds 5 \
-  --xpolicylab $DEV/xpolicylab/XPolicyLab --client-pythonpath $DEV/data/xpl-site \
+  --camera-size 640x360 --tasks all --seeds 5 --client-pythonpath $DEV/data/xpl-site \
   --server-command "POLICY_ENV=$DEV/data/envs/ACT TORCH_HOME=$DEV/data/cache/torch SIM_EXAM_XPOLICYLAB={xpolicylab} {code}/xpolicylab/scripts/serve_policy.sh ACT {port} ckpt_dir=$CKPT" \
   --reference hold=$B/evals/hold
 ```
@@ -106,7 +105,7 @@ python -m scripts.eval.plan $B/evals/mine --policy-kind policy --policy-id 'mine
   --tasks all --seeds 5 --reference hold=$B/evals/hold
 ```
 
-- `$DEV` is the development checkout holding XPolicyLab, the client packages and the policy environment. Its XPolicyLab must be the commit this repository pins (`git submodule update --init xpolicylab/XPolicyLab`, [xpolicylab.md](xpolicylab.md#changing-the-pinned-commit)), which fixes ACT's temporal aggregation: upstream ACT fails once it has executed 5000 actions, which is 200 simulated seconds at 25 Hz, and 20 of the 54 task-levels have longer time limits (counted on a plan with the `test` split and seeds 1000–1019); the failed server is unusable afterwards.
+- `$DEV` is the development checkout holding the client packages and the policy environment. Without `--xpolicylab` the plan uses the XPolicyLab copy of the code that runs the episodes (`xpolicylab/XPolicyLab`, [xpolicylab.md](xpolicylab.md#layout)), whose ACT fixes temporal aggregation: upstream ACT fails once it has executed 5000 actions, which is 200 simulated seconds at 25 Hz, and 20 of the 54 task-levels have longer time limits (counted on a plan with the `test` split and seeds 1000–1019); the failed server is unusable afterwards. A checkout given with `--xpolicylab` needs the same fix.
 - ACT's `ckpt_dir` holds `policy_last.ckpt` and `dataset_stats.pkl`. To exercise the pipeline without trained weights, use the checkpoint from "Checking the pipeline with an untrained ACT".
 - `plan` prints one JSON line on standard output: the evaluation directory, the number of task-levels, episodes and skipped seeds, the task-levels that are short of seeds, and the commit of the code that runs the episodes and whether it is clean.
 - An evaluation directory is created once and `eval.json` is never rewritten; to change a plan, plan a new directory.
@@ -230,7 +229,7 @@ Options of `--policy-kind xpolicylab` only:
 | `--server-command` | none | shell command that starts one policy server per slot; must contain `{port}` and may use `{slot}`, `{code}`, `{xpolicylab}` and `{eval}`. Without it the worker connects with `--url` to servers started elsewhere |
 | `--ready-timeout` | 900 | seconds to wait for a server's port to accept connections |
 | `--server-gpu` | `shared` | where started servers compute: on the worker's GPU next to simulation and rendering (`shared`), or on a second GPU of their own (`own`: every worker job asks for two GPUs, see "A policy server on a GPU of its own"). Only with `--server-command` |
-| `--xpolicylab` | `SIM_EXAM_XPOLICYLAB` or the submodule | the XPolicyLab checkout; it must hold the policy's `deploy.py` |
+| `--xpolicylab` | `SIM_EXAM_XPOLICYLAB` or the code's `xpolicylab/XPolicyLab` | the XPolicyLab checkout; it must hold the policy's `deploy.py` |
 
 A bad argument exits with status 2 and creates nothing.
 
@@ -544,11 +543,10 @@ cd $B/code
 ```
 
 - `runtime.code` is then the frozen directory, `frozen` is true and `code_commit` is a clean commit; every episode's `provenance.json` records the same commit, so results trace back to it. An evaluation run from a checkout with uncommitted changes is a smoke test only.
-- The frozen directory has no `data/`, and its `xpolicylab/XPolicyLab` submodule is empty. `hold` is unaffected; a `policy` module outside the frozen code needs `--client-pythonpath`; the `xpolicylab` kind needs three things by absolute path:
-  - `--xpolicylab`: a real XPolicyLab checkout (the directory must be named `XPolicyLab`, next to `env_cfg/`; see [xpolicylab.md](xpolicylab.md#layout)). Without it `plan` fails, as the frozen directory holds no policy's `deploy.py`. It should be the commit the frozen code pins (`git -C $B/code ls-tree HEAD xpolicylab/XPolicyLab` prints it); for ACT it must contain the fix described under "Plan".
+- The frozen directory has no `data/`; its `xpolicylab/XPolicyLab` and `xpolicylab/PyRUA-Lean` are frozen with the rest of the code. `hold` is unaffected; a `policy` module outside the frozen code needs `--client-pythonpath`; the `xpolicylab` kind needs, by absolute path:
   - `--client-pythonpath`: the directory of the environment-side client packages, needed unless the simulator's environment includes the `xpolicylab` dependency group.
-  - `POLICY_ENV`, `TORCH_HOME` and `SIM_EXAM_XPOLICYLAB` in `--server-command`: the defaults of `serve_policy.sh` point into its own checkout's `data/` and submodule, which do not exist in a frozen directory, and the script exits with an error before starting anything. See "Plan" for the form.
-- XPolicyLab itself is not frozen: leave the checkout given to `--xpolicylab` alone while the evaluation runs; every episode's `provenance.json` records its commit at the time and whether it had uncommitted changes (`policy.xpolicylab`).
+  - `POLICY_ENV` and `TORCH_HOME` in `--server-command`: the defaults of `serve_policy.sh` point into its own checkout's `data/`, which does not exist in a frozen directory, and the script exits with an error before starting anything. See "Plan" for the form.
+- `--xpolicylab` is needed only for a policy that is not in this repository's copy of XPolicyLab: a full XPolicyLab checkout (the directory must be named `XPolicyLab`, next to `env_cfg/`; see [xpolicylab.md](xpolicylab.md#layout)). Such a checkout is not frozen: leave it alone while the evaluation runs; every episode's `provenance.json` records its commit at the time and whether it had uncommitted changes (`policy.xpolicylab`).
 - Keep or delete the frozen directory together with the evaluations it ran.
 
 ## Checking the pipeline with an untrained ACT

@@ -23,11 +23,11 @@
 #                        the environment was built in (default empty: run it directly)
 #   POLICY_ENV           the policy's environment (default <data root>/envs/POLICY)
 #   SIM_EXAM_DATA        data root (default <repo>/data)
-#   SIM_EXAM_XPOLICYLAB  XPolicyLab checkout (default the submodule)
+#   SIM_EXAM_XPOLICYLAB  XPolicyLab checkout (default xpolicylab/XPolicyLab)
 #   TORCH_HOME           torch's download cache (default <data root>/cache/torch)
 #
 # PyRUA_Lean only (docs/xpolicylab.md#pyrua-lean):
-#   PYRUALEAN_ROOT       the PyRUA-Lean checkout imported (default the submodule
+#   PYRUALEAN_ROOT       the PyRUA-Lean checkout imported (default
 #                        xpolicylab/PyRUA-Lean)
 #   SAM3_CHECKPOINT_PATH SAM3's sam3.pt: the server loads SAM3 itself (required unless
 #                        PYRUALEAN_SAM3_SERVICE is set)
@@ -44,11 +44,10 @@
 # directory of the checkout this script is in, never the working directory.
 # Where that is not the directory holding the environment (SIM_EXAM_DATA is a
 # scratch directory for the caller's own outputs, or the checkout is a frozen
-# copy, which has neither data/ nor the submodule), set POLICY_ENV, TORCH_HOME
-# and SIM_EXAM_XPOLICYLAB. The script stops before starting anything when the
-# environment is not there; a missing cache only costs a download. The caller's
-# PYTHONPATH is not passed on: the server imports from its environment and
-# XPolicyLab only.
+# copy, which has no data/), set POLICY_ENV and TORCH_HOME. The script stops
+# before starting anything when the environment is not there; a missing cache
+# only costs a download. The caller's PYTHONPATH is not passed on: the server
+# imports from its environment and XPolicyLab only.
 set -euo pipefail
 
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
@@ -92,8 +91,8 @@ if [[ ! -f $env/pyvenv.cfg ]]; then
   exit 1
 fi
 if [[ ! -f $xpolicylab/policy/$policy/deploy.yml ]]; then
-  echo "serve_policy.sh: no XPolicyLab policy at $xpolicylab/policy/$policy; run" \
-    "'git submodule update --init xpolicylab/XPolicyLab' or set SIM_EXAM_XPOLICYLAB" >&2
+  echo "serve_policy.sh: no XPolicyLab policy at $xpolicylab/policy/$policy; copy" \
+    "it from upstream XPolicyLab or set SIM_EXAM_XPOLICYLAB (docs/xpolicylab.md)" >&2
   exit 1
 fi
 # XPolicyLab is imported as the package "XPolicyLab" from its parent
@@ -136,8 +135,7 @@ print(get_action_dim(sys.argv[1]))' "$env_cfg_type" | tail -n 1)
     # not installed into the environment.
     pyrualean=${PYRUALEAN_ROOT:-$repo/xpolicylab/PyRUA-Lean}
     if [[ ! -f $pyrualean/src/pyrualean/__init__.py ]]; then
-      echo "serve_policy.sh: no PyRUA-Lean checkout at $pyrualean; run 'git submodule" \
-        "update --init xpolicylab/PyRUA-Lean' or set PYRUALEAN_ROOT" >&2
+      echo "serve_policy.sh: no PyRUA-Lean checkout at $pyrualean; set PYRUALEAN_ROOT" >&2
       exit 1
     fi
     if [[ -z ${PYRUALEAN_SAM3_SERVICE:-} && ! -f ${SAM3_CHECKPOINT_PATH:-} ]]; then
@@ -147,7 +145,7 @@ print(get_action_dim(sys.argv[1]))' "$env_cfg_type" | tail -n 1)
     fi
     export PYTHONPATH=$PYTHONPATH:$(cd "$pyrualean" && pwd -P)/src
     # The server runs in the XPolicyLab checkout: the adapter's default
-    # ./results would land inside the submodule.
+    # ./results would land inside it.
     PYRUALEAN_RESULT_DIR=$(realpath -m -- "${PYRUALEAN_RESULT_DIR:-$data/pyrualean}")
     export PYRUALEAN_RESULT_DIR
     # RoboShadow's robot: absolute end-effector targets. The verdict's

@@ -163,10 +163,10 @@ The policy only observes and acts; the simulation advances through `env.step` an
 The policy is loaded by an [XPolicyLab](https://github.com/XPolicyLab/XPolicyLab) policy server; RoboShadow is the environment client. It sends only camera images, the instruction and proprioception, and executes the joint targets or end-effector poses it gets back:
 
 ```bash
-python -m sim_exam xpolicylab P3 --level 1 --policy-name Pi_05 --host 10.0.0.5 --port 19000 --device cuda:0 --output data/runs/p3-l1-pi05
+python -m sim_exam xpolicylab P3 --level 1 --policy-name ACT --host 10.0.0.5 --port 19000 --device cuda:0 --output data/runs/p3-l1-act
 ```
 
-XPolicyLab is a pinned submodule (`xpolicylab/XPolicyLab`). Dependencies, the observation and action mapping, and the policy-server environments and launch scripts are in [docs/xpolicylab.md](docs/xpolicylab.md).
+`xpolicylab/XPolicyLab` holds the part of XPolicyLab that RoboShadow uses, with the policies `demo_policy`, ACT and PyRUA_Lean; other XPolicyLab policies are copied in from upstream. Dependencies, the observation and action mapping, and the policy-server environments and launch scripts are in [docs/xpolicylab.md](docs/xpolicylab.md).
 
 ### Batch evaluation
 
@@ -226,7 +226,7 @@ scripts/eval/              batch evaluation: seed table, worker, Slurm submissio
 scripts/benchmark/         simulation and online-camera performance tests
 scripts/build-renderer.sh  offline renderer build
 scripts/freeze-code.sh     freeze a commit into a code directory for long jobs
-xpolicylab/                XPolicyLab benchmark root: robot config, environment entry point, policy-server requirements and scripts, submodules
+xpolicylab/                XPolicyLab benchmark root: robot config, environment entry point, policy-server requirements and scripts, trimmed copies of XPolicyLab and PyRUA-Lean
 third_party/simphysica/    SimPhysica physics engine (submodule)
 third_party/simoptica/     SimOptica path-tracing renderer (submodule)
 tests/                     mirrors the package layers: core/ tasks/ episodes/ review/, plus assets/ batch/ architecture/ docs/
@@ -279,7 +279,7 @@ If you use RoboShadow in your research, please cite:
 
 ## License
 
-The code in this repository is released under the [Apache License 2.0](LICENSE). The submodules and the third-party components listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) keep their own licences.
+The code in this repository is released under the [Apache License 2.0](LICENSE). The submodules and the third-party components listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), including the copies of XPolicyLab and PyRUA-Lean under `xpolicylab/`, keep their own licences.
 
 Asset releases are distributed separately from this repository, under the terms in the dataset's `LICENSE.md` and `NOTICE.md`. Sources and licences of third-party models are recorded in each asset directory's `ATTRIBUTION.md` or manifest; see [docs/assets.md](docs/assets.md).
 

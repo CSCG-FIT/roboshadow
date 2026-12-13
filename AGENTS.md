@@ -22,7 +22,7 @@ This file is the single rule book for people and coding agents working in this r
 | `scripts/eval/` | Batch evaluation: `plan` (seed table and `eval.json`), `state` (directory layout, claims and status rules), `worker`, `submit`, `report` | Re-implement the layout or status rules outside `state.py`; import `sim_exam` or third-party packages anywhere but `plan` (the others run on a host Python 3.9); rewrite an existing `eval.json` or attempt directory; average episodes that did not finish |
 | `scripts/benchmark/` | Simulation throughput, action replay and online-camera performance tests | Treat throughput as success; relax step size, contacts or checks |
 | `third_party/simphysica` | The SimPhysica physics engine (Python package `simphysica`) and the `SimOptica` renderer (submodule) | Be modified from this repository |
-| `xpolicylab/` | XPolicyLab benchmark root: `env_cfg/`, `envs/` (policy-server requirements), `scripts/`; `XPolicyLab/` and `PyRUA-Lean/` are pinned submodules | Patch submodules with patch files or uncommitted changes; track a moving remote branch; hold policy code or weights |
+| `xpolicylab/` | XPolicyLab benchmark root: `env_cfg/`, `envs/` (policy-server requirements), `scripts/`; `XPolicyLab/` and `PyRUA-Lean/` are trimmed copies of upstream (server, transports, `demo_policy`, ACT, PyRUA_Lean), each with a `README.md` naming its upstream commit and changes | Change them without updating that `README.md`; add files RoboShadow does not use; hold weights or results |
 
 Dependency direction: `paths`/`io` → `core` → `tasks` → `episodes` → `review` and the CLI ([docs/architecture.md](docs/architecture.md)). Tests live in `tests/`, with subdirectories matching the layers (`core`, `tasks`, `episodes`, `review`) plus `assets`, `batch` (`scripts/eval`), `architecture` and `docs`.
 
@@ -65,7 +65,7 @@ python -m sim_exam tasks                                    # tasks and levels
 python -m sim_exam scene show P3 --level 2 --variant 1      # one initial scene
 python -m sim_exam scene export [TASK ...]                  # rewrite scene snapshots
 python -m sim_exam run P3 --policy examples.hold_policy --device cuda:0 --output data/runs/p3-hold   # your policy
-python -m sim_exam xpolicylab P3 --policy-name Pi_05 --port 19000 --output data/runs/p3-pi05   # a policy served by XPolicyLab
+python -m sim_exam xpolicylab P3 --policy-name ACT --port 19000 --output data/runs/p3-act   # a policy served by XPolicyLab
 python -m sim_exam hold P3 --level 1 --device cuda:0 --output data/runs/p3-hold   # zero-action baseline
 python -m sim_exam teleop R3 --device cuda:0 --output data/runs/r3-teleop   # replay a real-rig recording
 python -m sim_exam render data/runs/p3-hold --video         # preview video and WebP

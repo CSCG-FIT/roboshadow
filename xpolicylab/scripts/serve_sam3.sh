@@ -22,7 +22,7 @@
 #                        container wrapper (default empty: run it directly)
 #   POLICY_ENV           the PyRUA_Lean environment (default <data root>/envs/PyRUA_Lean)
 #   SIM_EXAM_DATA        data root (default <repo>/data)
-#   PYRUALEAN_ROOT       the PyRUA-Lean checkout imported (default the submodule)
+#   PYRUALEAN_ROOT       the PyRUA-Lean checkout imported (default xpolicylab/PyRUA-Lean)
 set -euo pipefail
 
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
@@ -41,8 +41,7 @@ if [[ ! -f $env/pyvenv.cfg ]]; then
   exit 1
 fi
 if [[ ! -f $pyrualean/src/pyrualean/__init__.py ]]; then
-  echo "serve_sam3.sh: no PyRUA-Lean checkout at $pyrualean; run 'git submodule" \
-    "update --init xpolicylab/PyRUA-Lean' or set PYRUALEAN_ROOT" >&2
+  echo "serve_sam3.sh: no PyRUA-Lean checkout at $pyrualean; set PYRUALEAN_ROOT" >&2
   exit 1
 fi
 if [[ ! -f ${SAM3_CHECKPOINT_PATH:-} ]]; then

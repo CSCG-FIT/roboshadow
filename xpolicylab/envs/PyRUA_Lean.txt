@@ -1,9 +1,9 @@
 # Packages XPolicyLab's policy server needs to serve policy/PyRUA_Lean
 # (docs/xpolicylab.md#pyrua-lean). Installed by
 # xpolicylab/scripts/build_policy_env.sh. PyRUA-Lean itself is not installed:
-# serve_policy.sh imports it from the xpolicylab/PyRUA-Lean submodule, so the
-# environment serves whichever commit the submodule (or PYRUALEAN_ROOT) holds.
-# What policy/PyRUA_Lean/install.sh installs, pinned.
+# serve_policy.sh imports it from xpolicylab/PyRUA-Lean (or PYRUALEAN_ROOT), so
+# the environment serves whatever that directory holds. What upstream
+# PyRUA-Lean's adapter installs (its install.sh), pinned.
 
 # SAM3 needs torch >= 2.7; the PyPI wheels of 2.7.1 are built for CUDA 12.6,
 # and torchvision 0.22.1 is the release built for it.
@@ -28,8 +28,8 @@ mcp>=1.8,<2
 uvicorn
 
 # SAM3 at the revision PyRUA-Lean's adapter measured its masks with
-# (RLinf/sam3 c1f6b1e83967c912f675d8975d437ccdc41e17d8,
-# policy/PyRUA_Lean/install.sh), and what its image model imports without
+# (RLinf/sam3 c1f6b1e83967c912f675d8975d437ccdc41e17d8, upstream PyRUA-Lean's
+# adapter install.sh), and what its image model imports without
 # declaring it. Set SAM3_ARCHIVE to the absolute path of that revision's
 # source archive (e.g. /path/to/sam3-RLinf-c1f6b1e83967c912f675d8975d437ccdc41e17d8.tar.gz)
 # before running build_policy_env.sh: uv and pip expand ${VAR} here.

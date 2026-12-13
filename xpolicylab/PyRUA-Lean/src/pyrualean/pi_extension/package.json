@@ -1,0 +1,12 @@
+{
+  "name": "pyrualean-pi-extension",
+  "version": "0.2.0",
+  "private": true,
+  "description": "The arm's tools (python / run_program and finish) for the pi agent, forwarded to PyRUA-Lean's MCP server",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "index.ts",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.1"
+  }
+}

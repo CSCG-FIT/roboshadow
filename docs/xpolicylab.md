@@ -12,7 +12,7 @@ The code is in four places:
 - `sim_exam/episodes/xpolicylab.py`: the XPolicyLab side: observation and action format conversion, the policy session (the standard session `StandardSession` or the policy's own `open_session`), the client and the command line.
 - `sim_exam/episodes/scheduler.py`: the `Scheduler`, which sends observations and fetches action chunks on a virtual clock and places the policy's latency on the simulated time axis. It knows nothing about XPolicyLab.
 - `sim_exam/episodes/policy_episode.py`: the episode recorder `PolicyEpisode`, which executes actions, scores them and writes the episode directory. It knows nothing about XPolicyLab. The zero-action baseline `python -m sim_exam hold` and `python -m sim_exam run --policy` use it too ([batch-evaluation.md](batch-evaluation.md#zero-action-baseline-hold)).
-- `xpolicylab/`: robot configuration and the environment-side entry point that XPolicyLab needs, scripts for building policy-server environments and starting servers, and the PyRUA-Lean submodule (a policy in which a language model writes code that drives the robot; see [PyRUA-Lean](#pyrua-lean)).
+- `xpolicylab/`: robot configuration and the environment-side entry point that XPolicyLab needs, scripts for building policy-server environments and starting servers, and the parts of XPolicyLab and PyRUA-Lean that RoboShadow uses (PyRUA-Lean is a policy in which a language model writes code that drives the robot; see [PyRUA-Lean](#pyrua-lean)).
 
 This page covers a single episode. For evaluating a policy over the whole "task × level × seed" table and comparing it with the zero-action baseline, see [batch-evaluation.md](batch-evaluation.md).
 
@@ -30,38 +30,25 @@ xpolicylab/
   scripts/build_policy_env.sh    build a policy server's Python environment from its dependency list
   scripts/serve_policy.sh        start the server of one policy
   scripts/act_untrained_checkpoint.py   write untrained ACT weights, only to check the pipeline
-  XPolicyLab/                    XPolicyLab, a submodule pinned to one commit
-  PyRUA-Lean/                    PyRUA-Lean, a submodule pinned to one commit; XPolicyLab/policy/PyRUA_Lean links to its adapter
+  XPolicyLab/                    the part of XPolicyLab that RoboShadow uses: server, transports, demo_policy, ACT, PyRUA_Lean
+  PyRUA-Lean/                    the part of PyRUA-Lean that RoboShadow uses; XPolicyLab/policy/PyRUA_Lean links to its adapter
 ```
 
-```bash
-git submodule update --init xpolicylab/XPolicyLab
-```
+- `XPolicyLab/` and `PyRUA-Lean/` are ordinary directories of this repository, copied from upstream and trimmed to what RoboShadow uses. Each one's `README.md` names the upstream commit it comes from and lists what was removed and changed; their licences are in `LICENSE` (and PyRUA-Lean's `NOTICE`) in each directory and in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md). They follow this repository's commits: an episode's `provenance.json` records the commit and uncommitted changes of the checkout that holds XPolicyLab (`policy.xpolicylab`), which for these copies is this repository's.
+- `XPolicyLab/policy/` holds three policies: `demo_policy` (the reference loop, see [Pipeline self-check](#pipeline-self-check)), `ACT` and `PyRUA_Lean`. To evaluate another XPolicyLab policy (Pi_05, X_VLA, ...), copy its `policy/<name>` directory from upstream XPolicyLab into `xpolicylab/XPolicyLab/policy/`, or use a full XPolicyLab checkout as below. Adapters change often upstream, so note the upstream commit you copied from: results must map to a concrete version.
+- The policy server also reads `env_cfg/`. To run the server on another machine, copy the whole `xpolicylab/` directory there and use the same commit on both sides.
+- To use another checkout, point `SIM_EXAM_XPOLICYLAB` at it; the directory must be named `XPolicyLab`. A checkout used by the server also needs the same `env_cfg/` in its parent directory and must not be a symlink: XPolicyLab finds its configuration through `../../env_cfg` relative to its own file, and a symlink resolves elsewhere.
 
-- `git clone --recurse-submodules` fetches it along with everything else; for an existing clone or a new worktree use the command above (about 150 MB).
-- The submodule is pinned to one commit and does not follow XPolicyLab's `main`: adapters change almost daily, and results must map to a concrete version. An episode's `provenance.json` records the commit actually used and whether it had uncommitted changes (`policy.xpolicylab`).
-- The policy server also reads `env_cfg/`. To run the server on another machine, copy the whole `xpolicylab/` directory (including submodules) there and use the same commit on both sides.
-- To use another checkout, point `SIM_EXAM_XPOLICYLAB` at it; the directory must be named `XPolicyLab`. In a directory made by `scripts/freeze-code.sh` this submodule is empty, so evaluations from a frozen directory must set it. A checkout used by the server also needs the same `env_cfg/` in its parent directory and must not be a symlink: XPolicyLab finds its configuration through `../../env_cfg` relative to its own file, and a symlink resolves elsewhere.
+### Changes to upstream
 
-### Changing the pinned commit
+When XPolicyLab's observation format, the calls its reference loop (`policy/demo_policy/deploy.py`) makes, or the transport protocol change upstream, `sim_exam/episodes/xpolicylab.py` has to follow: once the reference loop changes, every policy without an `open_session` is rejected (see [Session](#episode-loop-and-clock)). After copying newer upstream files, run the pipeline self-check below.
 
-```bash
-git -C xpolicylab/XPolicyLab fetch origin
-git -C xpolicylab/XPolicyLab checkout <commit>
-git add xpolicylab/XPolicyLab
-```
-
-After switching, run the pipeline self-check below, then commit the pointer together with any adaptation it needs. If XPolicyLab's observation format, the calls its reference loop (`policy/demo_policy/deploy.py`) makes, or the transport protocol change, `sim_exam/episodes/xpolicylab.py` has to follow: once the reference loop changes, every policy without an `open_session` is rejected (see [Session](#episode-loop-and-clock)).
-
-When the adapter needs an option or fix that upstream does not have, make the change inside the submodule on a branch named `sim-exam/<topic>` rather than keeping patch files in the main repository. Such branches must be pushed to the XPolicyLab fork that the submodule points to, and the submodule pointer in the main repository may only point to a pushed commit. To move to a newer upstream commit, add the upstream remote, merge or rebase those branches onto it, push to the fork, then switch the pointer as above. Do not force-push over a fork commit that a main-repository commit already points to: submodule checkouts of those commits would fail.
-
-The pinned commit carries these changes on top of upstream (see the XPolicyLab fork for the exact commits):
+Besides removing what RoboShadow does not use, the copy of XPolicyLab carries these changes (the full list is in `xpolicylab/XPolicyLab/README.md`):
 
 | Change | Why upstream lacks it |
 |---|---|
-| The VPP2 adapter gains `bundle_env_cfg_type` (the robot the weights were trained on) and `video_block_split` (split the video modules across two GPUs) | VPP2 accepts only `arx_x5` and keeps the whole model on one GPU, which does not fit on 24 GB |
 | ACT's temporal ensemble (`temporal_agg`, on by default) keeps only the latest `chunk_size` predictions and `reset` clears it in place; actions are bit-identical to before | After 5000 executed actions per episode, fetching another action fails (a CUDA assertion on GPU), after which that server is unusable; the ensemble table also takes 1.4 GB of GPU memory and is reallocated on every `reset` |
-| `policy/PyRUA_Lean` is a symlink to `../../PyRUA-Lean/integrations/xpolicylab/PyRUA_Lean`, the adapter in the neighbouring PyRUA-Lean submodule | Upstream has no PyRUA_Lean; the adapter lives in PyRUA-Lean's own repository and its instructions ask for it to be copied or linked into `policy/`. Outside this directory layout the link dangles and the policy does not exist |
+| `policy/PyRUA_Lean` is a symlink to `../../PyRUA-Lean/integrations/xpolicylab/PyRUA_Lean`, the adapter in the neighbouring PyRUA-Lean directory | Upstream has no PyRUA_Lean; the adapter lives in PyRUA-Lean's own repository. Outside this directory layout the link dangles and the policy does not exist |
 
 When you use another checkout (`SIM_EXAM_XPOLICYLAB` on both the environment side and the server side), it must contain the changes the evaluation needs. `provenance.json` records the commit actually used.
 
@@ -91,24 +78,24 @@ uv sync --locked --group xpolicylab
 Policy servers run in each policy's own environment, not in RoboShadow's. Their dependencies have two layers:
 
 - XPolicyLab's server itself (`setup_policy_server.py`, the same for every policy including `demo_policy`) needs `numpy`, `pyyaml`, `opencv-python-headless` (`cv2`), `h5py`, `websockets`, `msgpack`, `msgpack-numpy` and `pydantic`: besides the four transport packages it imports XPolicyLab's image and file utilities.
-- The policy's own model dependencies (torch, …); see that policy's `install.sh`.
+- The policy's own model dependencies (torch, …): `xpolicylab/envs/<policy>.txt` for the policies in this repository, that policy's `install.sh` for one copied from upstream.
 
-`scripts/build_policy_env.sh` builds such an environment from `xpolicylab/envs/<policy>.txt` (see [Policy server](#policy-server)); elsewhere install the policy as its `install.sh` describes.
+`scripts/build_policy_env.sh` builds such an environment from `xpolicylab/envs/<policy>.txt` (see [Policy server](#policy-server)); for a policy copied from upstream without such a list, install it as its `install.sh` describes.
 
 ## Model weights
 
-Policy weights and upstream code are not part of the repository and do not go into the submodule directories. Keep them in a directory of your own (for example `models/<model>/<download date>/`) and point the adapter at them with its checkpoint option or environment variable:
+Policy weights and upstream model code are not part of the repository and do not go into `xpolicylab/XPolicyLab` or `xpolicylab/PyRUA-Lean`. Keep them in a directory of your own (for example `models/<model>/<download date>/`) and point the adapter at them with its checkpoint option or environment variable:
 
 - Keep the layout of the upstream model repository, verify the checksums after download and make the directory read-only.
 - Note the source, version and usage in a `README.md`, and list every file's size and checksum in an `index.json`.
 - Write training outputs and exported weights to your own directories, not there.
-- When an adapter supports an environment variable for the weight location, use it rather than creating links inside the submodule.
+- When an adapter supports an environment variable for the weight location, use it rather than creating links inside `xpolicylab/XPolicyLab`.
 
-The upstream VPP2 adapter accepts only `arx_x5` and keeps the whole model on a single GPU, which does not fit on 24 GB cards. Serving it on `piper` with two 24 GB GPUs needs the options `bundle_env_cfg_type` and `video_block_split`, which the pinned commit has. A batch-evaluation worker has one GPU per job, so start such a server elsewhere and connect the workers with `--url` ([batch-evaluation.md](batch-evaluation.md#worker)).
+A batch-evaluation worker has one GPU per job, so start a policy server that needs several GPUs elsewhere and connect the workers with `--url` ([batch-evaluation.md](batch-evaluation.md#worker)).
 
 ## Policy server
 
-Policy servers use their own Python environments. Two scripts in the repository build the environment and start the server; elsewhere you can keep using XPolicyLab's `policy/<name>/setup_eval_policy_server.sh` (with `env_cfg_type` set to `piper`).
+Policy servers use their own Python environments. Two scripts in the repository build the environment and start the server; elsewhere you can keep using XPolicyLab's `policy/<name>/setup_eval_policy_server.sh` (with `env_cfg_type` set to `piper`; not for PyRUA_Lean, whose adapter here has no such script).
 
 ### Environment
 
@@ -141,15 +128,15 @@ xpolicylab/scripts/serve_policy.sh ACT 19000 ckpt_dir=/abs/checkpoints/ACT-run
 | `POLICY_ENV` | `<data dir>/envs/<policy>` | the policy's Python environment |
 | `TORCH_HOME` | `<data dir>/cache/torch` | torch download cache (ACT's ResNet18 backbone); if absent it is simply downloaded again |
 | `SIM_EXAM_DATA` | `data/` of the checkout containing the script | data directory; only supplies the defaults of `POLICY_ENV` and `TORCH_HOME` |
-| `SIM_EXAM_XPOLICYLAB` | the submodule of the checkout containing the script | the XPolicyLab checkout |
+| `SIM_EXAM_XPOLICYLAB` | `xpolicylab/XPolicyLab` of the checkout containing the script | the XPolicyLab checkout |
 | `LAUNCHER` | empty | optional command prefix used to launch the Python interpreter (for example a container launcher); set it empty to run the environment's Python directly |
 
-If the environment or policy directory does not exist, the script exits with 1 before starting anything and names the variable that pointed there; a usage error exits with 2. From a frozen directory ([batch-evaluation.md](batch-evaluation.md#running-from-frozen-code)) the default locations do not exist, and when the caller points `SIM_EXAM_DATA` at a temporary directory the environment and cache defaults are wrong too: in both cases give `POLICY_ENV`, `TORCH_HOME` and `SIM_EXAM_XPOLICYLAB` explicitly.
+If the environment or policy directory does not exist, the script exits with 1 before starting anything and names the variable that pointed there; a usage error exits with 2. From a frozen directory ([batch-evaluation.md](batch-evaluation.md#running-from-frozen-code)) the default locations do not exist, and when the caller points `SIM_EXAM_DATA` at a temporary directory the environment and cache defaults are wrong too: in both cases give `POLICY_ENV` and `TORCH_HOME` explicitly.
 
 ### ACT
 
 - The ACT server needs `ckpt_dir=<absolute path>` (or `ckpt_name`) containing `policy_last.ckpt` and `dataset_stats.pkl`. The action dimension comes from the robot in `env_cfg` (14 for `piper`) and is passed to the adapter by the script.
-- The pinned commit contains the ACT temporal-ensemble fix (see the table above). Another XPolicyLab checkout needs it too, unless every episode has at most 5000 actions: with `temporal_agg` on (the default), upstream ACT fetches an action after every executed action and fails after 5000. An episode has at most time limit × `--frequency` actions; the environment side defaults to 25 actions per simulated second, so episodes with a time limit above 200 simulated seconds are affected.
+- This repository's ACT contains the temporal-ensemble fix (see [Changes to upstream](#changes-to-upstream)). Another XPolicyLab checkout needs it too, unless every episode has at most 5000 actions: with `temporal_agg` on (the default), upstream ACT fetches an action after every executed action and fails after 5000. An episode has at most time limit × `--frequency` actions; the environment side defaults to 25 actions per simulated second, so episodes with a time limit above 200 simulated seconds are affected.
 - There are no trained ACT weights in the repository. `xpolicylab/scripts/act_untrained_checkpoint.py OUT [--seed 0] [--action-std 0.05]` writes an **untrained** checkpoint (run with the ACT environment's Python on a GPU; an existing `OUT` is not overwritten) that only checks the path from server to report; scores obtained with it are meaningless. Commands are in [batch-evaluation.md](batch-evaluation.md#checking-the-pipeline-with-an-untrained-act), latency and memory in [batch-evaluation.md](batch-evaluation.md#timing-and-size).
 
 ## Running
@@ -157,7 +144,7 @@ If the environment or policy directory does not exist, the script exits with 1 b
 Start the server first (previous section; use the `action_type` the policy supports, `joint` or `ee`), then run the environment side with a matching `--action-type`:
 
 ```bash
-python -m sim_exam xpolicylab P3 --level 1 --seed 0 --policy-name Pi_05 --host 10.0.0.5 --port 19000 --device cuda:0 --output data/runs/p3-l1-pi05
+python -m sim_exam xpolicylab P3 --level 1 --seed 0 --policy-name ACT --host 10.0.0.5 --port 19000 --device cuda:0 --output data/runs/p3-l1-act
 ```
 
 | Option | Default | Purpose |
@@ -305,7 +292,7 @@ The scheduler talks to the server only through four session methods: `begin()`, 
 
 - If `deploy.py` defines `open_session(model_client, run_id)`, the object it returns is used. `run_id` identifies the episode (the absolute path of the episode directory), for policies that keep per-episode state on the server. `--latency tokens:…` requires the session to write the usage of each `request_chunk()` to the attribute `usage`: `{"model_calls": number of model calls, "output_tokens": number of output tokens (including reasoning)}`; the scheduler times by it and records it in `inferences.jsonl`. When the session itself retries a request (for example the API returns 429) it can write the number of retries of this `request_chunk()` to the attribute `retries` (a non-negative integer or `None`), which the scheduler reads after the call returns and records in `inferences.jsonl`; any other type of value ends the episode with an error.
 - Otherwise, the loop that `eval_batch` in `deploy.yml` selects (`eval_one_episode` or `eval_one_episode_batch`), with docstrings removed, must have the same code as the function of the same name in `policy/demo_policy/deploy.py` of the same checkout (compared by syntax tree; comments and formatting do not count). Then the standard session is used: `reset` at the start, observations through `update_obs` (batch form `update_obs_batch`, one environment), actions through `get_action` (`get_action_batch`), the same calls as XPolicyLab's reference loop makes; with `--latency zero` the call sequence is identical to the reference loop's, call for call.
-- If neither holds, the command refuses to run before writing anything. In the pinned commit, 43 policies have a loop identical to the reference loop, including ACT, Pi_05, X_VLA, Xiaomi_Robotics_1 and InternW0_delta; policies with a custom loop such as OpenDM or VPP2 need an `open_session` added in the fork.
+- If neither holds, the command refuses to run before writing anything. In upstream XPolicyLab at the commit this repository's copy comes from, 43 policies have a loop identical to the reference loop, including ACT, Pi_05, X_VLA, Xiaomi_Robotics_1 and InternW0_delta; policies with a custom loop such as OpenDM or VPP2 need an `open_session` added.
 
 ## Episode directory
 
@@ -328,9 +315,9 @@ All of these files are written by `PolicyEpisode`, so the episode directory of t
 
 ### Where the code is
 
-- `xpolicylab/PyRUA-Lean` is a submodule pinned to one commit of a fork of `DAGroup-PKU/PyRUA-Lean` (URL in `.gitmodules`). Changes are committed to a `sim-exam/<topic>` branch of the fork and pushed, and the pointer only ever points to a pushed commit, as for XPolicyLab (see [Changing the pinned commit](#changing-the-pinned-commit)).
-- The robot `sim_exam` is in `src/pyrualean/sim_exam.py`: its docstring is the API reference the model reads. The primitives are in `src/pyrualean/hosts/sim_exam_tools.py` (motion, gripper, homing) and `sim_exam_sight.py` (depth back-projection, measuring objects by mask); the host is `hosts/xpolicylab_sim_exam.py`; the operating knowledge the model reads is `src/pyrualean/knowledge/sim_exam-novla.md` (no task-specific procedures). PyRUA-Lean's `docs/robots/sim-exam.md` lists all primitives.
-- The adapter `integrations/xpolicylab/PyRUA_Lean/` selects the bench by `bench_name`: `sim-exam` uses the robot `sim_exam` and `action_type=ee`. XPolicyLab's `policy/PyRUA_Lean` is a link to it.
+- `xpolicylab/PyRUA-Lean` is the part of [PyRUA-Lean](https://github.com/DAGroup-PKU/PyRUA-Lean) that RoboShadow uses, copied into this repository with the `sim_exam` robot added; its `README.md` names the upstream commit and lists what was removed and changed.
+- The robot `sim_exam` is in `src/pyrualean/sim_exam.py`: its docstring is the API reference the model reads. The primitives are in `src/pyrualean/hosts/sim_exam_tools.py` (motion, gripper, homing) and `sim_exam_sight.py` (depth back-projection, measuring objects by mask); the host is `hosts/xpolicylab_sim_exam.py`; the operating knowledge the model reads is `src/pyrualean/knowledge/sim_exam-novla.md` (no task-specific procedures). The adapter's `README.md` lists its `deploy.yml` options.
+- The adapter `integrations/xpolicylab/PyRUA_Lean/` serves `bench_name=sim-exam` with the robot `sim_exam` and `action_type=ee`. XPolicyLab's `policy/PyRUA_Lean` is a link to it.
 
 ### What it reads and how it moves
 
@@ -349,10 +336,10 @@ All of these files are written by `PolicyEpisode`, so the episode directory of t
 xpolicylab/scripts/build_policy_env.sh PyRUA_Lean
 ```
 
-- The list is `xpolicylab/envs/PyRUA_Lean.txt`: `torch 2.7.1` (SAM3 needs 2.7 or later), `torchvision 0.22.1`, NumPy 1.x, the XPolicyLab server dependencies, the packages PyRUA-Lean's runtime imports, and SAM3. PyRUA-Lean itself is not installed into the environment: `serve_policy.sh` adds the submodule's `src/` to `PYTHONPATH` (`PYRUALEAN_ROOT` can point to another checkout), so the environment follows the submodule's commit.
-- SAM3's sources (`RLinf/sam3`, the version PyRUA-Lean measures masks with) and weights are obtained separately and kept in a directory of your choice; the server (or the SAM3 service below) finds the weights through `SAM3_CHECKPOINT_PATH`. Loaded in a process it takes about 6.4 GiB of GPU memory (including the CUDA context).
+- The list is `xpolicylab/envs/PyRUA_Lean.txt`: `torch 2.7.1` (SAM3 needs 2.7 or later), `torchvision 0.22.1`, NumPy 1.x, the XPolicyLab server dependencies, the packages PyRUA-Lean's runtime imports, and SAM3. PyRUA-Lean itself is not installed into the environment: `serve_policy.sh` adds `xpolicylab/PyRUA-Lean/src` to `PYTHONPATH` (`PYRUALEAN_ROOT` can point to another checkout), so the environment follows this repository's commit.
+- SAM3's sources (`RLinf/sam3`, the version PyRUA-Lean measures masks with) and weights (`sam3.pt` of the gated Hugging Face model `facebook/sam3`) are obtained separately and kept in a directory of your choice; the server (or the SAM3 service below) finds the weights through `SAM3_CHECKPOINT_PATH`. Loaded in a process it takes about 6.4 GiB of GPU memory (including the CUDA context).
 - The model that writes code is chosen by the runtime, with the server overrides `runtime=…` and `model=…`: `codex` calls `codex exec` with the account's own `~/.codex` configuration (`codex_home=…` can point to a clean directory, `reasoning_effort=…` defaults to `xhigh`); `openai` requests `OPENAI_BASE_URL` directly (key in `OPENAI_API_KEY`); `claude` goes through the Claude Agent SDK.
-- The server answers `trial_end` with the record of the episode: PyRUA-Lean's commit, runtime, model, robot, the token counts under `usage` (and cost when the runtime reports prices) and the record directory. The environment side writes it as `policy_report.json`. Each episode's programs, tool calls and full conversation are written under `PYRUALEAN_RESULT_DIR` (default `<data dir>/pyrualean`).
+- The server answers `trial_end` with the record of the episode: the commit of the checkout PyRUA-Lean is imported from (this repository's), runtime, model, robot, the token counts under `usage` (and cost when the runtime reports prices) and the record directory. The environment side writes it as `policy_report.json`. Each episode's programs, tool calls and full conversation are written under `PYRUALEAN_RESULT_DIR` (default `<data dir>/pyrualean`).
 
 ### One episode
 

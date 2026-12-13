@@ -33,6 +33,27 @@ files are retained in place.
   third-party library and shader attributions are preserved in
   `third_party/simoptica/NOTICE`.
 
+## Policy Evaluation (`xpolicylab/`)
+
+- **XPolicyLab** (Apache-2.0) — the policy server, its transports, the
+  `demo_policy` and `ACT` adapters and helper scripts in `xpolicylab/XPolicyLab/`
+  are a trimmed copy of [XPolicyLab/XPolicyLab](https://github.com/XPolicyLab/XPolicyLab).
+  License in [xpolicylab/XPolicyLab/LICENSE](xpolicylab/XPolicyLab/LICENSE); the
+  upstream commit and the modifications are listed in
+  [xpolicylab/XPolicyLab/README.md](xpolicylab/XPolicyLab/README.md).
+- **ACT** (MIT) — `xpolicylab/XPolicyLab/policy/ACT/` is adapted from
+  [tonyzhaozh/act](https://github.com/tonyzhaozh/act). License preserved in
+  [xpolicylab/XPolicyLab/policy/ACT/LICENSE](xpolicylab/XPolicyLab/policy/ACT/LICENSE);
+  its DETR-based model code keeps the Apache-2.0 license in
+  [xpolicylab/XPolicyLab/policy/ACT/detr/LICENSE](xpolicylab/XPolicyLab/policy/ACT/detr/LICENSE).
+- **PyRUA-Lean** (Apache-2.0) — `xpolicylab/PyRUA-Lean/` is a trimmed copy of
+  [DAGroup-PKU/PyRUA-Lean](https://github.com/DAGroup-PKU/PyRUA-Lean) with
+  RoboShadow's `sim_exam` robot added. License and attribution notice (which
+  credits RPent, Apache-2.0) in [xpolicylab/PyRUA-Lean/LICENSE](xpolicylab/PyRUA-Lean/LICENSE)
+  and [xpolicylab/PyRUA-Lean/NOTICE](xpolicylab/PyRUA-Lean/NOTICE); the upstream
+  commit and the modifications are listed in
+  [xpolicylab/PyRUA-Lean/README.md](xpolicylab/PyRUA-Lean/README.md).
+
 ## Robot & Sensor Assets
 
 - **Intel RealSense D435i visual mesh** (Apache-2.0) — sourced from

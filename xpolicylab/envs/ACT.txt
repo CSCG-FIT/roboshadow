@@ -1,7 +1,6 @@
 # Packages XPolicyLab's policy server needs to serve policy/ACT (docs/xpolicylab.md).
-# Installed by xpolicylab/scripts/build_policy_env.sh. Training needs more:
-# what policy/ACT/install.sh lists (einops, matplotlib, ...) and tqdm, which
-# imitate_episodes.py imports and install.sh leaves out.
+# Installed by xpolicylab/scripts/build_policy_env.sh. Serving only: ACT's
+# training code is not in this repository (upstream XPolicyLab's policy/ACT).
 
 # The model. 2.4.1 is the adapter's own pin (policy/ACT/install.sh).
 torch==2.4.1

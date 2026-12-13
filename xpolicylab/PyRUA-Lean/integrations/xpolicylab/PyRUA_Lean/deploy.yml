@@ -1,0 +1,48 @@
+policy_name: PyRUA_Lean
+protocol: ws
+host: localhost
+port: null
+bench_name: null
+task_name: null
+ckpt_name: null
+env_cfg_type: null
+seed: null
+action_type: ee
+gpu_id: null
+eval_batch: false
+
+# The robot the programs are written against, as `pyrualean play --robot` names it:
+# RoboShadow's dual Piper station, read through `--depth-calibration` (colour images, the top
+# camera's depth and every camera's calibration).
+robot: sim_exam
+primitives: no-vla
+
+# The agent that writes the programs: `openai`, an OpenAI-compatible chat endpoint
+# (OPENAI_BASE_URL, OPENAI_API_KEY) and a model name (here, or PYRUALEAN_MODEL); or `pi`, the pi
+# agent with `model` as pi's provider/id (e.g. anthropic/claude-opus-5-5) and the provider's key in
+# the environment (ANTHROPIC_API_KEY, OPENAI_API_KEY, ...) or pi's auth.json in `pi_config`
+# (README.md: pi_bin, pi_config; reasoning_effort sets pi's thinking level).
+runtime: openai
+model: null
+max_turns: 100
+budget_s: 5400
+images: on-demand
+feedback: pure
+openai_options:
+  max_tokens: 8192
+  nudges: 20
+  extra_body:
+    reasoning_effort: high
+
+# One conversation drives one environment.  The policy server answers get_action within
+# poll_s seconds whether or not the program has stepped (deploy.py asks again), so the
+# client never waits on one request for as long as a model thinks.
+poll_s: 20.0
+# The verdict is acknowledged when the episode's record is written, at most this long (keep it
+# below request_timeout_s): the client exits after its last trial, and the policy server is
+# stopped with it.  An agent may need minutes to wrap up after the episode ends under it.
+wrap_up_s: 30.0
+# The client's longest wait for one answer: get_action answers within poll_s, trial_end within
+# wrap_up_s (RoboShadow's serve_policy.sh sets 600 s).
+request_timeout_s: 900
+result_dir: ./results

@@ -4,9 +4,3 @@
 [submodule "third_party/simoptica"]
 	path = third_party/simoptica
 	url = https://github.com/CSCG-FIT/simoptica.git
-[submodule "xpolicylab/XPolicyLab"]
-	path = xpolicylab/XPolicyLab
-	url = https://github.com/CSCG-FIT/XPolicyLab.git
-[submodule "xpolicylab/PyRUA-Lean"]
-	path = xpolicylab/PyRUA-Lean
-	url = https://github.com/CSCG-FIT/PyRUA-Lean.git

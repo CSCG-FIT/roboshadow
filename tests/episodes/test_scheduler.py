@@ -492,8 +492,8 @@ def test_the_scheduler_needs_absolute_targets_to_wait_on():
         Scheduler(episode, Clock(), message=dict, command=float)
 
 
-# XPolicyLab's reference loops (policy/demo_policy/deploy.py, df661ca), which
-# StandardSession replaces; comments removed.
+# XPolicyLab's reference loops (xpolicylab/XPolicyLab/policy/demo_policy/deploy.py,
+# upstream f6e309e), which StandardSession replaces; comments removed.
 def eval_one_episode(TASK_ENV, model_client):
     model_client.call(func_name="reset")
     while not TASK_ENV.is_episode_end():
