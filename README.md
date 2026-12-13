@@ -46,11 +46,10 @@ Requirements: Linux, an NVIDIA GPU with a recent CUDA driver, Python 3.12 and [u
 git clone --recurse-submodules https://github.com/CSCG-FIT/roboshadow.git
 cd roboshadow
 uv sync
-export SIM_EXAM_STORE=/path/to/roboshadow-store   # holds assets/releases/<release>/
-uv run python -m sim_exam assets link
+uv run python -m sim_exam assets download
 ```
 
-`assets link` points `assets/` at the read-only asset release locked in `assets.lock.json`; run it again after switching branches. All commands below run from the repository root (prefix them with `uv run`, or activate `.venv`).
+`assets download` fetches the asset release locked in `assets.lock.json` (about 6 GB) from the Hugging Face dataset [CSCG-FIT/roboshadow-assets](https://huggingface.co/datasets/CSCG-FIT/roboshadow-assets) into `~/.local/share/roboshadow` (set `SIM_EXAM_STORE` to use another directory), checks every file's SHA-256 against the release manifest and points `assets/` at the read-only release. After switching to a commit with another lock, run it again. All commands below run from the repository root (prefix them with `uv run`, or activate `.venv`).
 
 Inspect tasks and scenes (no GPU needed):
 
@@ -169,7 +168,7 @@ sim_exam/
   tasks/<id>/              task.yaml, scene generation, task mechanisms and scoring, scenes/ snapshots, README.md
   episodes/                run, xpolicylab, hold, teleop, the episode recorder policy_episode, replay, provenance
   review/                  offline rendering, videos and WebP, the T2 review plugin
-  asset_store.py           asset releases: link verify dev status publish pull
+  asset_store.py           asset releases: download link verify dev status publish pack pull
   docgen.py                generated blocks in the docs
 examples/                  example policy modules
 scripts/assets/            asset generators and importers

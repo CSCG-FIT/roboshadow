@@ -9,7 +9,7 @@ teleop TASK                             replay a real-rig recording (R1-R9) from
 replay EPISODE                          replay recorded actions in fresh physics
 render EPISODE                          stills or video of an episode (offline renderer)
 review t2|measured|quick|teleop|webp    task-specific and quick reviews, WebP previews
-assets link|verify|dev|status|publish|pull  asset releases
+assets download|link|verify|dev|status|publish|pack|pull  asset releases
 docs [--check]                          refresh the generated blocks of the docs
 
 Batch evaluation over a seed table is not a subcommand: see

@@ -71,7 +71,7 @@ python -m sim_exam teleop R3 --device cuda:0 --output data/runs/r3-teleop   # re
 python -m sim_exam render data/runs/p3-hold --video         # preview video and WebP
 python -m sim_exam replay data/runs/p3-hold --output data/runs/p3-hold-replay --device cuda:0
 python -m sim_exam docs                                     # refresh generated doc blocks
-python -m sim_exam assets link | verify | dev | status | publish | pull
+python -m sim_exam assets download | link | verify | dev | status | publish | pack | pull
 python -m scripts.eval.plan EVAL --policy-kind hold --policy-id hold --tasks all --seeds 5   # batch evaluation: seed table
 python3 -m scripts.eval.worker EVAL --slots 2               # claim and run episodes on one GPU
 python3 -m scripts.eval.submit EVAL --workers 4             # submit workers as Slurm jobs

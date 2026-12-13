@@ -35,7 +35,7 @@ First checks:
 
 ```bash
 python -m sim_exam tasks                  # tasks, levels and settings
-python -m sim_exam assets link            # see the next section
+python -m sim_exam assets download        # see the next section
 python -m sim_exam scene show P3 --level 2 --variant 1
 ```
 
@@ -56,19 +56,19 @@ A remote branch does not change a gitlink. When updating, push the SimPhysica or
 
 Assets (models, textures, URDFs, collision meshes, cards, fonts) are not in the Git repository. They are distributed separately as **read-only, versioned releases**; `assets.lock.json` in the repository names the release (and the SHA-256 of its `MANIFEST.json`) that the checked-out code expects. The release/lock/dev-tree model is described in [assets.md](assets.md).
 
-A release is a directory `<store>/assets/releases/<release>/` with `MANIFEST.json`, a `RELEASE` marker and the asset files. Obtain it from the project maintainers (see the repository README for the download location) and put it in a store directory of your choice:
+A release is a directory `<store>/assets/releases/<release>/` with `MANIFEST.json`, a `RELEASE` marker and the asset files. Releases are published on Hugging Face, in the dataset repository [`CSCG-FIT/roboshadow-assets`](https://huggingface.co/datasets/CSCG-FIT/roboshadow-assets). After cloning, download the locked release once:
 
 ```bash
-export SIM_EXAM_STORE=$HOME/roboshadow-store          # holds assets/releases/<release>/
-python -m sim_exam assets link                         # <repo>/assets -> locked release, checks MANIFEST.json
+python -m sim_exam assets download                     # fetch the locked release, verify it, link <repo>/assets
 python -m sim_exam assets verify                       # SHA-256 of every file (--quick: sizes only)
 ```
 
-- `SIM_EXAM_STORE` defaults to `~/.local/share/roboshadow`; set it to wherever you unpacked the release (the release must sit at `$SIM_EXAM_STORE/assets/releases/<release>/`). `link` fails if the release named in `assets.lock.json` is missing from the store or its manifest does not match the lock.
+- `download` fetches the release named in `assets.lock.json` (about 6 GB) into `$SIM_EXAM_STORE/assets/releases/<release>/`. It checks the downloaded `MANIFEST.json` against the SHA-256 in the lock, downloads the release's tar archives one at a time, checks each archive's SHA-256, unpacks only the files the manifest lists, checks every file's SHA-256 against the manifest, makes the release read-only and links `<repo>/assets` to it. Peak extra disk use is one archive (about 1 GB). Files that an older release in the store already has are hard-linked instead of downloaded, so after a commit that changes the lock only the changed archives come over the network. An interrupted download resumes where it stopped when you run the command again.
+- It needs only Python's standard library and HTTPS access to `huggingface.co`. `HF_ENDPOINT` selects a mirror (for example `HF_ENDPOINT=https://hf-mirror.com`); `HF_TOKEN`, or the token stored by `hf auth login`, is sent to the Hub (and only to the Hub host) for a private or gated repository. `--revision` picks a branch, tag or commit of the dataset repository, `--repo` another repository, and `--url` any other location with the same layout: an HTTP(S) base URL or a local directory (for example a copy made with `git clone` or `hf download`). Nothing is trusted without the checks above, whatever the source.
+- `SIM_EXAM_STORE` defaults to `~/.local/share/roboshadow`; set it before `download` to keep releases elsewhere. Run `python -m sim_exam assets link` after switching to a commit that changes `assets.lock.json` (or `download` again if that release is not in the store yet). `link` fails if the release named in `assets.lock.json` is missing from the store or its manifest does not match the lock.
 - To use an asset tree directly, without a store, set `SIM_EXAM_ASSETS=/path/to/release` (or to a development tree, see [assets.md](assets.md)). `verify` then checks that directory.
-- Run `assets link` once after cloning and again after switching to a commit that changes `assets.lock.json`.
 - `python -m sim_exam assets pull HOST` copies the locked release over `ssh` from a machine that already has it (`--remote-store PATH` gives its store path). It reads the remote manifest and checks it against the lock, transfers only missing files as one `tar` stream, hard-links files that an older local release already has, verifies every SHA-256, makes the release read-only and links it. Both ends need `tar`; you need key-based `ssh` access to the host.
-- The generators in `scripts/assets/` need their raw inputs in `$SIM_EXAM_SOURCES` (default `$SIM_EXAM_STORE/sources`); these are only needed to regenerate assets, not to run tasks.
+- The generators in `scripts/assets/` need their raw inputs in `$SIM_EXAM_SOURCES` (default `$SIM_EXAM_STORE/sources`); these are only needed to regenerate assets, not to run tasks, and they are not distributed.
 
 ## Offline renderer
 
@@ -94,6 +94,8 @@ scripts/build-renderer.sh            # --clean rebuilds from scratch
 | `SIM_EXAM_ASSETS` | `<repo>/assets` | asset root; point it at a development tree to use local changes |
 | `SIM_EXAM_STORE` | `~/.local/share/roboshadow` | directory holding `assets/releases/` and `sources/` |
 | `SIM_EXAM_SOURCES` | `$SIM_EXAM_STORE/sources` | raw inputs of the asset generators |
+| `HF_ENDPOINT` | `https://huggingface.co` | Hugging Face host or mirror for `assets download` |
+| `HF_TOKEN` | the token `hf auth login` stored, if any | Hugging Face token for `assets download` from a private or gated repository |
 | `SIM_EXAM_DATA` | `<repo>/data` | run outputs; caches in `data/cache/`; policy-server environments default to `data/envs/` ([xpolicylab.md](xpolicylab.md#policy-server)) |
 | `SIM_EXAM_RENDERER` | `third_party/simoptica` | renderer sources and build directory |
 | `SIM_EXAM_TOOLCHAIN` | `$SIM_EXAM_STORE/toolchain/renderer-deps-2026.09.27` | renderer build dependencies (`build-renderer.sh`) |
@@ -210,7 +212,7 @@ Hessian blocking changes the order of floating-point operations and can change t
 | Symptom | Cause and fix |
 |---|---|
 | `GnuTLS, handshake failed` while cloning submodules | HTTPS access to GitHub is restricted: `git config --global url."git@github.com:".insteadOf https://github.com/`, then `git submodule update --init` |
-| `Asset root … is missing` | assets are not linked: run `python -m sim_exam assets link` (set `SIM_EXAM_STORE` first, or run `assets pull`) |
+| `Asset root … is missing` | assets are not linked: run `python -m sim_exam assets download` (or `assets link` if the locked release is already in `SIM_EXAM_STORE`) |
 | `… does not match assets.lock.json` | the local release differs from the lock: you switched commits without re-linking, or the release was modified (`assets verify`) |
 | `Build SimOptica's simoptica module first` | build the renderer ([Offline renderer](#offline-renderer)) |
 | a test is skipped with `needs 2 visible CUDA device(s)` | tests marked `gpu(count=2)` need two visible GPUs; tests missing a GPU, renderer or generator inputs are skipped with a reason |
