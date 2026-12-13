@@ -1,0 +1,37 @@
+{
+  "schema": "sim_exam.r9-sorter-box.v1",
+  "scope": "Shape, convex collision parts, mass and inertia of R9's sorting box, its visual meshes, and the removal of the star block. The box's contact materials, its four table-support capsules, the fitted finish (textures and material) and every other object are those of the import.",
+  "reference": "The user's reprint of the sorting box (2026-11-05): no star hole, and each of the six remaining holes is its block's outline offset by 3 mm (the delivered box: 1 mm), on a 2 x 3 grid. Same 210 x 150 x 45 mm shell, 2.4 mm walls and 3 mm roof as the delivered box. Modelled in millimetres in print orientation, roof on the bed.",
+  "source": {
+    "path": "tasks/r9/sorter-box-v2/box_PRINT_UPSIDE_DOWN.stl",
+    "sha256": "773e53a6737bedd2110030a633e62f06e7590fd8aa27507e0222ef396b6bc074",
+    "unit_m": 0.001
+  },
+  "print_to_box": {
+    "note": "Half a turn about x, then up by the box height: (x, y, z) -> (x, -y, 0.045 - z). This brings the roof up and keeps the rectangle, diamond and moon holes where the delivered box had them; half a turn about y instead would be the same box turned 180 degrees in yaw.",
+    "matrix": [
+      [1.0, 0.0, 0.0, 0.0],
+      [0.0, -1.0, 0.0, 0.0],
+      [0.0, 0.0, -1.0, 0.045],
+      [0.0, 0.0, 0.0, 1.0]
+    ]
+  },
+  "roof_underside_m": 0.042,
+  "simplify_tolerance_m": 5e-05,
+  "hull_tolerance_m": 2e-05,
+  "removed_objects": ["star"],
+  "directory": "tasks/r9/real-replay-v1",
+  "appearance_directory": "tasks/r9/appearance-calibrated",
+  "inputs": {
+    "tasks/r9/real-replay-v1/scene.json": "6ecec941d63b08bbc32afca0f124684bb4d035f704b2c2dd5d0d971df2b67a32",
+    "tasks/r9/real-replay-v1/scene-finite-pads.json": "ee3716ef7e8289245f201316fe5f0172b08d6f859178a1f402c198ea9002a989",
+    "tasks/r9/real-replay-v1/teleop.npz": "55fc8f8f59d645678d08db79fe4cf3bfb9d77c1b0ca78a8ae8734338f84bc105",
+    "tasks/r9/real-replay-v1/appearance-manifest.json": "0237c595266246a4957ef64423a6822a7f47f9eea20c10b548f412d19d80c20a",
+    "tasks/r9/real-replay-v1/box.obj": "04358271c8106838399f9192a93e8f245c8cbc9d82af793486db7e7a7f5a2b2e",
+    "tasks/r9/real-replay-v1/box-appearance.glb": "01a4d6293f5b7f1faec58ab39d5f70d5965c8da64b98502bf8f1622f01d2d390",
+    "tasks/r9/real-replay-v1/box-0-surface-basecolor.png": "6c167ac22fb3f4f089963741e118806b96708ba5a5c1a63a7af61f2010744a8e",
+    "tasks/r9/real-replay-v1/box-0-surface-normal.png": "87883c5b30960d20dad001c917b7337cfb17914eda35f9c09cd08bb558a19c5c",
+    "tasks/r9/real-replay-v1/box-0-surface-roughness.png": "f3e6fbc79d7d2f4ebd91b4f899dbc757a9eda55d01e7ddd532931cc1397710be",
+    "tasks/r9/appearance-calibrated/box.glb": "f821a5585f6db0527912b6e365ed577c9982e69c17c2412f0d8d1e1765025b47"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "schema": "sim_exam.r7-lid-visual.v1",
+  "scope": "Materials of the R7 lid (upper_cup) only; its triangles, normals and UVs are those of the accepted appearance fit. Visual estimates from today's top camera frame, not a measured BRDF.",
+  "source": {
+    "path": "tasks/r7/appearance-calibrated/upper_cup.glb",
+    "sha256": "94988358f3eede5c81069c020f7d8291ec9e844a322264d228f2f5a70297ef14"
+  },
+  "output": "tasks/r7/lid-clear/upper_cup.glb",
+  "reference": "Top camera 1080P frame of the real lid, 2026-10-31, undistorted with calibration v3; light passed through the lid relative to the table around it, linear RGB 0.87/0.89/0.86.",
+  "shell": {
+    "materials": ["upper_cup-outer-surface", "upper_cup-inner-surface"],
+    "base_color_linear": [1.0, 0.99, 0.94],
+    "extensions": {
+      "KHR_materials_transmission": {"transmissionFactor": 1.0},
+      "KHR_materials_ior": {"ior": 1.49},
+      "KHR_materials_volume": {"thicknessFactor": 0.0013},
+      "KHR_materials_specular": {"specularFactor": 0.65}
+    }
+  },
+  "rim": {
+    "material": "upper_cup-rim",
+    "min_z_m": 0.098,
+    "min_normal_z": 0.7,
+    "base_color_linear": [0.80, 0.80, 0.74],
+    "roughness": 0.35
+  }
+}

@@ -1,0 +1,171 @@
+# D1 Water Pouring — task data. Python: __init__.py (scene build, checkpoints,
+# predicates and quality), glassware.py (vessels from the glassware-v2
+# manifest), pad.py (lab pads), water.py (Water mechanism: SPH water and
+# measured volumes), geometry.py (pouring rim).
+# Format: docs/task-config.md. Generated views: scenes/*.yaml.
+id: D1
+# Former task ID: salts the random streams and names the published assets
+# (tasks/c2/, goal cards), so layouts and scene_hash match the earlier numbering.
+source_id: C2
+name: Water Pouring
+capabilities: [dynamic, precision]
+
+physics:
+  profile: rigid
+  physics_solver: rigid_sph
+  constraint_solver: newton
+  solver_iterations: 100
+  # The rigid solver shares nconmax between its broadphase candidate buffer and
+  # final contacts. A 35-degree pour with both hands produced 2056 candidates
+  # (1639 actual contacts), and a recorded replay reached 4097 candidates,
+  # one past 4096, with a CCD out-of-bounds error. Allocate 8192
+  # candidate/contact rows; this does not change the separate constraint
+  # capacity or any contact/force rule.
+  nconmax: 8192
+  # Fixed-budget DFSPH projections; water samples remain at 2 mm.
+  # Time step (s), rest density (kg/m^3), dynamic viscosity (Pa s).
+  sph_method: dfsph
+  sph_density_iterations: 4
+  sph_divergence_iterations: 2
+  sph_dt: 0.0005
+  sph_density: 998.0
+  sph_viscosity: 0.001
+  robot_contact: {stiffness: 200000, damping: 1000}
+
+layout:
+  # Clear water: transmission retains physical refraction and reflections.
+  water_material:
+    base_color: [0.96, 0.99, 1.0]
+    roughness: 0.025
+    metallic: 0
+    ior: 1.333
+    transmission: 1.0
+    opacity: 1.0
+    max_bounces: 16
+  # Glassware of tasks/c2/glassware-v2 (glassware.py): erlenmeyer or beaker.
+  source_vessel: erlenmeyer
+  # Each vessel stands on its lab pad; the source flask starts 0.5 mm above
+  # its pad. The printed scale of the receiver faces the right arm (-Y).
+  source_xy_m: [0.38, 0.34]
+  receiver_xy_m: [0.40, 0.17]
+  source_lift_m: 0.0005
+  pad_diameters_m: {source_pad: 0.11, receiver_pad: 0.11}
+  # After pouring, the source goes back upright to its start plus
+  # return_offset_m (x, y; only +x offsets can be described); a goal may
+  # override both. The return sentence follows the level's instruction.
+  return_offset_m: [0.0, 0.0]
+  return_instruction: >-
+    Then stand the flask you poured from back upright (within {upright_deg:g} degrees of
+    vertical) on its own pad, within {return_mm:g} mm of where it started, release it and leave
+    it untouched for {settle_s:g} s.
+  # The reference view looks at the receiver, this far above the table.
+  reference_view:
+    target_height_m: 0.06
+
+# receiver_vessel, receiver_name: the receiving glass and its name in the
+# instruction ({receiver}). initial_volume_ml ({initial_ml}): water in the
+# source at the start (glassware-v2 has initial-water meshes for 200 and
+# 250 mL). goals: one per goal variant. target_volume_ml ({target_ml}) is the
+# amount to pour into the receiver, accepted within volume_tolerance
+# ({low_ml}..{high_ml}); L1 must pour everything instead. The other
+# placeholders come from the predicate constants in __init__.py: {above_cm}
+# POUR_ABOVE_MAX_M, {received_pct}/{left_pct} the L1 shares, {upright_deg},
+# {return_mm} and {settle_s} the return check, {return_offset_cm} the goal's
+# +x return offset, {mouth_mm} the receiver's mouth and {scale_side} the arm
+# its printed scale faces. Each goal has a
+# drawn reference image of its target and return,
+# glassware-v2/target-L<level>-<variant>.png.
+# volume_tolerance: allowed relative error of the metered amount (L2, L3).
+levels:
+  1:
+    label: L1 · Pour a flask into a wide-mouth beaker
+    tolerance_m: 0.015
+    tolerance_rad: 0.15
+    # Independent source/receiver positions and a gentle physical return
+    # need time after the flask has drained; a 60 s limit could end the
+    # episode before the returned flask was released and still.
+    timeout_s: 210
+    bonus_s: 70.0
+    time_mode: dynamic
+    substep_ms: 0.5
+    quality_weight: 0.8
+    layout:
+      receiver_vessel: beaker
+      receiver_name: wide-mouth beaker
+      initial_volume_ml: 200.0
+      position_ranges_m:
+        source: [[0.28, 0.42], [0.28, 0.42]]
+        receiver: [[0.32, 0.44], [0.08, 0.24]]
+      pad_clearance_m: 0.01
+      position_attempts: 256
+      pad_diameters_m: {source_pad: 0.16}
+      instruction: >-
+        Pick up the graduated Erlenmeyer flask holding {initial_ml:g} mL of water and pour all
+        of it into the empty {receiver} on the other lab pad, keeping the flask's lip over its
+        opening and no more than {above_cm:g} cm above its rim; at least {received_pct:g}% of
+        the water must end up in the {receiver} and at most {left_pct:g}% may stay in the flask.
+      goals:
+        - target_volume_ml: 180.0
+        # Both return alternatives fit on the same source pad.
+        - target_volume_ml: 180.0
+          return_offset_m: [0.032, 0.0]
+          return_instruction: >-
+            Then stand the flask upright (within {upright_deg:g} degrees of vertical) on its own
+            pad {return_offset_cm:g} cm farther from you than where it started, toward the far
+            end of the table, within {return_mm:g} mm of that spot; release it and leave it
+            untouched for {settle_s:g} s.
+  2:
+    label: L2 · Meter to a mark in a wide-mouth beaker
+    tolerance_m: 0.015
+    tolerance_rad: 0.15
+    timeout_s: 230
+    bonus_s: 80.0
+    time_mode: dynamic
+    substep_ms: 0.5
+    quality_weight: 0.8
+    layout:
+      pour_side_choices: [left, right]
+      position_ranges_m:
+        source: [[0.28, 0.42], [0.28, 0.42]]
+        receiver: [[0.32, 0.44], [0.08, 0.24]]
+      pad_clearance_m: 0.01
+      position_attempts: 256
+      receiver_vessel: beaker
+      receiver_name: wide-mouth beaker
+      initial_volume_ml: 250.0
+      instruction: >-
+        Pick up the graduated Erlenmeyer flask holding {initial_ml:g} mL of water and pour into
+        the empty {receiver} until its level reaches the {target_ml:g} mL mark: end between
+        {low_ml:g} and {high_ml:g} mL and never go above {high_ml:g} mL, since poured water
+        cannot be taken back. While pouring, keep the flask's lip over the {receiver}'s opening
+        and no more than {above_cm:g} cm above its rim. The {receiver}'s printed scale faces
+        your {scale_side} arm, so you can watch the mouth and the mark with that arm's wrist
+        camera while pouring with the other arm.
+      goals:
+        - target_volume_ml: 100.0
+        - target_volume_ml: 200.0
+      volume_tolerance: 0.15
+  3:
+    label: L3 · Meter to a mark in a narrow-mouth flask
+    tolerance_m: 0.015
+    tolerance_rad: 0.15
+    timeout_s: 240
+    bonus_s: 80.0
+    time_mode: dynamic
+    substep_ms: 0.5
+    quality_weight: 0.8
+    layout:
+      receiver_vessel: erlenmeyer
+      receiver_name: empty flask
+      initial_volume_ml: 250.0
+      instruction: >-
+        Pick up the graduated Erlenmeyer flask holding {initial_ml:g} mL of water and pour into
+        the {receiver}, an identical flask whose mouth is only about {mouth_mm:g} mm wide, until
+        its level reaches the {target_ml:g} mL mark on its printed scale, which faces your
+        {scale_side} arm: end between {low_ml:g} and {high_ml:g} mL and never go above
+        {high_ml:g} mL. While pouring, keep the pouring lip over the {receiver}'s mouth and no
+        more than {above_cm:g} cm above it.
+      goals:
+        - target_volume_ml: 150.0
+        - target_volume_ml: 200.0
+      volume_tolerance: 0.10

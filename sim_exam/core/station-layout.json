@@ -1,0 +1,22 @@
+{
+  "schema": "sim_exam.station-layout.v1",
+  "table": {"size_m": [1.2, 1.6, 0.036], "x_m": 0.435},
+  "mount_plate": {"size_m": [0.12, 0.72, 0.008]},
+  "column": {"size_m": [0.03, 0.03, 0.85], "xy_offset_from_base_midpoint_m": [-0.062, 0.0], "bottom_above_plate_m": 0.002},
+  "column_foot": {"size_m": [0.048, 0.061, 0.035], "offset_from_column_bottom_m": [0.006, 0.0, 0.0155]},
+  "floor": {"size_m": [4.0, 4.0, 0.08], "xy_m": [0.25, 0.0], "top_z_m": -0.85},
+  "top_camera": {"tilt_from_vertical_deg": 18.25, "focal_scale": 1.0},
+  "camera_response": {
+    "top": {"white_balance": [1.278, 1, 0.655], "exposure": 1.835},
+    "left": {"white_balance": [1.298, 1, 0.676], "exposure": 1.544},
+    "right": {"white_balance": [1.268, 1, 0.667], "exposure": 1.483}
+  },
+  "sources": {
+    "column_mount_plate_and_foot": "station/source/assembly.bin: CAD meshes 208, 209-211, 234; original metre-scale dimensions",
+    "base_transforms_and_tabletop": "real-rig.json: the recorded bases and fitted tabletop of the real-machine recordings; the benchmark tasks align the two bases (station.aligned_bases: mean recorded x and height, recorded y, level, no yaw)",
+    "table": "nominal 1.2 x 1.6 m top; x as the estimated workstation, y centred between the arm bases (their recorded y midpoint)",
+    "camera_response": "fitted 2026-10-31 to one real frame per camera taken with the cameras set by piper-camera-color.json (manual exposure 90, gain 64, 4600 K, the per-camera gains, matrix, tone and saturation of that file; the R9 station at the home pose), on raw renders of R9 (seeds 0, 1), R1 and S4 at their initial state, with the closed curtain and the ceiling emitters only (asset release 2026.10.31.1): white_balance is the median reference/sim table (wood) linear RGB ratio normalised to green; exposure is the median gain that brings the white-balanced table to the reference luminance; both fixed (no auto exposure)",
+    "top_camera": "benchmark view: the recorded optical centre, principal point and D435 focal length, levelled (image x along -Y) and tilted toward +X so the arms, plate and table land where they did in the earlier benchmark collections (old station top camera, camera-calibration.json); the housing and its colliders stay on the recorded mount",
+    "floor": "catches bodies that leave the table; collision only and hidden from cameras; not a measured height (the table underframe appearance ends at -0.7555 m)"
+  }
+}

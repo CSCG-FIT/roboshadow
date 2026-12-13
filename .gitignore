@@ -1,0 +1,25 @@
+# Python and tooling
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Assets come from the locked release (see docs/assets.md); the local overlay is never committed
+/assets
+/.assets-dev/
+
+# Run outputs, caches and local tool state
+/data/
+/output/
+/visualize/
+/.tripo/
+node_modules/
+
+# Local worktrees and test temporaries
+/.worktrees/
+/pytest-of-*/
+.nfs*

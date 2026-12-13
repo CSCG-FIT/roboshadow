@@ -1,0 +1,75 @@
+# R6: a teleoperated episode on the real rig (clean_table), rebuilt as a sim
+# task. Not part of the benchmark. Scene, robot bases and recorded commands
+# come from the imported asset tasks/r6/real-replay-v1 (see
+# sim_exam/tasks/common/real_replay.py); the targets are where the operator
+# left the objects. Format: docs/task-config.md. Generated views: scenes/*.yaml.
+id: R6
+name: "Real replay: Blocks into the Basket"
+capabilities: [real_replay]
+benchmark: false
+
+params:
+  # Fingertip contact on the V100 (docs/real-replay.md#fingertip-friction): the
+  # finger's law wins over every object's (finger_priority), so a pinch on an
+  # edge or corner is squeezed out as on the real sponge, while flat-pad
+  # grasps of these light parts keep a wide margin.
+  robot_contact:
+    finger_friction: 0.3
+    finger_torsional_friction: 0.001
+    finger_rolling_friction: 0.0001
+    finger_priority: 1
+
+physics:
+  profile: rigid
+  # Native solver settings of the delivered MJCF, shared by all recordings.
+  solver_iterations: 100
+  impratio: 10.0
+  ls_iterations: 50
+  noslip_iterations: 3
+  noslip_tolerance: 1.0e-6
+  cone: elliptic
+  integrator: implicitfast
+  # Hundreds of convex parts per cup, plate, basket or sorting box: the
+  # shared profile's contact buffers overflow (narrowphase overflow, then an
+  # illegal memory access) in R4, R5 and R9.
+  nconmax: 8192
+  njmax: 32768
+
+layout:
+  object_visuals:
+    teal: tasks/r6/appearance-calibrated/teal.glb
+    red: tasks/r6/appearance-calibrated/red.glb
+    orange_near: tasks/r6/appearance-calibrated/orange_near.glb
+    orange_far: tasks/r6/appearance-calibrated/orange_far.glb
+    basket: tasks/r6/basket-perforated/basket.glb
+  settle_s: 0.5
+  # Each target: body, optional relative_to body (its frame), rotation
+  # pose | tilt | none, and optional within_m box (centred on center_m in the
+  # relative_to frame, or on region_center_m for scoring only) replacing the
+  # position tolerance; point_m scores a body point instead of its origin and
+  # reference_turns accepts the recorded pose turned about the reference's z.
+  targets:
+    - {body: teal, relative_to: basket, rotation: none, center_m: [0.0, 0.0, 0.02], within_m: [0.105, 0.065, 0.03]}
+    - {body: red, relative_to: basket, rotation: none, center_m: [0.0, 0.0, 0.02], within_m: [0.105, 0.065, 0.03]}
+    - {body: orange_near, relative_to: basket, rotation: none, center_m: [0.0, 0.0, 0.02], within_m: [0.105, 0.065, 0.03]}
+    - {body: orange_far, relative_to: basket, rotation: none, center_m: [0.0, 0.0, 0.02], within_m: [0.105, 0.065, 0.03]}
+  instruction: >-
+    Clear the table: put all four flat square blocks, the teal one, the red one and both orange ones, inside the basket, and let go of them so they rest in it.
+  # Every object is independently scattered on the usable tabletop.
+  initialization:
+    workspace_xy_m: [[0.04, -0.45], [0.60, 0.50]]
+    yaw_deg: [-180.0, 180.0]
+    arm_workspace_radius_m: 0.58
+    camera_margin_px: 12.0
+    minimum_gap_m: 0.003
+    table_clearance_m: 0.0001
+    attempts: 2048
+
+setting:
+  name: Random tabletop layout
+  tolerance_m: 0.01
+  tolerance_deg: 10
+  timeout_s: 240
+  bonus_s: 20
+  substep_ms: 1.0
+  goal_mode: scene_objective

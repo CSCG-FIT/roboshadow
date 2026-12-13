@@ -1,0 +1,29 @@
+{
+  "directory": "robot/piper/foam-pads-v100",
+  "finger_sources": [
+    "tasks/r1/real-replay-v1/robot/left-link7-material-0.glb",
+    "tasks/r1/real-replay-v1/robot/left-link7-material-1.glb",
+    "tasks/r1/real-replay-v1/robot/left-link7-material-2.glb"
+  ],
+  "thickness_m": 0.0006,
+  "cover_from_tip_m": 0.0635,
+  "station_step_m": 0.0005,
+  "columns": 2,
+  "embed_m": 0.0001,
+  "texture": {
+    "texture_resolution": [
+      512,
+      512
+    ],
+    "tile_cells": 9,
+    "cell_m": 0.0018,
+    "shade": [
+      14,
+      64
+    ],
+    "roughness_range": [
+      0.82,
+      0.95
+    ]
+  }
+}

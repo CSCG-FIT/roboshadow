@@ -1,0 +1,6 @@
+{
+    "dual_piper": {
+        "arm_dim": [6, 6],
+        "ee_dim": [1, 1]
+    }
+}

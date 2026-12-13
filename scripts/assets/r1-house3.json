@@ -1,0 +1,203 @@
+{
+  "schema": "sim_exam.r1-house3-recipe.v1",
+  "recording": "house3",
+  "robot_template": "R2",
+  "tabletop_z_m": 0.041799133983254765,
+  "paint_tile_m": 0.04,
+  "paints": {
+    "teal": {
+      "source": "station/real-replay-appearance/2026.10.30/tasks/r3/appearance-calibrated/triangle.glb",
+      "color": "#05949e"
+    },
+    "orange": {
+      "source": "station/real-replay-appearance/2026.10.30/tasks/r1/appearance-calibrated/orange.glb",
+      "color": "#e5802e"
+    }
+  },
+  "blocks": {
+    "teal_pillar": {
+      "source": [
+        "R3",
+        "bar"
+      ],
+      "rpy_deg": [
+        0.0,
+        -90.0,
+        0.0
+      ],
+      "paint": "teal"
+    },
+    "orange_pillar": {
+      "source": [
+        "R3",
+        "bar"
+      ],
+      "rpy_deg": [
+        0.0,
+        -90.0,
+        0.0
+      ],
+      "paint": "orange"
+    },
+    "arch": {
+      "source": [
+        "R3",
+        "arch"
+      ],
+      "paint": "teal"
+    },
+    "roof": {
+      "source": [
+        "R3",
+        "triangle"
+      ],
+      "paint": "teal"
+    }
+  },
+  "fit": {
+    "first_frames": [
+      0,
+      15,
+      30,
+      45,
+      60
+    ],
+    "last_frames": [
+      2580,
+      2595,
+      2610,
+      2625,
+      2640,
+      2655,
+      2668
+    ],
+    "first_seed_px": {
+      "teal_pillar": [
+        751,
+        522
+      ],
+      "orange_pillar": [
+        1219,
+        596
+      ],
+      "arch": [
+        1139,
+        453
+      ],
+      "roof": [
+        949,
+        517
+      ]
+    },
+    "last_seed_px": [
+      1065,
+      650
+    ],
+    "last_pillar_spacings_m": [
+      0.045,
+      0.055,
+      0.065
+    ],
+    "last_heading_seeds_deg": [
+      80,
+      90,
+      100
+    ]
+  },
+  "poses": {
+    "frame": "station: x, y of the R tasks' world, z of the body origin above the tabletop",
+    "first": {
+      "frame": 0,
+      "fitted_frames": [
+        0,
+        15,
+        30,
+        45,
+        60
+      ],
+      "teal_pillar": {
+        "position_m": [
+          0.23508,
+          0.2047,
+          0.0
+        ],
+        "yaw_deg": 96.27
+      },
+      "orange_pillar": {
+        "position_m": [
+          0.18956,
+          -0.08372,
+          0.0
+        ],
+        "yaw_deg": 76.96
+      },
+      "arch": {
+        "position_m": [
+          0.29245,
+          -0.04087,
+          0.0
+        ],
+        "yaw_deg": 194.61
+      },
+      "roof": {
+        "position_m": [
+          0.25826,
+          0.08425,
+          0.0
+        ],
+        "yaw_deg": 188.58
+      }
+    },
+    "last": {
+      "frame": 2668,
+      "fitted_frames": [
+        2580,
+        2595,
+        2610,
+        2625,
+        2640,
+        2655,
+        2668
+      ],
+      "teal_pillar": {
+        "position_m": [
+          0.13819,
+          0.03897,
+          0.0
+        ],
+        "yaw_deg": 90.65
+      },
+      "orange_pillar": {
+        "position_m": [
+          0.13884,
+          -0.0169,
+          0.0
+        ],
+        "yaw_deg": 93.1
+      },
+      "arch": {
+        "position_m": [
+          0.13752,
+          0.01214,
+          0.0599
+        ],
+        "yaw_deg": 90.58
+      },
+      "roof": {
+        "position_m": [
+          0.1378,
+          0.00919,
+          0.0898
+        ],
+        "yaw_deg": 92.91
+      }
+    },
+    "fit_loss": {
+      "first/teal_pillar": 0.1622,
+      "first/orange_pillar": 0.1282,
+      "first/arch": 0.1087,
+      "first/roof": 0.0451,
+      "last/house": 0.2849
+    }
+  }
+}

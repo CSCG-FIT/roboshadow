@@ -1,0 +1,90 @@
+# R7: a teleoperated episode on the real rig (tooth_brush), rebuilt as a sim
+# task. Not part of the benchmark. Scene, robot bases and recorded commands
+# come from the imported asset tasks/r7/real-replay-v1 (see
+# sim_exam/tasks/common/real_replay.py); the targets are where the operator
+# left the objects. Format: docs/task-config.md. Generated views: scenes/*.yaml.
+id: R7
+name: "Real replay: Toothbrush into the Cup, Close the Lid"
+capabilities: [real_replay]
+benchmark: false
+
+params:
+  # Fingertip contact on the V100 (docs/real-replay.md#fingertip-friction): the
+  # finger's law wins over every object's (finger_priority), so a pinch on an
+  # edge or corner is squeezed out as on the real sponge, while flat-pad
+  # grasps of these light parts keep a wide margin.
+  robot_contact:
+    finger_friction: 0.3
+    finger_torsional_friction: 0.001
+    finger_rolling_friction: 0.0001
+    finger_priority: 1
+
+physics:
+  profile: rigid
+  # Native solver settings of the delivered MJCF, shared by all recordings.
+  solver_iterations: 100
+  impratio: 10.0
+  ls_iterations: 50
+  noslip_iterations: 3
+  noslip_tolerance: 1.0e-6
+  cone: elliptic
+  integrator: implicitfast
+  # Hundreds of convex parts per cup, plate, basket or sorting box: the
+  # shared profile's contact buffers overflow (narrowphase overflow, then an
+  # illegal memory access) in R4, R5 and R9.
+  nconmax: 8192
+  njmax: 32768
+
+layout:
+  object_visuals:
+    upper_cup: tasks/r7/lid-clear/upper_cup.glb
+    lower_cup: tasks/r7/appearance-calibrated/lower_cup.glb
+    toothbrush: tasks/r7/appearance-calibrated/toothbrush.glb
+  settle_s: 0.5
+  # Each target: body, optional relative_to body (its frame), rotation
+  # pose | tilt | none, and optional within_m box (centred on center_m in the
+  # relative_to frame, or on region_center_m for scoring only) replacing the
+  # position tolerance; point_m scores a body point instead of its origin and
+  # reference_turns accepts the recorded pose turned about the reference's z.
+  # The brush only has to stand in the cup head up: its tail end (point_m,
+  # 0.18 m along its own x from the head-end origin) anywhere on the floor of
+  # the cup's interior, the bottom 30 mm. Its turn about its own long axis and
+  # its lean are not compared: a free brush leaning in the open cup rests
+  # about 30 deg over, its head past the rim, and rolls onto its flat side;
+  # the recorded bristles-sideways roll only holds with the head wedged in the
+  # lid's narrow end. The goal pose stays the recorded one (head 30 mm off
+  # the axis, leaning 19 deg, tail on the floor); the box only scores.
+  # The cup stands in the middle of the table between the arms: the box
+  # around the recorded spot (68 mm toward the left arm) reaches 82 mm past
+  # the midline between the bases.
+  targets:
+    - {body: lower_cup, rotation: tilt, within_m: [0.1, 0.15, 0.02]}
+    - {body: toothbrush, relative_to: lower_cup, rotation: none, point_m: [0.18, 0.0, 0.0], region_center_m: [0.0, 0.0, 0.015], within_m: [0.034, 0.026, 0.015]}
+    - {body: upper_cup, relative_to: lower_cup, rotation: tilt}
+  instruction: >-
+    Stand the green toothbrush cup upright, opening up, in the middle of the table midway between the two arms; put the wooden toothbrush into it head up; close the cup with the translucent lid, turned mouth down onto the cup's rim and lined up with it; then let go.
+  # Every object is independently scattered on the usable tabletop, its
+  # origin within 0.45 m of a base: a pinch from above at table height
+  # reaches about 0.48 m (joint 5), and with the shared 0.58 m radius 17 of
+  # 40 train seeds put the brush belly, the cup or the lid out of both arms'
+  # reach.
+  initialization:
+    workspace_xy_m: [[0.04, -0.45], [0.60, 0.50]]
+    yaw_deg: [-180.0, 180.0]
+    arm_workspace_radius_m: 0.45
+    camera_margin_px: 12.0
+    minimum_gap_m: 0.003
+    table_clearance_m: 0.0001
+    attempts: 2048
+    resting_rpy_deg:
+      lower_cup: [-90.0, 0.0, 0.0]
+      upper_cup: [-90.0, 0.0, 0.0]
+
+setting:
+  name: Random tabletop layout
+  tolerance_m: 0.01
+  tolerance_deg: 10
+  timeout_s: 240
+  bonus_s: 20
+  substep_ms: 1.0
+  goal_mode: scene_objective

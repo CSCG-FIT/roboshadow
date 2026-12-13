@@ -1,0 +1,164 @@
+# T3 Bimanual Coordination — task data. Python: __init__.py (scene build,
+# goal variants, handoff evidence, predicates, quality), bottle.py, props.py and
+# connectors.py (imported assets and the table-mounted switch), geometry.py
+# (RJ45 plug and jack cavities), cable.py and cable_geometry.py (XPBD flat
+# cable).
+# Format: docs/task-config.md. Generated views: scenes/*.yaml.
+id: T3
+# Former task ID: salts the random streams and names the published assets
+# (tasks/f2/, goal cards), so layouts and scene_hash match the earlier numbering.
+source_id: F2
+name: Bimanual Coordination
+capabilities: [bimanual, precision, dynamic, soft_body]
+
+physics:
+  profile: rigid
+  robot_contact: {stiffness: 200000, damping: 1000}
+
+layout:
+  position_jitter_m: 0.01
+  reference_view:
+    # The reference view aims this far below the destination.
+    target_drop_m: 0.03
+
+# L1 samples the sending side, then places the bottle and coaster independently
+# in their respective arms' outer workspaces. L2 swaps plug/socket roles too.
+levels:
+  1:
+    label: L1 · Mid-air handover
+    tolerance_m: 0.02
+    tolerance_rad: 0.15
+    timeout_s: 160
+    bonus_s: 55.0
+    substep_ms: 1
+    layout:
+      # Per-object world-coordinate [x, y] ranges. The real rig's bases are
+      # asymmetric (left y 0.34, right y -0.27), so the left and right bands
+      # have separate bounds. At every corner the opposite arm's URDF reach
+      # bound (goal tolerance included) still excludes the object, the whole
+      # object at any yaw stays 20 px inside the top camera image, and the
+      # own base is within 0.60 m. Both hold only away from the arms (larger
+      # x), so the bands are narrow there.
+      position_ranges_m:
+        bottle_xy_m:
+          left: [[0.32, 0.44], [0.47, 0.53]]
+          right: [[0.36, 0.44], [-0.41, -0.38]]
+        # Within the feasible coaster bands, no wider than L2's switch bands
+        # (L2 keeps at least L1's spatial diversity).
+        coaster_xy_m:
+          left: [[0.32, 0.42], [0.51, 0.59]]
+          right: [[0.37, 0.47], [-0.48, -0.43]]
+      donor_choices: [left, right]
+      # A nominal handover point and bottle yaw, jittered per seed and
+      # recorded in the scene metadata (x, y in the station frame; z above
+      # the tabletop).
+      handoff_position_m: [0.32, 0.0, 0.133]
+      handoff_jitter_m: [0.02, 0.012]
+      handoff_yaw_deg: -60
+      # Final yaw of the carry loop on the coaster, one goal variant each.
+      # The yaw is negated when the right arm sends; the instruction names the
+      # heading as an angle to one side of straight toward the robot.
+      variants:
+        - {yaw_deg: 210}
+        - {yaw_deg: 240}
+      yaw_tolerance_deg: 15
+      # {donor}/{receiver}: the arms' sides; {zone_*}: the handoff zone
+      # (__init__.HANDOFF_ZONE_*, x measured from the arm bases); {dv_mps}:
+      # HANDOFF_DV_MPS; {loop_offset_deg}/{loop_side}: the goal heading;
+      # {settle_s}: PLACE_SETTLE_S.
+      instruction: >-
+        Pick up the water bottle with your {donor} hand, pass it in mid-air to
+        your {receiver} hand and stand it upright on the round woven coaster on
+        your {receiver}. Hand it over above the table's centre line (within
+        {zone_half_y_cm:g} cm of it), {zone_near_cm:g} to {zone_far_cm:g} cm in
+        front of the arm bases, with the middle of the bottle {zone_low_cm:g} to
+        {zone_high_cm:g} cm above the tabletop: both grippers hold it at once,
+        then your {donor} hand lets go. Do not jolt it (no sudden speed change
+        above {dv_mps:g} m/s) and never let the two arms touch. On the coaster,
+        the carry loop, which now points away from you, must point
+        {loop_offset_deg:g} degrees to your {loop_side} of straight toward you,
+        within {yaw_tolerance_deg:g} degrees. Done when the released bottle
+        stands still for {settle_s:g} s.
+  2:
+    label: L2 · Two-handed plug insertion
+    tolerance_m: 0.02
+    tolerance_rad: 0.15
+    timeout_s: 200
+    bonus_s: 90.0
+    substep_ms: 0.5
+    physics:
+      # Rigid bodies coupled with the XPBD cable string.
+      physics_solver: rigid_xpbd
+      constraint_solver: newton
+      impratio: 1000.0
+      solver_iterations: 40
+    layout:
+      donor_choices: [left, right]
+      # Same three conditions as L1, for the plug and the hand-held switch.
+      position_ranges_m:
+        plug_xy_m:
+          left: [[0.20, 0.43], [0.54, 0.63]]
+          right: [[0.31, 0.45], [-0.53, -0.42]]
+        switch_xy_m:
+          left: [[0.36, 0.46], [0.49, 0.57]]
+          right: [[0.38, 0.48], [-0.45, -0.40]]
+      mating_jitter_m: [0.02, 0.012]
+      # Initial yaw of the hand-held switch. Its placement and the mating
+      # direction are mirrored with the sending side; the yaw is kept.
+      switch_yaw_deg: 0.0
+      # A second switch mounted on the table holds the cable's other end;
+      # the flexible cable between the two plugs is this long (the
+      # instruction names the length). x 0.54 keeps the standing switch,
+      # with its 10 mm jitter, 20 px inside the top camera image.
+      fixed_switch_xy_m: [0.54, 0.25]
+      cable_length_m: 0.8
+      # Mating spot, station frame (z above the tabletop): plug origin when
+      # fully seated in the target port.
+      mating_position_m: [0.27, 0.0, 0.108]
+      # Target ports of the hand-held switch, counted from the top from 0; one
+      # goal variant each. The instruction names them with ordinals.
+      ports: [2, 3]
+      ordinals: [first, second, third, fourth, fifth]
+      # {cable_m}: cable_length_m; {air_cm}: __init__.IN_AIR_M; {depth_mm}:
+      # geometry.CAVITY_DEPTH; {ports}: the switch's ports; {port}: ordinal of
+      # the goal's port.
+      instruction: >-
+        Connect the two network switches with the {cable_m:g} m flat cable whose
+        other end is already plugged into the switch fixed flat on the table.
+        Pick up the free RJ45 plug with your {donor} hand and the switch
+        standing on its edge with your {receiver} hand. With both held in the
+        air at least {air_cm:g} cm above the table, push the plug, latch lined
+        up with the notch of the port, fully {depth_mm:g} mm into the {port} of
+        the switch's {ports} stacked ports, counted from the top as it stands
+        now; keep that switch upright. The plug and switch may touch only each
+        other and your grippers, the two arms must not touch, and both parts
+        must still be held when the plug is fully seated.
+  3:
+    label: L3 · Throw and catch
+    tolerance_m: 0.02
+    tolerance_rad: 0.15
+    timeout_s: 80
+    bonus_s: 30.0
+    time_mode: dynamic
+    substep_ms: 1
+    layout:
+      # The ball rests in the source bowl.
+      source_bowl_xy_m: [0.28, 0.53]
+      target_bowl_xy_m: [0.30, -0.47]
+      # One goal variant each; return_home adds a checkpoint: the right arm
+      # back at its home pose. {retract} is the variant's sentence.
+      variants:
+        - {retract: ""}
+        - retract: " After that, move your right arm back to its starting pose,
+            with the wrist within {home_cm:g} cm of where it started."
+          return_home: true
+      # {source_side}/{target_side}: the bowls' sides; {flight_s}:
+      # __init__.MIN_FLIGHT_S; {ball_cm}: the level's position tolerance.
+      instruction: >-
+        With your left hand, take the red ball out of the glass bowl on your
+        {source_side} and throw it toward your right hand; catch it in mid-air
+        with the right gripper and put it into the glass bowl on your
+        {target_side}. The ball must fly free for at least {flight_s:g} s and
+        touch nothing but your right hand until it is in that bowl, and the two
+        arms must never touch. Done when the released ball rests still within
+        {ball_cm:g} cm of that bowl's centre for {settle_s:g} s.{retract}

@@ -1,0 +1,124 @@
+# P2 Shape Sorter — task data. Python: __init__.py (scene build, goal variants and
+# checkpoints), objects.py (block and sorter geometry; the shape catalogue with
+# labels and colours), scoring.py (SorterContacts mechanism, predicates,
+# quality), appearance.py (shared wood PBR visuals).
+# Format: docs/task-config.md. Generated views: scenes/*.yaml.
+id: P2
+# Former task ID: salts the random streams and names the published assets
+# (tasks/b1/, goal cards), so layouts and scene_hash match the earlier numbering.
+source_id: B1
+name: Shape Sorter
+capabilities: [vision, precision]
+
+physics:
+  profile: rigid
+
+layout:
+  # x of the sorter's row of cavities, which runs along y.
+  sorter_x_m: 0.30
+  # Staging (x, y) slots, shuffled across the blocks (L1 uses the first three);
+  # blocks are lifted 0.5 mm and jittered up to staging_jitter_m.
+  staging_xy_m: [[0.17, 0.14], [0.17, -0.14], [0.14, 0], [0.29, 0.23], [0.29, -0.23]]
+  staging_jitter_m: 0.008
+  staging_lift_m: 0.0005
+  # Grasp hints stored in each block's asset: tool tilts from vertical and
+  # finger preload (N). They are not scoring or contact thresholds.
+  grasp_tilts_deg:
+    triangle: [0, 20, 35, 50]
+    square: [0, 20, 35, 50]
+    circle: [0, 20, 35, 50]
+    star: [0, 20, 35, 50]
+    hexagon: [0, 20, 35]
+  grasp_preload_n: {triangle: 6.0, square: 6.0, circle: 6.0, star: 2.0, hexagon: 6.0}
+  # English names of the shapes in the instruction; each block's colour comes
+  # from objects.COLORS ("red triangle").
+  shape_names: {triangle: triangle, square: square, circle: circle, star: five-pointed star, hexagon: hexagon}
+  # {order}: the goal's insertion order ("red triangle, then yellow circle,
+  # then blue square"); {force_n}: the level's force_ref. L3 overrides it.
+  instruction: >-
+    Put every wooden shape block into the hole of the same shape on the light wooden sorter
+    box in front of you, one block at a time in this order: {order}. The same sequence is
+    drawn from left to right, joined by arrows, on the card lying flat on the table beyond the
+    sorter. Pick up each block, turn it about its vertical axis until it lines up with its
+    hole, lower it in without pressing on the lid or walls (keep every contact force under
+    {force_n:g} N) and release it so it drops into its compartment and comes to rest. A block
+    in a wrong hole cannot be taken out.
+  goal_name: All shapes · order {number}
+  reference_view: {target_m: [0.26, 0, 0.035], eye_m: [0.85, -0.7, 0.65]}
+  # The selected goal's card, printed on the table beyond the sorter, inside
+  # the real rig's top camera (at x = 0.50 m its far edge was 19 px out).
+  goal_card: {size_m: [0.48, 0.34, 0.001], xy_m: [0.465, 0], yaw_deg: -90}
+
+# Blocks are the first shape_count shapes of objects.SHAPES (triangle, square,
+# circle, star, hexagon). hole_gap_m is the total outline-width clearance of a
+# hole, also at the star's acute tips; hole_chamfer_m widens the hole mouth.
+# Block yaw is drawn from +/- staging_yaw_jitter_deg.
+levels:
+  1:
+    label: 54 mm · pre-aligned
+    tolerance_m: 0.006
+    tolerance_deg: 15
+    timeout_s: 230
+    bonus_s: 75.0
+    substep_ms: 1.0
+    # Quality scores each block's peak contact force on the sorter against
+    # force_ref (N).
+    params: {force_ref: 20}
+    layout:
+      block_width_m: 0.054
+      hole_gap_m: 0.006
+      hole_chamfer_m: 0.002
+      shape_count: 3
+      # Pre-aligned: blocks start at the holes' orientation.
+      staging_yaw_jitter_deg: 0
+  2:
+    label: 36 mm · turn to align
+    tolerance_m: 0.003
+    tolerance_deg: 5
+    timeout_s: 410
+    bonus_s: 140.0
+    substep_ms: 1.0
+    params: {force_ref: 15}
+    layout:
+      block_width_m: 0.036
+      hole_gap_m: 0.003
+      hole_chamfer_m: 0.0015
+      shape_count: 5
+      staging_yaw_jitter_deg: 180
+  3:
+    label: 25 mm · order and size discrimination
+    tolerance_m: 0.0015
+    tolerance_deg: 3
+    timeout_s: 380
+    bonus_s: 130.0
+    substep_ms: 0.5
+    params: {force_ref: 10}
+    layout:
+      block_width_m: 0.0252
+      hole_gap_m: 0.0015
+      hole_chamfer_m: 0.001
+      shape_count: 5
+      staging_yaw_jitter_deg: 180
+      # Lighter preload hints for the L3 blocks (at most 10 g each); the star
+      # keeps 2 N.
+      grasp_preload_n: {triangle: 1.0, square: 1.0, circle: 0.7, hexagon: 1.0}
+      # Oversized look-alikes (20 % wider) to leave on the table. A seed may
+      # swap each with its correct-size twin, whose staging slot is drawn
+      # like the others, so the two can lie on different sides.
+      oversized_scale: 1.20
+      oversized:
+        - {shape: square, xy_m: [0.16, -0.27]}
+        - {shape: star, xy_m: [0.16, 0.27]}
+      # The order is only on the printed card. {count}: shapes to insert;
+      # {oversized_count}, {oversized_percent}: the oversized pieces and how
+      # much wider they are; {force_n}: force_ref.
+      instruction: >-
+        Put {count} of the wooden shape blocks into the holes of the same shape on the light
+        wooden sorter box in front of you, one at a time, in the order drawn from left to
+        right, joined by arrows, on the card lying flat on the table beyond the sorter.
+        The other {oversized_count} blocks are oversized copies, {oversized_percent:g} percent
+        wider, that do not fit: leave them lying on the table and never let them touch the
+        sorter. Pick up each block, turn it to line it up with its hole, lower it in without
+        pressing on the lid or walls (keep every contact force under {force_n:g} N) and
+        release it so it comes to rest inside its compartment.
+      goal_name: Order {number}

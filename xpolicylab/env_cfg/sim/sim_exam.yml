@@ -1,0 +1,3 @@
+# RoboShadow runs one environment per process.
+scene:
+  num_envs: 1

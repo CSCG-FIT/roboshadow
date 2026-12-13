@@ -1,0 +1,135 @@
+# S2 Brush Calligraphy — task data. Python: __init__.py (scene build, glyph
+# strokes from tasks/c1/handwriting, copybook cards, checkpoints and predicates),
+# objects.py (brush, holder and rack assets), brush.py (Brush mechanism: ink
+# atlas and stroke scoring), ink.py and appearance.py (ink texture).
+# Format: docs/task-config.md. Generated views: scenes/*.yaml.
+id: S2
+# Former task ID: salts the random streams and names the published assets
+# (tasks/c1/, goal cards), so layouts and scene_hash match the earlier numbering.
+source_id: C1
+name: Brush Calligraphy
+capabilities: [vision, precision, long_horizon]
+
+physics:
+  profile: rigid
+  impratio: 1000.0
+  constraint_solver: cg
+  solver_iterations: 80
+  robot_contact: {stiffness: 200000, damping: 1000, finger_rolling_friction: 0.002}
+
+layout:
+
+# Each goal variant writes one text on the 240 x 260 mm sheet centred at
+# (0.3, 0); the ink atlas in brush.py covers exactly that sheet.
+# char_centers_m: centre (x, y) of each character's box, in writing order;
+# params.box_side_m: side of the boxes; instruction: {text} is the variant's
+# text, {depth_mm} params.writing_depth_m in mm, {max_tilt_deg} the brush's
+# inking tilt limit (objects.MAX_TILT_DEG) and {settle_s} the stillness the
+# returned brush needs (RETURN_SETTLE_S).
+# brush_storage_xy_m: the brush starts lying in a horizontal wooden rack (L1)
+# or handle down in an open wooden holder (L2, L3) standing here.
+# writing_depth_m is the press depth below the paper surface that the
+# instruction names (enough for the brush to mark), ink_rate the brush
+# model's ink transfer rate and ink_optical_density the darkness of fully
+# inked paper. Each level's box_side_m is the side of its character boxes.
+params: {writing_depth_m: 0.0005, ink_rate: 28.0, ink_optical_density: 3.0}
+
+levels:
+  1:
+    label: Trace one character
+    tolerance_m: 0.005
+    tolerance_rad: 0.2
+    timeout_s: 90
+    bonus_s: 30.0
+    substep_ms: 0.5
+    quality_weight: 0.8
+    params: {box_side_m: 0.12}
+    layout:
+      # Characters to trace: one, two, three, ten, person, big, up, down,
+      # earth, work, mouth, mountain.
+      texts: [一, 二, 三, 十, 人, 大, 上, 下, 土, 工, 口, 山]
+      center_jitter_m: 0.008
+      stroke_budget: [1, 3]
+      char_centers_m: [[0.3, 0]]
+      instruction: >-
+        Pick up the calligraphy brush lying on the small wooden rack between you and the rice
+        paper, and trace the grey Chinese character "{text}" printed in the box on the paper.
+        The brush is always inked: it marks the paper only while its hair tip is pressed just
+        below the paper surface (about {depth_mm:g} mm is enough) with the handle within
+        {max_tilt_deg:g} degrees of vertical, hair down. Cover every grey stroke, keep all ink on
+        the printed strokes and inside the box, and finish with the brush lifted off the paper.
+      brush_storage_xy_m: [0.14, -0.04]
+  2:
+    label: Two characters in stroke order
+    tolerance_m: 0.0035
+    tolerance_rad: 0.2
+    timeout_s: 200
+    bonus_s: 75.0
+    substep_ms: 0.5
+    quality_weight: 0.8
+    params:
+      box_side_m: 0.09
+    layout:
+      # Each text pairs two distinct characters from L1's twelve plus wood,
+      # water, fire, sun, moon, sky, middle, cloud, writing, heart, hand.
+      texts: [一, 二, 三, 十, 人, 大, 上, 下, 土, 工, 口, 山, 木, 水, 火, 日, 月, 天, 中, 云, 文, 心, 手]
+      center_jitter_m: 0.008
+      stroke_budget: [4, 8]
+      char_centers_m: [[0.3, 0.05], [0.3, -0.05]]
+      instruction: >-
+        Take the calligraphy brush standing hair-up in the round wooden pen holder left of the
+        rice paper, turn it hair-down, and trace the grey Chinese characters "{text}" printed on
+        the paper, the first in the left box and the second in the right box. Write in the stroke
+        order shown on the printed stroke-order card on the table to your right: its rows match
+        the boxes, and frame N shows the character after N strokes, stroke N in blue. Draw each
+        stroke as one continuous touch, hair tip about {depth_mm:g} mm below the paper and handle
+        within {max_tilt_deg:g} degrees of vertical; lift between strokes and touch the paper
+        nowhere else. Keep all ink on the printed strokes and inside each box, and finish with
+        the brush lifted.
+      brush_storage_xy_m: [0.24, 0.2]
+      # A real tabletop stroke-order sheet for the selected text, printed for
+      # the ordinary cameras right of the writing paper: one row per
+      # character (labelled in the paper's box order), one numbered frame per
+      # stroke. size_m is (along the card's reading direction, depth); yaw
+      # -90 makes it read upright from the robot, like the paper.
+      stroke_card:
+        xy_m: [0.3, -0.28]
+        size_m: [0.26, 0.24, 0.002]
+        yaw_deg: -90
+        labels: [LEFT BOX, RIGHT BOX]
+  3:
+    label: Copy four characters without tracing guides
+    tolerance_m: 0.0025
+    tolerance_rad: 0.2
+    timeout_s: 610
+    bonus_s: 205.0
+    substep_ms: 0.5
+    quality_weight: 0.8
+    params:
+      box_side_m: 0.07
+    layout:
+      # Four-character idioms. Train: wholehearted, smooth sailing, a
+      # thousand li a day, half-hearted, selfless, everlasting, self-reliance,
+      # a hit with every shot, green hills and clear water, changing day by
+      # day, united as one, colourful. Test: steady and sure, calm and
+      # composed, learning bears fruit, true to one's word.
+      texts_train: [一心一意, 一帆风顺, 一日千里, 三心二意, 大公无私, 天长地久, 自力更生, 百发百中, 山清水秀, 日新月异, 万众一心, 五光十色]
+      texts_test: [四平八稳, 心平气和, 学有所成, 言而有信]
+      center_jitter_m: 0.003
+      stroke_budget: [1, 28]
+      # +X is the page top and +Y its left: ordinary row-wise reading order.
+      char_centers_m: [[0.34, 0.04], [0.34, -0.04], [0.26, 0.04], [0.26, -0.04]]
+      instruction: >-
+        Take the calligraphy brush standing hair-up in the round wooden pen holder left of the
+        rice paper and turn it hair-down. Copy the four Chinese characters "{text}" from the
+        printed copybook on the table to your right into the four empty boxes on the paper, at
+        the same size and place: first two characters in the far row, last two in the near row,
+        each row left to right. Use standard stroke order, one continuous touch per stroke, hair
+        tip about {depth_mm:g} mm below the paper and handle within {max_tilt_deg:g} degrees of
+        vertical; keep all ink inside each box. Then stand the brush in the holder handle-end
+        down on its bottom, release it and leave it still for {settle_s:g} s.
+      brush_storage_xy_m: [0.24, 0.2]
+      # A real tabletop reference, visible to the policy's ordinary cameras:
+      # only the selected copybook is printed and lies here; the writing
+      # sheet stays blank.
+      copybook_xy_m: [0.3, -0.29]

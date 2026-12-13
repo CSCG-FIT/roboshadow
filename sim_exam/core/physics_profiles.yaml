@@ -1,0 +1,21 @@
+# Shared physics settings for task.yaml files.
+#
+# A level's physics is `profile` plus the task's and the level's overrides
+# (tasks/<id>/task.yaml: physics, levels.N.physics). Nested mappings merge;
+# a null value removes a key. The merged values become Scene.config.params,
+# read by core/physics.py. Change a profile only together with every task that
+# uses it: it changes their physics, so their baselines must run again.
+
+rigid:
+  physics_solver: rigid
+  # Newton kd of task-body shapes. Rigid backends only turn ke/kd into a
+  # solref (time constant 2/kd, damping ratio kd/2*sqrt(1/ke)); they are not
+  # force-space N/m and N s/m (docs/architecture.md).
+  contact_damping: 1000
+  enable_multiccd: true
+  rigid_native_contacts: true
+  # One CUDA graph per substep, host hooks between substeps: kernel launch
+  # overhead dominates 0.5-2 ms substeps. Snap-fit (P3) updates its weld
+  # and filter arrays in place, and the SPH hash grid is rebuilt on the host
+  # before each replay, so both stay valid under the graph.
+  cuda_graph_per_substep: true

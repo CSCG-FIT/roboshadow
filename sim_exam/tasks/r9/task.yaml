@@ -1,0 +1,87 @@
+# R9: a teleoperated episode on the real rig (holes), rebuilt as a sim
+# task. Not part of the benchmark. Scene, robot bases and recorded commands
+# come from the imported asset tasks/r9/real-replay-v1 (see
+# sim_exam/tasks/common/real_replay.py), with the sorting box replaced by the
+# reprint without the star hole (scripts/assets/prepare-r9-sorter-box.py);
+# the targets are where the operator left the objects. Format:
+# docs/task-config.md. Generated views: scenes/*.yaml.
+id: R9
+name: "Real replay: Shape Sorter"
+capabilities: [real_replay]
+benchmark: false
+
+params:
+  # Fingertip contact on the V100 (docs/real-replay.md#fingertip-friction): the
+  # finger's law wins over every object's (finger_priority), so a pinch on an
+  # edge or corner is squeezed out as on the real sponge, while flat-pad
+  # grasps of these light parts keep a wide margin.
+  robot_contact:
+    finger_friction: 0.3
+    finger_torsional_friction: 0.001
+    finger_rolling_friction: 0.0001
+    finger_priority: 1
+  # The reprinted sorting box's lid: its holes are measured in a section this
+  # far below the lid's top, and each hole is cut 3 mm outside its block's
+  # outline (scripts/assets/prepare-r9-sorter-box.py).
+  sorter_box:
+    roof_slice_depth_m: 0.0015
+    nominal_hole_clearance_m: 0.003
+
+physics:
+  profile: rigid
+  # Native solver settings of the delivered MJCF, shared by all recordings.
+  solver_iterations: 100
+  impratio: 10.0
+  ls_iterations: 50
+  noslip_iterations: 3
+  noslip_tolerance: 1.0e-6
+  cone: elliptic
+  integrator: implicitfast
+  # Hundreds of convex parts per cup, plate, basket or sorting box: the
+  # shared profile's contact buffers overflow (narrowphase overflow, then an
+  # illegal memory access) in R4, R5 and R9.
+  nconmax: 8192
+  njmax: 32768
+
+layout:
+  object_visuals:
+    box: tasks/r9/appearance-calibrated/box.glb
+    square: tasks/r9/appearance-calibrated/square.glb
+    diamond: tasks/r9/appearance-calibrated/diamond.glb
+    triangle: tasks/r9/appearance-calibrated/triangle.glb
+    circle: tasks/r9/appearance-calibrated/circle.glb
+    rectangle: tasks/r9/appearance-calibrated/rectangle.glb
+    moon: tasks/r9/appearance-calibrated/moon.glb
+  settle_s: 0.5
+  # Each target: body, optional relative_to body (its frame), rotation
+  # pose | tilt | none, and optional within_m box (centred on center_m in the
+  # relative_to frame, or on region_center_m for scoring only) replacing the
+  # position tolerance; point_m scores a body point instead of its origin and
+  # reference_turns accepts the recorded pose turned about the reference's z.
+  targets:
+    - {body: square, relative_to: box, rotation: none, center_m: [0.0, 0.0, 0.0], within_m: [0.09, 0.06, 0.015]}
+    - {body: diamond, relative_to: box, rotation: none, center_m: [0.0, 0.0, 0.0], within_m: [0.09, 0.06, 0.015]}
+    - {body: triangle, relative_to: box, rotation: none, center_m: [0.0, 0.0, 0.0], within_m: [0.09, 0.06, 0.015]}
+    - {body: circle, relative_to: box, rotation: none, center_m: [0.0, 0.0, 0.0], within_m: [0.09, 0.06, 0.015]}
+    - {body: rectangle, relative_to: box, rotation: none, center_m: [0.0, 0.0, 0.0], within_m: [0.09, 0.06, 0.015]}
+    - {body: moon, relative_to: box, rotation: none, center_m: [0.0, 0.0, 0.0], within_m: [0.09, 0.06, 0.015]}
+  instruction: >-
+    Sort the shapes: drop each of the six blue blocks, the square, the circle, the triangle, the diamond, the rectangle and the crescent moon, into the black sorting box through the hole of the same shape in its lid, until all six are inside the box.
+  # Every object is independently scattered on the usable tabletop.
+  initialization:
+    workspace_xy_m: [[0.04, -0.45], [0.60, 0.50]]
+    yaw_deg: [-180.0, 180.0]
+    arm_workspace_radius_m: 0.58
+    camera_margin_px: 12.0
+    minimum_gap_m: 0.003
+    table_clearance_m: 0.0001
+    attempts: 2048
+
+setting:
+  name: Random tabletop layout
+  tolerance_m: 0.01
+  tolerance_deg: 10
+  timeout_s: 520
+  bonus_s: 20
+  substep_ms: 1.0
+  goal_mode: scene_objective

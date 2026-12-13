@@ -1,0 +1,213 @@
+# T2 Tea Making — task data. Python: __init__.py (scene build: hard tag, tea-bag
+# stand, cabinet and door parts; checkpoints, predicates, quality), teaware.py
+# and kettle.py (imported teacup, saucers and kettle), soft_teabag.py (FEM bag
+# and flexible string), water.py (SPH water measurement), mechanisms.py (door
+# latch).
+# Format: docs/task-config.md. Generated views: scenes/*.yaml.
+id: T2
+# Former task ID: salts the random streams and names the published assets
+# (tasks/f1/, goal cards), so layouts and scene_hash match the earlier numbering.
+source_id: F1
+name: Tea Making
+capabilities: [long_horizon, articulation, soft_body]
+
+# The XPBD tea bag and string share one Newton state with the rigid solver
+# bodies, so T2 lists its settings instead of using the rigid profile.
+physics:
+  physics_solver: rigid_xpbd
+  rigid_native_contacts: false
+  # The full fingertip contours are convex meshes. Native single-point CCD
+  # cannot represent their flat contact footprint; enable the supported
+  # multi-point manifold (up to four points per convex geometry pair).
+  # L1/L2 use it; L3 keeps Newton-generated rigid contacts below.
+  enable_multiccd: true
+  constraint_solver: newton
+  impratio: 1000.0
+  robot_contact:
+    finger_rolling_friction: 0.006
+    finger_torsional_friction: 0.006
+  solver_iterations: 40
+  # One-substep CUDA graph between live host hooks. L3's water is inside it
+  # too: IISPH with a fixed iteration count has no host readback, and the
+  # water's hash grid is rebuilt on the host before every replay (Warp's grid
+  # build does not replay correctly in a graph). Without the graph the XPBD
+  # tea bag's ~600 kernel launches per 0.5 ms substep dominated the wall time.
+  cuda_graph_per_substep: true
+
+layout:
+  # One finger can touch the curved rim while the other is still 20--30 mm
+  # away. Use 0.5 mm steps during that unopposed travel, then 0.1 mm once both
+  # jaws contact. The control-sample budget is derived from the 70 mm aperture
+  # and the PD travel required for this unchanged 6 N preload.
+  cup_closure:
+    unopposed_opening_step_m: 0.0005
+    opening_step_m: 0.0001
+    preload_n: 6.0
+  position_jitter_m: 0.005
+  # Saucers (x, y) on the table. One goal variant per saucer: serve the cup
+  # on it.
+  saucers_xy_m: [[0.28, -0.35], [0.34, -0.25]]
+  # How the instructions name saucer 0 and saucer 1. Saucer 0 is always the
+  # one nearer the robot and farther from the table's centre line, at every
+  # level and after the left/right swap (tests/tasks/test_t2_teaware.py).
+  saucer_names:
+    - nearer to you (and farther out to the side)
+    - farther from you (and closer to the middle of the table)
+  # Tea cabinet (L2/L3): the middle of its open front on the table; y is its
+  # lateral offset from the robot midline. The door hinge follows it, 9 mm in
+  # front and 0.165 m to +y. The L2/L3 cup stands inside it (levels below).
+  cabinet_xy_m: [0.41, 0.0]
+  # L3 pouring vessel: a small bail-handle kettle beyond saucer 0.
+  kettle_xy_m: [0.25, -0.50]
+  # Spout away from the arms (+X).
+  kettle_yaw_deg: 180.0
+  # The fill is deep so the level reaches the spout after a small tilt.
+  kettle_water_ml: 300.0
+  # Water goal, stored in every goal and judged at L3: the cup volume within
+  # the relative tolerance of the target, judged once the vessel is back
+  # within the settled tilt of upright; at most this fraction of the water
+  # (1 %, 3 mL) may be spilled.
+  water_target_ml: 60.0
+  water_tolerance: 0.15
+  water_settled_tilt_deg: 10.0
+  water_spill_limit: 0.01
+
+levels:
+  1:
+    label: L1 · Tea bag into the cup, serve the cup
+    tolerance_m: 0.015
+    tolerance_rad: 0.2
+    timeout_s: 200
+    bonus_s: 65.0
+    substep_ms: 0.5
+    # Native contact candidates can consume six constraint rows each. Keep
+    # enough rows for the full contact budget, including joint constraints.
+    physics:
+      rigid_native_contacts: true
+      nconmax: 4096
+      njmax: 32768
+    layout:
+      # The cup starts on the table.
+      cup_xy_m: [0.33, 0.03]
+      # Extra rim grasp sites at these angles around the cup (diagonals).
+      cup_rim_extra_angles_deg: [45, 135, 225, 315]
+      side_choices: [left, right]
+      position_jitter_m: 0.015
+      tag_side_grasp:
+        tilts_deg: [90, 85, 80]
+        height_offset_m: 0.008
+        tcp_depth_m: 0.012
+      tag_contact_solref: [-1000000, -2000]
+      tag_contact_dimension: 6
+      tag_grasp_preload_n: 1.0
+      tag_grasp_opening_step_m: 0.00005
+      # The tag's grasp_slow_opening_m: 3 mm tag + two 0.6 mm pads + this
+      # margin.
+      tag_grasp_slow_margin_m: 0.002
+      teabag_stand_xy_m: [0.38, 0.17]
+      saucers_xy_m: [[0.28, -0.31], [0.39, -0.25]]
+      # {side}: where the two saucers lie; {saucer}: saucer_names of the goal's
+      # saucer; {settle_s}: cup_served's still time (__init__.CUP_SETTLE_S).
+      instruction: >-
+        Put the tea bag into the blue-and-white teacup on the table, then move
+        the cup onto one of the two saucers on your {side}: the one {saucer}.
+        Pick the bag up only by its small stiff tag, which rests on the two
+        posts of the wooden stand, lower the bag into the cup and release the
+        tag; a horizontal pinch on the two flat faces of the tag works well.
+        Done when the whole bag is inside the cup, the tag is released and the
+        cup stands in that saucer's well, untouched, for {settle_s:g} s.
+  2:
+    label: L2 · Take the cup from the cabinet, close the door
+    tolerance_m: 0.015
+    tolerance_rad: 0.2
+    timeout_s: 630
+    bonus_s: 210.0
+    substep_ms: 0.5
+    physics:
+      # A single Newton rigid-contact point lets the thin card rotate out of
+      # the pad and gives discontinuous cup-wall forces on tabletop descent.
+      # Use the same full convex footprint as L1; XPBD soft contacts remain.
+      rigid_native_contacts: true
+      nconmax: 4096
+      njmax: 32768
+    layout:
+      side_choices: [left, right]
+      position_jitter_m: 0.015
+      cabinet_mirror_roll_deg: 180.0
+      cup_rim_extra_angles_deg: [45, 135, 225, 315]
+      tag_contact_solref: [-1000000, -2000]
+      tag_contact_dimension: 6
+      tag_grasp_preload_n: 1.0
+      tag_grasp_opening_step_m: 0.00005
+      tag_grasp_slow_margin_m: 0.002
+      # The cup is stored in the tea cabinet, on its 18 mm floor board.
+      cup_xy_m: [0.47, 0.0]
+      tea_station_xy_m: [0.28, -0.05]
+      # The stand sits outside the tea-cabinet door sweep (hinge at
+      # (0.401, 0.165), 0.33 m leaf), within reach of the right arm and clear
+      # of the way into the cabinet (at (0.14, -0.14) an arm reaching into
+      # the cabinet swept the hanging bag off).
+      teabag_stand_xy_m: [0.05, -0.14]
+      # {door_open_deg}/{door_closed_deg}: tea_door's opened and closed angles
+      # (__init__.DOOR_OPEN_DEG, DOOR_CLOSED_DEG); others as in L1.
+      instruction: >-
+        Make a cup of tea. The blue-and-white teacup is inside the wooden tea
+        cabinet in front of you: swing the cabinet door open by at least
+        {door_open_deg:g} degrees, then take the cup out. Put the tea bag into
+        the cup by holding only its small stiff tag, which rests on the posts
+        of the wooden stand, and release the tag once the bag is inside. Move
+        the cup onto one of the two saucers on your {side}: the one {saucer}.
+        Then close the door to within {door_closed_deg:g} degrees. Done when
+        the bag is in the cup, the cup stands untouched in that saucer's well
+        for {settle_s:g} s and the door is closed.
+  3:
+    label: L3 · Pour a measured amount of water
+    tolerance_m: 0.015
+    tolerance_rad: 0.2
+    timeout_s: 770
+    bonus_s: 255.0
+    time_mode: dynamic
+    substep_ms: 0.5
+    physics:
+      # L3 adds IISPH water beside the XPBD bag in one Newton state.
+      physics_solver: rigid_xpbd_sph
+      # Cup-rim transport produced 2049-2708 Newton rigid contacts, exceeding
+      # the default 2048 contact rows before the resting kettle lost support.
+      # Retain all rigid contacts; the separate fluid capacity is ample.
+      nconmax: 4096
+      # IISPH: implicit pressure keeps the water within 0.1 % of rest density
+      # at 0.5 ms fluid steps (WCSPH needed 0.05 ms), one fluid step per rigid
+      # substep. Six Jacobi iterations: a test pour converged in 3.
+      sph_method: iisph
+      sph_dt: 0.0005
+      sph_density: 998.0
+      sph_viscosity: 0.001
+      sph_fixed_iterations: 6
+    layout:
+      cup_xy_m: [0.47, 0.0]
+      water_material:
+        base_color: [0.96, 0.99, 1.0]
+        roughness: 0.025
+        metallic: 0
+        ior: 1.333
+        transmission: 1.0
+        opacity: 1.0
+        max_bounces: 16
+      cup_rim_extra_angles_deg: [45, 135, 225, 315]
+      tea_station_xy_m: [0.28, -0.05]
+      teabag_stand_xy_m: [0.05, -0.14]
+      # {water_ml}: water_target_ml; {water_low_ml}-{water_high_ml}: its
+      # water_tolerance band; {spill_ml}: water_spill_limit of kettle_water_ml;
+      # {kettle_tilt_deg}: water_settled_tilt_deg; others as in L1 and L2.
+      instruction: >-
+        Make a cup of tea. Swing the wooden tea cabinet door open by at least
+        {door_open_deg:g} degrees and take out the blue-and-white teacup. Put
+        the tea bag in by holding only its small stiff tag on the wooden stand,
+        then release the tag. With the small metal kettle that has a handle on
+        top, pour {water_ml:g} mL of water ({water_low_ml:g} to
+        {water_high_ml:g} mL) into the cup, spilling at most {spill_ml:g} mL,
+        and bring the kettle back to within
+        {kettle_tilt_deg:g} degrees of upright. Move the cup onto one of the
+        two saucers on your {side}, the one {saucer}, and close the door to
+        within {door_closed_deg:g} degrees. All of this must hold at once, with
+        the cup standing untouched for {settle_s:g} s.

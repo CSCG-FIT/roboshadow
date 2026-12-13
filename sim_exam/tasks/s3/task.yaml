@@ -1,0 +1,164 @@
+# S3 Shelf Sorting — task data. Python: __init__.py (scene build, doors,
+# predicates, checkpoint weights), geometry.py (shelf boards, item proxies,
+# containment goals), cabinet.py (door assets, cabinet depth), visuals.py and
+# contact_assets.py (P2 meshes and their fitted contacts), mechanisms.py (door
+# measurements, magnetic latch).
+# Format: docs/task-config.md. Generated views: scenes/*.yaml.
+id: S3
+# Former task ID: salts the random streams and names the published assets
+# (tasks/d1/, goal cards), so layouts and scene_hash match the earlier numbering.
+source_id: D1
+name: Shelf Sorting
+capabilities: [vision, semantics, articulation]
+
+# Stiff finger-pad contact, as in P1.
+physics:
+  profile: rigid
+  robot_contact: {stiffness: 200000, damping: 1000}
+
+layout:
+  color_names: [red, blue, yellow, green]
+  material_names: [wood, metal, ceramic, plastic]
+  staging_jitter_m: 0.008
+  # Cabinet front, 20 mm farther from the robot bases than the asset frame.
+  cabinet_front_x_m: 0.400
+  # One category per cabinet cell (cell_0_0, cell_0_1, cell_1_0, cell_1_1);
+  # matched staged item k belongs to category k mod 4.
+  categories: [tableware, stationery, fruit, toiletries]
+  # Example items: depth from the cabinet front, lateral spacing, count.
+  examples: {depth_m: 0.135, spacing_m: 0.090, per_cell: 1, edge_margin_m: 0.005}
+  # Loose items stand on the first items + unmatched_items of these table
+  # spots (shuffled per seed, then jittered), alternately beside the left
+  # and the right arm. Each side's spots fan out around that arm's base at
+  # about 0.42 m, about 16 deg apart (left 8-56 deg, right -14 to -62 deg;
+  # the right base stands nearer the middle), so no item stands behind
+  # another along the arm's reach (an unmatched item never moves and would
+  # hide one behind it). All spots stay in front of the cabinet (x < 0.37 m,
+  # see stays_on_table) and clear of the door sweeps.
+  staging_spots_m:
+    - [0.316, 0.398]
+    - [0.314, -0.364]
+    - [0.284, 0.511]
+    - [0.270, -0.472]
+    - [0.222, 0.610]
+    - [0.198, -0.564]
+    - [0.135, 0.688]
+    - [0.103, -0.633]
+  # Unmatched items (no example category) that must stay on the table.
+  unmatched_items: 0
+  # Target spots: depth from the cabinet front and offset from the cell centre.
+  # Item 4 shares item 0's cell, behind it and 40 mm aside.
+  target_spots:
+    - {depth_m: 0.050, dy_m: 0.0}
+    - {depth_m: 0.110, dy_m: 0.045}
+  # Goal variants: the rule the examples follow and its name in the
+  # instruction.
+  rules:
+    - {rule: category, label: object type}
+    - {rule: color, label: colour}
+  # How the instruction names each rule's values, listed in the order of
+  # categories, color_names and material_names.
+  value_names:
+    category:
+      tableware: cup or mug
+      stationery: stationery such as a tape roll or tin
+      fruit: fruit
+      toiletries: toiletry bottle
+    color: {red: red, blue: blue, yellow: yellow, green: green}
+    material:
+      wood: wood with visible grain
+      metal: shiny metal
+      ceramic: glossy ceramic
+      plastic: matte plastic
+  # build() fills {label} and {values} from the goal's rule, {still_s} from
+  # geometry.STILL_S, and the door and count fields of the L2/L3 texts from
+  # this layout and the door constants.
+  instruction: >-
+    Sort the loose objects on the table into the wooden cabinet in front of
+    you. It has four compartments in two rows and two columns and is open only
+    at the front. The example objects already standing inside each compartment
+    define it: put every loose object into the compartment whose examples have
+    the same {label} ({values}), and ignore its other properties. Slide each
+    object in through the front so that it is entirely inside its compartment,
+    then release it and leave it still for at least {still_s:g} s.
+  # Hinged doors: name, column (the door model and hinge come from the door
+  # manifest, see cabinet.py) and initial opening angle.
+  doors: []
+  # Hinge range from closed.
+  door_open_limit_deg: 110
+  reference_view_target_m: [0.4, 0, 0.1]
+
+levels:
+  1:
+    label: Open compartments, sort by category
+    tolerance_m: 0.02
+    tolerance_rad: 0.2
+    # Up to two of the three sampled items may belong to the far arm's
+    # column and need a hand-over between the arms.
+    timeout_s: 410
+    bonus_s: 135.0
+    substep_ms: 1.0
+    layout:
+      items: 3
+      examples: {per_cell: 2}
+      # Beside the cabinet front; three of the four spots are used.
+      staging_spots_m: [[0.40, 0.43], [0.40, -0.43], [0.40, 0.56], [0.40, -0.56]]
+  2:
+    label: Swing a door, leave the non-matching items
+    tolerance_m: 0.01
+    tolerance_rad: 0.2
+    # All five sampled items can stand beside the other column, so each may
+    # need a hand-over between the arms as well as the door.
+    timeout_s: 740
+    bonus_s: 245.0
+    substep_ms: 1.0
+    layout:
+      items: 5
+      unmatched_items: 2
+      instruction: >-
+        Sort the loose objects on the table into the four compartments (two
+        rows, two columns, open only at the front) of the wooden cabinet in
+        front of you. Put every object into the compartment whose example
+        objects have the same {label} ({values}), ignoring its other
+        properties. Leave the {unmatched} objects that match no compartment
+        standing on the table. The glass door of the upper-left
+        compartment (upper row, on your left) stands {door_initial_deg:g}
+        degrees open; swing it wider if it is in your way, but never press on
+        it, or knock an object into it, with more than {door_force_n:g} N.
+        Each stored object must be entirely inside its compartment, released
+        and still for {still_s:g} s.
+      # A glass door over the upper-left cell, standing 45 deg open.
+      doors:
+        - {name: door_upper_left, col: 0, initial_deg: 45}
+      door_damping: 0.03
+  3:
+    label: Open doors to look inside, then close them
+    tolerance_m: 0.01
+    tolerance_rad: 0.2
+    timeout_s: 1050
+    bonus_s: 350.0
+    substep_ms: 1.0
+    layout:
+      items: 5
+      rules:
+        - {rule: material, label: material}
+        - {rule: color, label: colour}
+      instruction: >-
+        Sort the loose objects on the table into the four compartments (two
+        rows, two columns, open only at the front) of the wooden cabinet in
+        front of you. Put every object into the compartment whose example
+        objects have the same {label} ({values}), ignoring its other
+        properties. The two lower compartments are behind closed wooden doors
+        that hide their examples: open each lower door to at least
+        {door_open_deg:g} degrees, but never press on a door, or knock an
+        object into one, with more than {door_force_n:g} N. Each object must
+        end entirely inside its compartment, released and still for
+        {still_s:g} s. Then close both lower doors to within
+        {door_closed_deg:g} degrees of shut and let go of them so that they
+        stay still for {still_s:g} s.
+      # Closed wooden doors over both lower cells; magnetic latches
+      # (mechanisms.py) hold them shut.
+      doors:
+        - {name: door_lower_0, col: 0, initial_deg: 0}
+        - {name: door_lower_1, col: 1, initial_deg: 0}
+      door_damping: 0.02

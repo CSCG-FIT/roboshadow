@@ -1,0 +1,8 @@
+{
+  "name": "sim-exam-asset-scripts",
+  "private": true,
+  "description": "Node dependencies of the CAD conversion scripts (cad-to-json.cjs)",
+  "dependencies": {
+    "occt-import-js": "0.0.23"
+  }
+}

@@ -1,0 +1,725 @@
+{
+  "schema": "sim_exam.real-replay-appearance-import.v1",
+  "source_directory": "station/real-replay-appearance/2026.10.30",
+  "profile_path": "station/appearance/real-replay/profile.json",
+  "ceiling_emitters": {
+    "source": "station/appearance/real-replay/lights/emitter-rig.glb",
+    "path": "station/appearance/real-replay/lights/ceiling-emitters.glb",
+    "note": "The fitted rig's horizontal faces only (the ceiling panel and lamp patches). Its vertical room faces stood just inside the curtain and hid it from the wrist cameras; the cell is closed in black cloth on every side, as in the real booth."
+  },
+  "files": [
+    {
+      "path": "station/appearance/real-replay/left-wrist-camera.glb",
+      "size": 15127056,
+      "sha256": "72241af07472c9badfa60c7b9c4c3f8f306fc685c5d6d9554de08249985c3c36"
+    },
+    {
+      "path": "station/appearance/real-replay/lights/emitter-rig.glb",
+      "size": 32096,
+      "sha256": "4a367ea18363a6b188ea4bed593e7dd7ebcc181cad031efb5d4932bdb97ea14e"
+    },
+    {
+      "path": "station/appearance/real-replay/right-wrist-camera.glb",
+      "size": 17811512,
+      "sha256": "70cd519c219fdbc20c37fd38a9be24058329aec551001cdce88b301839157830"
+    },
+    {
+      "path": "station/appearance/real-replay/table.glb",
+      "size": 2239748,
+      "sha256": "3bcf8b36f254e64ec8e8354f67177b8cb21b86882f4ab24f089183d065ddf597"
+    },
+    {
+      "path": "tasks/r1/appearance-calibrated/orange.glb",
+      "size": 716020,
+      "sha256": "3ef4ddbce5bec2d973e44cb2f9a5819dafc36ad8113032a7fafd0cc2832c53ea"
+    },
+    {
+      "path": "tasks/r1/appearance-calibrated/red.glb",
+      "size": 643912,
+      "sha256": "0aa565b6634efccfba162b8a6774e1c2a80e6dfd182ba7097ea7c8ded64ea3f3"
+    },
+    {
+      "path": "tasks/r2/appearance-calibrated/arch.glb",
+      "size": 765996,
+      "sha256": "a7a4bb0f2af1698a6139da5556591317e069743a73bf4962090fbf7697c839a7"
+    },
+    {
+      "path": "tasks/r2/appearance-calibrated/cylinder.glb",
+      "size": 2741828,
+      "sha256": "1a595d828b171360e89164de9d809c35d58144fac83592ed5acd810f21fcef4d"
+    },
+    {
+      "path": "tasks/r3/appearance-calibrated/arch.glb",
+      "size": 762864,
+      "sha256": "e3f5d17eb4d380c9dcdd529610063c15f570aa9ec1647e100b5157eda5a2b5c9"
+    },
+    {
+      "path": "tasks/r3/appearance-calibrated/bar.glb",
+      "size": 748856,
+      "sha256": "946fc5218a5f543fe958ccde45ba2d05b4772719870d7f0dde101cf6b99555bc"
+    },
+    {
+      "path": "tasks/r3/appearance-calibrated/triangle.glb",
+      "size": 650392,
+      "sha256": "88bfb3da63962bbb5d538d3fe8744f22b1e0969852fd48348142feca78d9e772"
+    },
+    {
+      "path": "tasks/r4/appearance-calibrated/cup_center.glb",
+      "size": 25385424,
+      "sha256": "e499114c77f73f58127325b81d79bc53ef6360739ebd38997802ebb58680ab8d"
+    },
+    {
+      "path": "tasks/r4/appearance-calibrated/cup_left.glb",
+      "size": 25386592,
+      "sha256": "741ed4419af926834d57646dd2abb60ee08394d4309c6f4f4d37dbf33c4c096f"
+    },
+    {
+      "path": "tasks/r4/appearance-calibrated/cup_right.glb",
+      "size": 25384960,
+      "sha256": "6ea67dd463b643e6469d3275769b1fd3ac8f114416d974f2e8b6cd7d996635c3"
+    },
+    {
+      "path": "tasks/r5/appearance-calibrated/plate.glb",
+      "size": 53227148,
+      "sha256": "f0082ce844a2cd72e36ed5de1e62717c6a807143d98ae7515ff5b57dc279ba53"
+    },
+    {
+      "path": "tasks/r5/appearance-calibrated/rack.glb",
+      "size": 14302292,
+      "sha256": "5bed3ecd903d98e5dfdbe5b32bb65af23d02d3aa69df45296b2296740f90c60d"
+    },
+    {
+      "path": "tasks/r6/appearance-calibrated/basket.glb",
+      "size": 2111416,
+      "sha256": "6137c4b749e96793ced5011a02ddb3d550209c87128c8569602fa88386933c5e"
+    },
+    {
+      "path": "tasks/r6/appearance-calibrated/orange_far.glb",
+      "size": 781796,
+      "sha256": "2e5193e9b5c163737d45f999ab2163946520fc5e9dad3ae62edb0cc0b1291e91"
+    },
+    {
+      "path": "tasks/r6/appearance-calibrated/orange_near.glb",
+      "size": 782284,
+      "sha256": "9ce4b569df4570436dbf0b57875ffc90664de2699fa8284b729fc85903af933f"
+    },
+    {
+      "path": "tasks/r6/appearance-calibrated/red.glb",
+      "size": 762820,
+      "sha256": "4f5656c13e8305fe07d007495a8faf951e64a9c81fe5ae9988e5fe9f5b493cd7"
+    },
+    {
+      "path": "tasks/r6/appearance-calibrated/teal.glb",
+      "size": 705284,
+      "sha256": "7625360c2cfae289651f112a3b09228bf743ab5bcc352bea78b2a472b288b2a8"
+    },
+    {
+      "path": "tasks/r7/appearance-calibrated/lower_cup.glb",
+      "size": 4496648,
+      "sha256": "0d8f5cfe92093daf939b4065b31398390a354fc5bcff86ced95d2a24299bae15"
+    },
+    {
+      "path": "tasks/r7/appearance-calibrated/toothbrush.glb",
+      "size": 18407448,
+      "sha256": "3eee318686a0f703e864178f2b0abdabd8ca3114e9bcc4c2cc2b4a7687dec602"
+    },
+    {
+      "path": "tasks/r7/appearance-calibrated/upper_cup.glb",
+      "size": 4183936,
+      "sha256": "94988358f3eede5c81069c020f7d8291ec9e844a322264d228f2f5a70297ef14"
+    },
+    {
+      "path": "tasks/r8/appearance-calibrated/black.glb",
+      "size": 1122252,
+      "sha256": "9fb37cb6d802856fd863a0125f27bb9942db628c9e000e40ae8f7371a37d8186"
+    },
+    {
+      "path": "tasks/r8/appearance-calibrated/blue.glb",
+      "size": 1625628,
+      "sha256": "30c871d9548118e95e8c498b21a9e9f825d8c138724b8c119f04dc7b8de7ad14"
+    },
+    {
+      "path": "tasks/r8/appearance-calibrated/peg1.glb",
+      "size": 1913448,
+      "sha256": "27ddf31bf0447c66f7db40c41d6cd851617bd97a11c2ba90d865c56ecbba4530"
+    },
+    {
+      "path": "tasks/r8/appearance-calibrated/peg2.glb",
+      "size": 1910820,
+      "sha256": "89ae578da1b969249f62cceb8ab38ce7c231d77e26259ec36af8206da763365a"
+    },
+    {
+      "path": "tasks/r8/appearance-calibrated/peg3.glb",
+      "size": 1913848,
+      "sha256": "e74486747ead6a67df58ce4672fb18cb8d4ba8c092464746a88e35fbd056f55f"
+    },
+    {
+      "path": "tasks/r8/appearance-calibrated/red.glb",
+      "size": 1909888,
+      "sha256": "373d50f160d40277833e193d3c9661b35fb6bec0e135b66689f1bd8e933eb16b"
+    },
+    {
+      "path": "tasks/r9/appearance-calibrated/box.glb",
+      "size": 19055128,
+      "sha256": "f821a5585f6db0527912b6e365ed577c9982e69c17c2412f0d8d1e1765025b47"
+    },
+    {
+      "path": "tasks/r9/appearance-calibrated/circle.glb",
+      "size": 3771632,
+      "sha256": "c166e79cd668b3e6b502862cacad733b65c5d66baa08093c189b31d4d59795b0"
+    },
+    {
+      "path": "tasks/r9/appearance-calibrated/diamond.glb",
+      "size": 3877908,
+      "sha256": "4761a79b92507d35c49099d778f064e777acf0a3b55d6e4916636ee7863c8469"
+    },
+    {
+      "path": "tasks/r9/appearance-calibrated/moon.glb",
+      "size": 5808516,
+      "sha256": "17059a2dec0ecba0aaf0a285c67ddfda96e043c1a48e0009d77ae42438e742a3"
+    },
+    {
+      "path": "tasks/r9/appearance-calibrated/rectangle.glb",
+      "size": 3877884,
+      "sha256": "c216dd0b8890848a1d89905d6918ed4f02e19c42c217ef89312a640d133246f5"
+    },
+    {
+      "path": "tasks/r9/appearance-calibrated/square.glb",
+      "size": 3877840,
+      "sha256": "75609026c2992a8fbb935bbec76b52537feaa3ffca286b9424a38c5153010119"
+    },
+    {
+      "path": "tasks/r9/appearance-calibrated/star.glb",
+      "size": 8317788,
+      "sha256": "a38ac3b101b8f94886d15bdb6380598cb24e66c88afe812baaaca692d0049353"
+    },
+    {
+      "path": "tasks/r9/appearance-calibrated/triangle.glb",
+      "size": 3842472,
+      "sha256": "cd4a433d95c06e1c64f732275260272712737e97d3df0177f256f8db7f55f1e6"
+    }
+  ],
+  "profile": {
+    "schema": "sim_exam.real-replay-appearance.v1",
+    "table": "station/appearance/real-replay/table.glb",
+    "wrist_cameras": {
+      "left": "station/appearance/real-replay/left-wrist-camera.glb",
+      "right": "station/appearance/real-replay/right-wrist-camera.glb"
+    },
+    "world_meshes": [
+      "station/appearance/real-replay/lights/ceiling-emitters.glb"
+    ],
+    "lights": {
+      "assets": [
+        {
+          "id": 0,
+          "type": 1,
+          "color": [
+            0.7571503143116761,
+            0.8385262267851642,
+            1.0
+          ],
+          "intensity": 10.361678983133473,
+          "radius": 1.2951057754072959,
+          "range": 10.0,
+          "attenuationMode": 2,
+          "enabled": true
+        },
+        {
+          "id": 1,
+          "type": 2,
+          "color": [
+            0.7571503143116761,
+            0.8385262267851642,
+            1.0
+          ],
+          "intensity": 0.39376903799196306,
+          "radius": 0.4,
+          "range": 3.0,
+          "attenuationMode": 2,
+          "enabled": true,
+          "innerConeAngle": 8.0,
+          "outerConeAngle": 18.0
+        },
+        {
+          "id": 2,
+          "type": 2,
+          "color": [
+            0.7571503143116761,
+            0.8385262267851642,
+            1.0
+          ],
+          "intensity": 0.17934680041966,
+          "radius": 0.4,
+          "range": 3.0,
+          "attenuationMode": 2,
+          "enabled": true,
+          "innerConeAngle": 8.0,
+          "outerConeAngle": 18.0
+        }
+      ],
+      "instances": [
+        {
+          "assetId": 0,
+          "name": "shared-zone-one-broad-area-0",
+          "translation": [
+            0.16587499999999997,
+            1.6624999999999999,
+            -0.01595
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "assetId": 1,
+          "name": "common left bounded fill",
+          "translation": [
+            0.5,
+            1.0,
+            -0.55
+          ],
+          "rotation": [
+            -110.46227152342223,
+            36.02270954371447,
+            -50.19267910370081
+          ]
+        },
+        {
+          "assetId": 2,
+          "name": "common right bounded fill",
+          "translation": [
+            0.5,
+            1.0,
+            0.55
+          ],
+          "rotation": [
+            -69.5377284765778,
+            36.02270954371447,
+            -25.438786111445488
+          ]
+        }
+      ],
+      "nextNamingNumber": 3
+    },
+    "tonemapping": {
+      "autoExposure": 0,
+      "exposure": 0.6172195471602544,
+      "brightness": 1.0,
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "vignette": 0.0,
+      "isActive": 1,
+      "method": 2,
+      "temperature": 4480.69178713509,
+      "tint": 0.003951991733689593
+    },
+    "object_material_extensions": {
+      "tasks/r7/appearance-calibrated/upper_cup.glb": {
+        "upper_cup-outer-surface": {
+          "KHR_materials_transmission": {
+            "transmissionFactor": 1.0
+          },
+          "KHR_materials_ior": {
+            "ior": 1.49
+          },
+          "KHR_materials_volume": {
+            "thicknessFactor": 0.0013
+          },
+          "KHR_materials_specular": {
+            "specularFactor": 0.65
+          }
+        },
+        "upper_cup-inner-surface": {
+          "KHR_materials_transmission": {
+            "transmissionFactor": 1.0
+          },
+          "KHR_materials_ior": {
+            "ior": 1.49
+          },
+          "KHR_materials_volume": {
+            "thicknessFactor": 0.0013
+          },
+          "KHR_materials_specular": {
+            "specularFactor": 0.65
+          }
+        }
+      },
+      "tasks/r4/appearance-calibrated/cup_left.glb": {
+        "cup_left-0-surface": {
+          "KHR_materials_clearcoat": {
+            "clearcoatFactor": 1.0,
+            "clearcoatRoughnessFactor": 0.12
+          },
+          "VIBOT_materials_pathtracing": {
+            "maxBounces": 8
+          }
+        }
+      },
+      "tasks/r4/appearance-calibrated/cup_center.glb": {
+        "cup_center-0-surface": {
+          "KHR_materials_clearcoat": {
+            "clearcoatFactor": 1.0,
+            "clearcoatRoughnessFactor": 0.12
+          },
+          "VIBOT_materials_pathtracing": {
+            "maxBounces": 8
+          }
+        }
+      },
+      "tasks/r4/appearance-calibrated/cup_right.glb": {
+        "cup_right-0-surface": {
+          "KHR_materials_clearcoat": {
+            "clearcoatFactor": 1.0,
+            "clearcoatRoughnessFactor": 0.12
+          },
+          "VIBOT_materials_pathtracing": {
+            "maxBounces": 8
+          }
+        }
+      },
+      "tasks/r5/appearance-calibrated/plate.glb": {
+        "plate-0-surface": {
+          "KHR_materials_clearcoat": {
+            "clearcoatFactor": 1.0,
+            "clearcoatRoughnessFactor": 0.035
+          }
+        }
+      }
+    },
+    "object_visual_options": {
+      "tasks/r4/appearance-calibrated/cup_left.glb": {
+        "preserve_vertex_normals": true
+      },
+      "tasks/r4/appearance-calibrated/cup_center.glb": {
+        "preserve_vertex_normals": true
+      },
+      "tasks/r4/appearance-calibrated/cup_right.glb": {
+        "preserve_vertex_normals": true
+      }
+    }
+  },
+  "provenance": {
+    "base_release": "2026.10.29",
+    "source": "Local real-time top-camera first-frame appearance candidate",
+    "review_state": "user_confirmed",
+    "reviewed_profile": "camrecover-cone-fit",
+    "material_changes": {
+      "R2": {
+        "cylinder": {
+          "path": "tasks/r2/appearance-calibrated/cylinder.glb",
+          "sha256": "1a595d828b171360e89164de9d809c35d58144fac83592ed5acd810f21fcef4d",
+          "parameters": {
+            "roughness": 0.32
+          }
+        }
+      },
+      "R4": {
+        "cup_left": {
+          "path": "tasks/r4/appearance-calibrated/cup_left.glb",
+          "sha256": "741ed4419af926834d57646dd2abb60ee08394d4309c6f4f4d37dbf33c4c096f",
+          "parameters": {
+            "roughness": 0.35,
+            "extensions": {
+              "KHR_materials_clearcoat": {
+                "clearcoatFactor": 1.0,
+                "clearcoatRoughnessFactor": 0.12
+              }
+            },
+            "normal_map_enabled": false,
+            "base_color_constant": [
+              248,
+              248,
+              248
+            ],
+            "floor_shading_normal": {
+              "mode": "axisymmetric_bowl",
+              "curvature_per_m": 10.0,
+              "changed_vertices": 21504,
+              "maximum_implied_sag_mm": 4.5,
+              "approximation": true
+            },
+            "inner_wall_normal_smoothing_mm": 6.0,
+            "path_depth_budget": 8,
+            "source_normal_trial": "c3h-r4-bowl-10"
+          }
+        },
+        "cup_center": {
+          "path": "tasks/r4/appearance-calibrated/cup_center.glb",
+          "sha256": "e499114c77f73f58127325b81d79bc53ef6360739ebd38997802ebb58680ab8d",
+          "parameters": {
+            "roughness": 0.35,
+            "extensions": {
+              "KHR_materials_clearcoat": {
+                "clearcoatFactor": 1.0,
+                "clearcoatRoughnessFactor": 0.12
+              }
+            },
+            "normal_map_enabled": false,
+            "base_color_constant": [
+              248,
+              248,
+              248
+            ],
+            "floor_shading_normal": {
+              "mode": "axisymmetric_bowl",
+              "curvature_per_m": 10.0,
+              "changed_vertices": 21504,
+              "maximum_implied_sag_mm": 4.5,
+              "approximation": true
+            },
+            "inner_wall_normal_smoothing_mm": 6.0,
+            "path_depth_budget": 8,
+            "source_normal_trial": "c3h-r4-bowl-10"
+          }
+        },
+        "cup_right": {
+          "path": "tasks/r4/appearance-calibrated/cup_right.glb",
+          "sha256": "6ea67dd463b643e6469d3275769b1fd3ac8f114416d974f2e8b6cd7d996635c3",
+          "parameters": {
+            "roughness": 0.35,
+            "extensions": {
+              "KHR_materials_clearcoat": {
+                "clearcoatFactor": 1.0,
+                "clearcoatRoughnessFactor": 0.12
+              }
+            },
+            "normal_map_enabled": false,
+            "base_color_constant": [
+              248,
+              248,
+              248
+            ],
+            "floor_shading_normal": {
+              "mode": "axisymmetric_bowl",
+              "curvature_per_m": 10.0,
+              "changed_vertices": 21504,
+              "maximum_implied_sag_mm": 4.5,
+              "approximation": true
+            },
+            "inner_wall_normal_smoothing_mm": 6.0,
+            "path_depth_budget": 8,
+            "source_normal_trial": "c3h-r4-bowl-10"
+          }
+        }
+      },
+      "R5": {
+        "plate": {
+          "path": "tasks/r5/appearance-calibrated/plate.glb",
+          "sha256": "f0082ce844a2cd72e36ed5de1e62717c6a807143d98ae7515ff5b57dc279ba53",
+          "parameters": {
+            "extensions": {
+              "KHR_materials_clearcoat": {
+                "clearcoatFactor": 1.0,
+                "clearcoatRoughnessFactor": 0.035
+              }
+            }
+          }
+        }
+      },
+      "R7": {
+        "upper_cup": {
+          "path": "tasks/r7/appearance-calibrated/upper_cup.glb",
+          "sha256": "94988358f3eede5c81069c020f7d8291ec9e844a322264d228f2f5a70297ef14",
+          "parameters": {
+            "outer_roughness": 0.02,
+            "inner_roughness": 0.07,
+            "base_color_scale": [
+              1,
+              1,
+              0.93
+            ],
+            "geometry": "Identical position/normal/UV buffers and original triangle multiset; only primitive material assignments split",
+            "ior": 1.49,
+            "specular_factor": 0.65
+          }
+        }
+      },
+      "R9": {
+        "square": {
+          "path": "tasks/r9/appearance-calibrated/square.glb",
+          "sha256": "75609026c2992a8fbb935bbec76b52537feaa3ffca286b9424a38c5153010119",
+          "parameters": {
+            "base_color_scale": [
+              1.0,
+              1.26,
+              1.12
+            ]
+          }
+        },
+        "diamond": {
+          "path": "tasks/r9/appearance-calibrated/diamond.glb",
+          "sha256": "4761a79b92507d35c49099d778f064e777acf0a3b55d6e4916636ee7863c8469",
+          "parameters": {
+            "base_color_scale": [
+              1.0,
+              1.26,
+              1.12
+            ]
+          }
+        },
+        "triangle": {
+          "path": "tasks/r9/appearance-calibrated/triangle.glb",
+          "sha256": "cd4a433d95c06e1c64f732275260272712737e97d3df0177f256f8db7f55f1e6",
+          "parameters": {
+            "base_color_scale": [
+              1.0,
+              1.26,
+              1.12
+            ]
+          }
+        },
+        "circle": {
+          "path": "tasks/r9/appearance-calibrated/circle.glb",
+          "sha256": "c166e79cd668b3e6b502862cacad733b65c5d66baa08093c189b31d4d59795b0",
+          "parameters": {
+            "base_color_scale": [
+              1.0,
+              1.26,
+              1.12
+            ]
+          }
+        },
+        "rectangle": {
+          "path": "tasks/r9/appearance-calibrated/rectangle.glb",
+          "sha256": "c216dd0b8890848a1d89905d6918ed4f02e19c42c217ef89312a640d133246f5",
+          "parameters": {
+            "base_color_scale": [
+              1.0,
+              1.26,
+              1.12
+            ]
+          }
+        },
+        "moon": {
+          "path": "tasks/r9/appearance-calibrated/moon.glb",
+          "sha256": "17059a2dec0ecba0aaf0a285c67ddfda96e043c1a48e0009d77ae42438e742a3",
+          "parameters": {
+            "base_color_scale": [
+              1.0,
+              1.26,
+              1.12
+            ]
+          }
+        },
+        "star": {
+          "path": "tasks/r9/appearance-calibrated/star.glb",
+          "sha256": "a38ac3b101b8f94886d15bdb6380598cb24e66c88afe812baaaca692d0049353",
+          "parameters": {
+            "base_color_scale": [
+              1.0,
+              1.26,
+              1.12
+            ]
+          }
+        },
+        "box": {
+          "path": "tasks/r9/appearance-calibrated/box.glb",
+          "sha256": "f821a5585f6db0527912b6e365ed577c9982e69c17c2412f0d8d1e1765025b47",
+          "parameters": {
+            "roughness": 0.77,
+            "base_color_constant": [
+              1,
+              22,
+              31
+            ],
+            "roughness_noise": {
+              "sigma_px": 4,
+              "std": 0.12
+            },
+            "micro_normal": {
+              "sigma_px": 4,
+              "slope_rms": 0.06
+            }
+          }
+        }
+      }
+    },
+    "camera_finish": {
+      "case": "shoulder-n000-e080",
+      "roughness": 0.5,
+      "metallic": 0.95,
+      "method": "Body-fixed side-face color with silver curved shoulder",
+      "parameters": {
+        "name": "shoulder-n000-e080",
+        "roughness": 0.5,
+        "surface_color": {
+          "start": 0.0,
+          "end": 0.8,
+          "uv_border": 0.02
+        },
+        "preserve_mr_uv": true
+      }
+    },
+    "renderer_capabilities": {
+      "renderer_git_head": "c58942c5678f120ebcd472196d1f594fd62638d7",
+      "transmission_supported": true,
+      "ior_supported": true,
+      "clearcoat_supported": true,
+      "specular_factor_supported": true,
+      "material_path_depth_supported": true,
+      "volume_thickness_control_supported": false,
+      "thin_wall_control_supported": false
+    },
+    "validation": {
+      "budget": "D1/I4;4 image warmups;measured t0",
+      "source_physics": "eff0aca",
+      "research_nine_scene_reference": "camrecover-cone-fit; independent R1/R7 RGB and seven-AOV repeats exact",
+      "canonical_entrypoint_scope": "Stock production entry point, canonical asset paths, no research overrides; regression evidence recorded separately before publication",
+      "light_recipe_sha256": "43287ffaa6fb84ba19c45c977d2521737d03ed1837ae3b12ea06a19d4f09ea26",
+      "canonical_nine_scene_rgb_exact": true,
+      "canonical_seven_buffers_exact": true,
+      "canonical_depth_unchanged_vs_previous_release": true,
+      "independent_r1_r7_exact": true,
+      "old_r7_visual_scene_overlay_passed": true,
+      "render_source_commit": "6de22c5b15112d5fa70c2e841c8315794bfd3216",
+      "test_source_commit": "f41c1ae8c3540d0e8e1fcf3199c3681564ec99c7",
+      "native_sha256": "55e565998bfa0a22fd1d9b818358f626b9f1a45a4cb025fb1b84efb4d02f962f"
+    },
+    "approximations": [
+      "R4 wall normals smoothed over6mm; floor shading-normal curvature10/m; positions/collisions unchanged",
+      "Common illumination is fitted, not a unique measurement of real fixtures",
+      "R5 highlights,R7 transmitted texture andR9 shadows retain residual differences",
+      "Legacy component instrumentation failed; excluded from validation"
+    ],
+    "accepted_scenes": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "R6",
+      "R7",
+      "R8",
+      "R9"
+    ],
+    "approval": {
+      "client_date": "2026-10-30",
+      "scope": "Accepted R1-R9 canonical first-frame comparison; publish and sync Qinghai; no remote regression. PR comment/image upload handled by user.",
+      "comparison_png_sha256": "31fd8a52356c43d25a710ad6d1c47567a01c9f24126d5d52dc8928927825583a",
+      "regression_sha256": "9fd872037f161a5bae9515d3fc3d70bc9904496ca563fa1758c44ddc27e4a4fb"
+    },
+    "white_balance_fit": {
+      "source_directory": "station/real-replay-white-balance/2026.11.07",
+      "parameters": [
+        "exposure",
+        "temperature",
+        "tint"
+      ],
+      "stage": "Native renderer colour-correction matrix before tonemapping; no exported-image RGB gains",
+      "fit_source_commit": "0f05fedce143db867f44a0c6bccff8183b271dca",
+      "fit_asset_release": "2026.10.30",
+      "metric": "Area-weighted CIE76 on the same 432 tabletop fitting patches, not a held-out native rerender",
+      "native_before": 3.896333704430722,
+      "native_after": 3.617193789332017,
+      "auxiliary_buffers_exact": 63,
+      "artifacts": {
+        "settings.json": "912139c37f7595c2de8c371df7ae4945e6090e80e5f011f8c0c35714677b8004",
+        "report.json": "68327c468bcdbf06f25c810a7272d15bc62a84d466434f7826e27db41f3cd331",
+        "R1-R9-native-tone-three-column-share.jpg": "932adf5386400e86916b131e9e08e3070f1ba16d3d76e33b8ee21870d8f33601"
+      }
+    }
+  }
+}

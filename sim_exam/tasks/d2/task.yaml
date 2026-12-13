@@ -1,0 +1,150 @@
+# D2 Moving-Cart Pickup — task data. Python: __init__.py (scene build, predicates,
+# contact-speed quality), trajectory.py (cart reference paths from the values
+# below), mechanism.py (bounded PD drive of the cart), support.py and
+# placement.py (coaster support and placement check), cart.py, cup.py, pad.py
+# (assets), common.py (helpers shared with D3-M2).
+# Format: docs/task-config.md. Generated views: scenes/*.yaml.
+id: D2
+# Former task ID: salts the random streams and names the published assets
+# (tasks/e1/, goal cards), so layouts and scene_hash match the earlier numbering.
+source_id: E1
+name: Moving-Cart Pickup
+capabilities: [dynamic, precision]
+
+physics:
+  profile: rigid
+  # The pads, not the pieces, resist rolling in the grip
+  # (docs/architecture.md#rolling-friction).
+  robot_contact: {finger_rolling_friction: 0.003}
+
+layout:
+  center_jitter_m: 0.01
+  line_yaw_jitter_deg: 10
+  # Guard on every level's reference route (CarrierPath.envelope(), which
+  # bounds the figure eight by its rotated corner box). The routes are sized
+  # so that one hand can both pinch the goblet's rim on the cart and set it
+  # on the coaster: with a left coaster the left arm (base y = 0.34) reaches
+  # only to x ~0.34 at y = -0.10 (x ~0.36 at y = -0.08), the right arm
+  # likewise at +y, while nearer the robots (x 0.10-0.26, |y| <= 0.16) both
+  # hold everywhere. L2 and L3 therefore grow towards the robots.
+  path_bounds_xy_m: [[0.13, 0.37], [-0.12, 0.12]]
+  # Cork coaster the goblet must end on (L3; L1/L2 sample it).
+  pad_xy_m: [0.38, 0.30]
+  # Every level keeps the whole pad this far outside the cart's swept
+  # footprint (build() refuses a fixed pad that is closer).
+  pad_path_clearance_m: 0.01
+  # build() fills {motion} (the level's layout.motion), {side} (the
+  # coaster's side), {bowl_mm} (goblet width), {contact_speed_mm_s} (the
+  # relative_contact_speed tolerance), {lift_cm} (toy_lift) and {tilt_deg},
+  # {still_s} (placement.py).
+  instruction: >-
+    A small tray cart carrying a gold goblet {motion} in front of you. Take
+    the goblet off the cart: its bowl is {bowl_mm:g} mm wide, too wide to
+    grip across, so pinch the rim from above with one finger inside the bowl
+    and one outside. Move your hand with the cart so that your fingers first
+    touch the goblet at less than {contact_speed_mm_s:g} mm/s relative speed,
+    and lift it at least {lift_cm:g} cm above the cart's tray. Then stand it
+    upright, tilted less than {tilt_deg:g} degrees, entirely on the square
+    cork coaster on your {side}, release it and keep clear while it stays
+    still for {still_s:g} s.
+  # Reference view: aimed at the coaster centre at target_z_m.
+  reference_view:
+    target_z_m: 0.046
+    eye_m: [0.8, -0.15, 0.4]
+    orthographic_width_m: 0.28
+  # Planar rolling model of the cart, read by the carrier mechanism (copied
+  # to the scene metadata as is): passive drag that tends continuously to
+  # zero at rest, and yaw damping.
+  carrier_support:
+    model: planar_rolling_v1
+    rolling_resistance_n: 0.08
+    rolling_transition_m_s: 0.005
+    yaw_damping_nm_s: 0.002
+  # Time for carrying and placing after the interception window; each level's
+  # timeout_s is intercept_timeout_s plus this.
+  placement_budget_s: 75
+
+# Each level's cart path: trajectory (shape), path (its extents) and
+# speed_mps, the reference speed along the path. intercept_timeout_s is the
+# window for catching the goblet on the moving cart.
+levels:
+  1:
+    label: Straight back-and-forth · 3 cm/s
+    goal_mode: scene_objective
+    tolerance_m: 0.015
+    tolerance_rad: 0.26
+    timeout_s: 105
+    bonus_s: 27.5
+    time_mode: dynamic
+    substep_ms: 1.0
+    layout:
+      side_choices: [left, right]
+      pad_ranges_m:
+        left: [[0.30, 0.44], [0.26, 0.40]]
+        right: [[0.30, 0.44], [-0.40, -0.26]]
+      pad_attempts: 256
+      # Back and forth along y through x_m, between -half_length_m and
+      # +half_length_m, with seeded phase, direction, heading and centre.
+      trajectory: line
+      motion: drives back and forth along a straight line
+      path: {x_m: 0.3, half_length_m: 0.09}
+      speed_mps: 0.03
+      intercept_timeout_s: 30
+  2:
+    label: Figure-eight route · 6 cm/s
+    goal_mode: scene_objective
+    tolerance_m: 0.015
+    tolerance_rad: 0.26
+    timeout_s: 100
+    bonus_s: 25.0
+    time_mode: dynamic
+    substep_ms: 1.0
+    layout:
+      side_choices: [left, right]
+      pad_ranges_m:
+        left: [[0.30, 0.44], [0.26, 0.40]]
+        right: [[0.30, 0.44], [-0.40, -0.26]]
+      pad_attempts: 256
+      # Figure eight (x_m + a sin u, a sin 2u), a = amplitude_m, at constant
+      # arc speed from a random phase: 18 x 18 cm (L1 runs 18 cm along y),
+      # a 0.85 m loop of 14 s. Centred 5 cm nearer the robots than L1, so its
+      # far corners stay where either arm can take the goblet.
+      trajectory: figure_eight
+      motion: drives continuously around a repeating looped path
+      path: {x_m: 0.25, amplitude_m: 0.09}
+      speed_mps: 0.06
+      intercept_timeout_s: 25
+  3:
+    label: Random zigzag with sudden stops · 8 cm/s
+    goal_mode: scene_objective
+    tolerance_m: 0.015
+    tolerance_rad: 0.26
+    timeout_s: 95
+    bonus_s: 22.5
+    time_mode: dynamic
+    substep_ms: 1.0
+    layout:
+      # Straight legs through random corners in the x_m, y_m box, drawn from
+      # the episode seed and driven in a loop. 18 x 22 cm, at least the L2
+      # extent; the coaster is on the left at L3, and the left arm reaches
+      # farther on its own side, so the box reaches 12 cm left and 10 cm
+      # right of the centre line.
+      trajectory: random_polyline
+      motion: drives along a random zigzag path with sudden stops and reversals
+      path:
+        corners: 40
+        x_m: [0.16, 0.34]
+        y_m: [-0.10, 0.12]
+        # Explicit reversals are part of L3; random turns alone need not
+        # produce a reversal within a 20-second episode. Corners
+        # reversal_first, + reversal_every, ... repeat the corner two before,
+        # so the cart turns back on its last leg.
+        reversal_first: 4
+        reversal_every: 8
+        # Sudden stops: the cart halts at a corner with stop_probability for
+        # a time in stop_s, and always at fixed_stop.
+        stop_probability: 0.35
+        stop_s: [0.15, 0.45]
+        fixed_stop: {corner: 2, duration_s: 0.3}
+      speed_mps: 0.08
+      intercept_timeout_s: 20

@@ -1,0 +1,164 @@
+# T1 Table Sweeping — task data. Python: __init__.py (scene build, debris scatter,
+# checkpoints, predicates and quality), assets.py (broom, dustpan, rack, bins
+# and debris from the tasks/c3/v2 manifest), mechanisms.py (Sweep: tool grip,
+# dustpan lip gap and bin lid bookkeeping).
+# Format: docs/task-config.md. Generated views: scenes/*.yaml.
+id: T1
+# Former task ID: salts the random streams and names the published assets
+# (tasks/c3/, goal cards), so layouts and scene_hash match the earlier numbering.
+source_id: C3
+name: Table Sweeping
+capabilities: [bimanual, long_horizon, articulation]
+
+physics:
+  profile: rigid
+  # All rigid bodies. The Newton solver keeps untouched light debris still
+  # under a two-handed gripping load where CG with 100 iterations drifted;
+  # keep 100 iterations.
+  constraint_solver: newton
+  solver_iterations: 100
+  # Factor independent contact islands separately; preserve the 1 ms step
+  # and Newton convergence settings for the light debris.
+  block_solve: true
+  # The pads, not the pieces, resist rolling in the grip (docs/architecture.md#rolling-friction).
+  robot_contact: {finger_rolling_friction: 0.003}
+
+layout:
+  # The dustpan mouth faces +Y (towards the piles), its handle points at the
+  # right arm; the broom stands in a rack on the left.
+  # A sweep ends at the lip, at the far end of the left arm's reach; the
+  # dustpan sits just right of the centreline so that end stays inside joint
+  # limits (at y -0.07 a short brush in the pan put joint 5 at its limit). At
+  # x 0.25 a turned brush keeps >= 0.2 rad of joint margin over the whole
+  # gather band; at 0.30 the right edge had ~0.1.
+  pan_xy_m: [0.25, -0.03]
+  pan_yaw_deg: -90
+  # The rack stands outside the left base, well behind the spill, so a
+  # turned broom gathering the spill stays clear of it. Straight in front of
+  # the base (y 0.32) a held broom twisted out of the pads while leaving the
+  # clip.
+  broom_xy_m: [0.18, 0.42]
+  # The broom starts this far above the table, each debris item this far
+  # above its resting height.
+  broom_lift_m: 0.0002
+  debris_lift_m: 0.0003
+  # Pile 0 is spilled coffee beans; pile 1 mixes peanuts, crisps and beans.
+  # name: the pile in the English instruction ("the {name} pile"); contents:
+  # debris kind and count, placed in this order.
+  piles:
+    0: {name: coffee bean, center_m: [0.21, 0.15], contents: {bean: 20}}
+    1: {name: "peanut, potato chip and coffee bean", center_m: [0.29, 0.16], contents: {chip: 3, peanut: 4, bean: 8}}
+  # Each item lands at a random normal offset from its pile centre (sigma_m
+  # by pile: all beans or mixed), without overlap, inside area_m (x, y
+  # minimum and maximum). Every spill stays in front of the mouth, clear of
+  # the lip and the rack. Each level overrides the scatter distribution below.
+  spill:
+    center_jitter_m: 0.015
+    uniform_fraction: 0.10
+    sigma_m: {bean: 0.015, mixed: 0.022}
+    area_m: [[0.14, 0.10], [0.36, 0.26]]
+  # Goal variants: the order in which the two piles are swept.
+  pile_orders: [[0, 1], [1, 0]]
+
+# instruction: {first} and {second} are the pile names in the goal's order;
+# {min_pct} is the share of debris that earns full credit (COLLECT_RATIO), {lip_gap_mm} MAX_LIP_GAP_M, {lift_cm} LIFT_HEIGHT,
+# {tilt_deg} the lifted pan's tilt limit (LEVEL_COS) and {lid_open_deg} /
+# {lid_closed_deg} the lid angles, all from __init__.py.
+# L2 and L3 spill wider and further, so the robot must gather stragglers from
+# beyond the mouth width with extra strokes, and then empty the pan into a
+# bin standing at bin_xy_m.
+levels:
+  1:
+    label: L1 · Sweep two piles into the dustpan
+    tolerance_m: 0.003
+    tolerance_rad: 0.15
+    timeout_s: 450
+    bonus_s: 150.0
+    substep_ms: 1
+    layout:
+      # Independent domains, rather than small shifts of one fixed arrangement.
+      pan_area_m: [[0.20, -0.04], [0.30, 0.02]]
+      broom_area_m: [[0.10, 0.40], [0.28, 0.54]]
+      broom_grasp_tilts_deg: [25, 24, 22, 20, 35, 15, 5, 45]
+      broom_grasp_height_offsets_m: [0.0, -0.01, -0.02]
+      spill:
+        area_m: [[0.09, 0.095], [0.37, 0.355]]
+        center_inset_m: [0.03, 0.04]
+        lip_clearance_m: 0.014
+        rack_clearance_m: 0.07
+        uniform_fraction: 0.65
+        sigma_m: {bean: 0.055, mixed: 0.07}
+      instruction: >-
+        Sweep the snack debris scattered on the table (coffee beans, peanuts in shell and potato
+        chips) into the grey dustpan. Hold the dustpan by its upright handle, which points toward
+        your right arm, with one gripper, and take the short hand broom from the wooden rack
+        beyond your left arm with the other. Sweep the {first} pile first, then the {second}
+        pile, moving debris only with the broom: a piece gripped by a gripper never counts. Keep
+        the dustpan's front lip within {lip_gap_mm:g} mm of the table whenever the broom pushes
+        debris, and finish holding both tools with at least {min_pct:g}% of each pile at rest
+        inside the dustpan.
+  2:
+    label: L2 · Lift the pan and pour into a narrow basket
+    tolerance_m: 0.003
+    tolerance_rad: 0.15
+    timeout_s: 640
+    bonus_s: 215.0
+    substep_ms: 1
+    layout:
+      pan_area_m: [[0.20, -0.04], [0.30, 0.02]]
+      broom_area_m: [[0.10, 0.40], [0.28, 0.54]]
+      broom_grasp_tilts_deg: [25, 24, 22, 20, 35, 15, 5, 45]
+      broom_grasp_height_offsets_m: [0.0, -0.01, -0.02]
+      instruction: >-
+        Sweep the scattered coffee beans, peanuts and potato chips into the grey dustpan with the
+        short hand broom from the wooden rack beyond your left arm, holding the dustpan by its
+        upright handle (it points toward your right arm) with the other gripper, lip on the
+        table; sweep the {first} pile before the {second} pile. Move debris only with the broom;
+        gripped pieces never count. Then lift the dustpan, tilted less than {tilt_deg:g}
+        degrees, until its bottom is more than {lift_cm:g} cm above the table with at least
+        {min_pct:g}% of the debris still inside, and tip it into the waste basket on your right,
+        past the dustpan, so that at least {min_pct:g}% of all debris comes to rest inside.
+      piles:
+        0: {center_m: [0.18, 0.18]}
+        1: {center_m: [0.28, 0.19]}
+      spill:
+        uniform_fraction: 0.65
+        center_inset_m: [0.03, 0.04]
+        lip_clearance_m: 0.014
+        rack_clearance_m: 0.07
+        sigma_m: {bean: 0.07, mixed: 0.09}
+        # Kept clear of the dustpan lip.
+        # The right edge stays within a turned broom's gather reach: a stroke
+        # start (item + ~0.06) past x 0.44 is at the left arm's reach limit.
+        area_m: [[0.09, 0.095], [0.37, 0.355]]
+      # The wastebasket (150 mm mouth, 172 mm rim) stands on the right arm's
+      # side behind the dustpan, clear of the spill.
+      bin_xy_m: [0.43, -0.38]
+  3:
+    label: L3 · Open the lid and pour into a lidded bin
+    tolerance_m: 0.003
+    tolerance_rad: 0.15
+    timeout_s: 890
+    bonus_s: 300.0
+    substep_ms: 1
+    layout:
+      instruction: >-
+        Open the hinged lid of the green wheeled bin on your right, past the dustpan, to at least
+        {lid_open_deg:g} degrees; it hinges at its far edge and has a handle bar on its near
+        edge. Sweep the scattered coffee beans, peanuts and potato chips into the grey dustpan
+        with the short hand broom from the wooden rack beyond your left arm, holding the dustpan
+        with the other gripper; sweep the {first} pile before the {second} pile, moving debris
+        only with the broom, as gripped pieces never count. With at least {min_pct:g}% of the
+        debris in the dustpan, empty it into the bin so that at least {min_pct:g}% rests inside,
+        then close the lid fully, to within {lid_closed_deg:g} degrees.
+      # The same spill as L2.
+      piles:
+        0: {center_m: [0.18, 0.18]}
+        1: {center_m: [0.28, 0.19]}
+      spill:
+        uniform_fraction: 0.70
+        sigma_m: {bean: 0.07, mixed: 0.09}
+        area_m: [[0.12, 0.09], [0.38, 0.30]]
+      # The lidded bin (196 mm rim) stands far enough toward -y that the
+      # right gripper base clears its body while the pan is lifted over it.
+      bin_xy_m: [0.40, -0.42]

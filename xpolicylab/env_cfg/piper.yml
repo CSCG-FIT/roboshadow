@@ -1,0 +1,10 @@
+# XPolicyLab env_cfg_type "piper": RoboShadow's dual-Piper station.
+# Read by XPolicyLab/utils/process_data.py on the policy server and in training.
+config_name: piper
+
+config:
+  sim: sim_exam
+  robot: dual_piper
+
+observation:
+  collect_freq: 25

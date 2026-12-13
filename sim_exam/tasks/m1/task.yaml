@@ -1,0 +1,172 @@
+# M1 Defect Inspection — task data. Python: __init__.py (scene build, tray slot
+# order, predicates, T2 quality), vessels.py (procedural mug/bowl
+# pool, defect classes, grasp hints), appearance.py (trays and conveyor from
+# their manifests), mechanisms.py (conveyor drive, inspection history).
+# Format: docs/task-config.md. Generated views: scenes/*.yaml.
+id: M1
+# Former task ID: salts the random streams and names the published assets
+# (tasks/d3/, goal cards), so layouts and scene_hash match the earlier numbering.
+source_id: D3
+name: Defect Inspection
+capabilities: [vision, active_observation, dynamic]
+
+# The contact and drive settings of P1's rigid bricks, changed as commented.
+# Conveyor free coordinates are driven alongside body transforms.
+physics:
+  profile: rigid
+  # Native rigid box-vs-convex contacts made untouched vessels bounce
+  # 7-170 mm at specific table spots (x = 0.36 m; 2 cm away they rested
+  # still); Newton's collision pipeline kept all of them at rest in the same
+  # settle probe.
+  rigid_native_contacts: false
+  enable_multiccd: false
+  robot_contact: {stiffness: 200000, damping: 1000}
+
+layout:
+  # Trays flank the table centre (L3: the belt). Each tray is within reach
+  # of the arm on its side; an item whose tray is on the other side has to
+  # change hands. y = +/-0.32 leaves the fingers room above side sources at
+  # |y| = 0.10. staging_xy_m: an unmarked spot on the centre line, recorded
+  # as the unscored region "staging".
+  trays_xy_m: {reject: [0.33, 0.32], accepted: [0.33, -0.32]}
+  staging_xy_m: [0.30, 0.0]
+  # Target slots in a tray, 3 x 2: columns column_step_m apart along x, rows
+  # row_offset_m either side of the tray centre (fill order: tray_slots()).
+  tray_slots: {column_step_m: 0.075, row_offset_m: 0.055}
+  # Defect classes of the defective vessels (vessels.py).
+  defect_classes: [geometric, appearance]
+  require_appearance_defect: false
+  # Mugs start with the handle towards +x or -x, turned by up to this yaw
+  # either way.
+  mug_yaw_jitter_rad: 0.25
+  # Instruction wording: the trays' colours, each defect class's look (in
+  # the order of vessels.GEOMETRIC + vessels.APPEARANCE). build() fills
+  # {count}, {defects} (the level's defect classes), the tray colours and
+  # sides (from trays_xy_m), {still_s} (d1 geometry.STILL_S) and, at L3,
+  # {speed_mm_s} from the conveyor mechanism.
+  tray_colors: {reject: red, accepted: green}
+  defect_names:
+    chip: a chipped rim
+    handle_broken: a broken-off mug handle
+    handle_missing: a missing mug handle (only stubs left)
+    stain: a brown stain
+    crack: a dark crack running down from the rim
+  instruction: >-
+    The table holds {count} ceramic pieces (mugs or small bowls) between two
+    trays. Inspect each piece and sort it: defective pieces go into the
+    {reject_color} tray on your {reject_side}, intact pieces into the
+    {accepted_color} tray on your {accepted_side}. A piece is defective if it
+    has {defects}; speckled or two-tone glaze is normal. Place every piece
+    entirely inside its tray (any orientation), release it and let it rest
+    still for {still_s:g} s.
+  reference_view_target_m: [0.4, 0, 0.1]
+
+levels:
+  1:
+    label: Sort geometric defects
+    goal_mode: scene_objective
+    tolerance_m: 0.015
+    tolerance_rad: 0.2
+    # Time for cross-side handovers, wrist-camera views, placement and
+    # settling.
+    timeout_s: 560
+    bonus_s: 185.0
+    substep_ms: 1.0
+    params:
+      # <kind>_carry_step_m: carry step hint stored with each bowl (mug)
+      # asset as cartesian_carry_step_m; part of the recorded scene, not
+      # used in scoring.
+      bowl_carry_step_m: 0.005
+    layout:
+      vessels: 4
+      # Every static episode includes good left -> right and bad right -> left.
+      require_cross_side_sorting: true
+      mug_grasp_angles_deg: [90, 60, 120]
+      # Defective vessels per scene, an inclusive range.
+      defective: [1, 2]
+      defect_classes: [geometric]
+      # Vessel k starts at spot k. Side sources between the staging spot and
+      # the trays; handles along +/-x (54 mm) clear 0.09-0.10 m neighbours.
+      source_xy_m: [[0.27, 0.10], [0.27, -0.10], [0.36, 0.10], [0.36, -0.10]]
+  2:
+    label: Appearance defects on any side
+    goal_mode: scene_objective
+    tolerance_m: 0.015
+    tolerance_rad: 0.2
+    # Time for side inspections of every piece, cross-side handovers,
+    # placement and settling.
+    timeout_s: 620
+    bonus_s: 205.0
+    substep_ms: 1.0
+    params:
+      # Carry step hints stored with the assets, as at L1.
+      bowl_carry_step_m: 0.005
+      mug_carry_step_m: 0.010
+    layout:
+      # L2 adds side appearance inspection rather than crowding more items
+      # into the arms' shared grasp workspace.
+      vessels: 4
+      require_cross_side_sorting: true
+      mug_grasp_angles_deg: [90, 60, 120]
+      defective: [1, 3]
+      # At least one side (appearance) defect that needs a changed viewpoint.
+      require_appearance_defect: true
+      instruction: >-
+        The table holds {count} ceramic pieces (mugs or small bowls) between
+        two trays. Inspect each piece and sort it: defective pieces go
+        into the {reject_color} tray on your {reject_side}, intact pieces into
+        the {accepted_color} tray on your {accepted_side}. A piece is
+        defective if it has {defects}; speckled or two-tone glaze is normal.
+        Stains and cracks can be on any side, including the side facing away
+        from the cameras, so look at every side of each piece before sorting
+        it. Place every piece entirely inside its tray (any orientation),
+        release it and let it rest still for {still_s:g} s.
+      source_xy_m: [[0.27, 0.10], [0.27, -0.10], [0.36, 0.10], [0.36, -0.10]]
+  3:
+    label: Inspect on a moving conveyor
+    goal_mode: scene_objective
+    tolerance_m: 0.015
+    tolerance_rad: 0.2
+    # build() replaces the timeout by the last item's time to leave the
+    # inspection zone plus a bounded final placement budget.
+    timeout_s: 90
+    bonus_s: 45.0
+    time_mode: dynamic
+    substep_ms: 1.0
+    params:
+      # Carry step hints stored with the assets, as at L1.
+      bowl_carry_step_m: 0.005
+      mug_carry_step_m: 0.010
+    layout:
+      vessels: 4
+      defective: [0, 4]
+      # Items start inside the inspection zone and stay on the moving belt
+      # run, belt_item_spacing_m apart.
+      belt_first_item_x_m: 0.33
+      # 180 mm leaves room to grasp a mug behind the one ahead of it; four
+      # pieces fit within the conveyor run.
+      belt_item_spacing_m: 0.18
+      # Items arrive every 20-30 s, leaving time to grasp and place each one
+      # before the next; they keep moving while being grasped.
+      belt_speed_mps: [0.006, 0.009]
+      final_placement_budget_s: 90
+      # A slot through the tabletop under the belt's near end (its outline is
+      # in the conveyor manifest), over a steel catch bin: a piece left on
+      # the belt falls off the end through the slot, out of the fingers'
+      # reach (appearance.add_discharge_slot). Heights below the tabletop.
+      catch_bin:
+        depth_m: 0.25
+        wall_m: 0.004
+      mug_yaw_jitter_rad: 0.15
+      instruction: >-
+        A conveyor belt along the middle of the table carries {count} ceramic
+        pieces (mugs or small bowls) toward you at about {speed_mm_s:g} mm/s.
+        Pick every piece off the belt, intact ones too, preferably before it
+        passes the yellow mark nearest you; a piece that reaches the end of
+        the belt drops through a slot in the table and is lost. Sort every
+        piece: defective pieces go into the {reject_color} tray on your
+        {reject_side}, intact pieces into
+        the {accepted_color} tray on your {accepted_side}. A piece is
+        defective if it has {defects}, possibly on the side facing away from
+        the cameras; speckled or two-tone glaze is normal. Each piece must end
+        entirely inside its tray, released and still for {still_s:g} s.

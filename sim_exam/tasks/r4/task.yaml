@@ -1,0 +1,84 @@
+# R4: a teleoperated episode on the real rig (stack_cups), rebuilt as a sim
+# task. Not part of the benchmark. Scene, robot bases and recorded commands
+# come from the imported asset tasks/r4/real-replay-v1 (see
+# sim_exam/tasks/common/real_replay.py); the targets are where the operator
+# left the objects. Format: docs/task-config.md. Generated views: scenes/*.yaml.
+id: R4
+name: "Real replay: Stack Cups"
+capabilities: [real_replay]
+benchmark: false
+
+physics:
+  profile: rigid
+  # Native solver settings of the delivered MJCF, shared by all recordings.
+  solver_iterations: 100
+  impratio: 10.0
+  ls_iterations: 50
+  noslip_iterations: 3
+  noslip_tolerance: 1.0e-6
+  cone: elliptic
+  integrator: implicitfast
+  # Hundreds of convex parts per cup, plate, basket or sorting box: the
+  # shared profile's contact buffers overflow (narrowphase overflow, then an
+  # illegal memory access) in R4, R5 and R9.
+  nconmax: 8192
+  njmax: 32768
+
+params:
+  # Fingertip contact on the V100 (docs/real-replay.md#fingertip-friction): the
+  # finger's law wins over every object's (finger_priority), so a pinch on an
+  # edge or corner is squeezed out as on the real sponge, while flat-pad
+  # grasps of these light parts keep a wide margin.
+  robot_contact:
+    finger_friction: 0.3
+    finger_torsional_friction: 0.001
+    finger_rolling_friction: 0.0001
+    finger_priority: 1
+
+layout:
+  object_visuals:
+    cup_left: tasks/r4/appearance-calibrated/cup_left.glb
+    cup_center: tasks/r4/appearance-calibrated/cup_center.glb
+    cup_right: tasks/r4/appearance-calibrated/cup_right.glb
+  settle_s: 0.5
+  # Each target: body, optional relative_to body (its frame), rotation
+  # pose | tilt | none, and optional within_m box (centred on center_m in the
+  # relative_to frame, or on region_center_m for scoring only) replacing the
+  # position tolerance; point_m scores a body point instead of its origin and
+  # reference_turns accepts the recorded pose turned about the reference's z.
+  #
+  # Each cup is scored in the cup it sits in, so a lower cup that stops short
+  # is not counted again for the one above. The 10 mm tolerance is the
+  # distance from that cup's axis, as the instruction says; axial_m bounds the
+  # depth: a cup let go off-axis can wedge on the lip about 8 mm above the
+  # seated depth, still well inside the cup below.
+  targets:
+    - {body: cup_right, relative_to: cup_center, rotation: tilt, axial_m: 0.02}
+    - {body: cup_left, relative_to: cup_right, rotation: tilt, axial_m: 0.02}
+  # The cups are identical and scattered: {side[...]} is where each starts,
+  # left to right in the top camera image (sim_exam/tasks/common/real_replay.py).
+  instruction: >-
+    Nest the three identical cups into one upright stack, naming them left, middle and right as the top camera sees them at the start: put the {side[cup_right]} cup into the {side[cup_center]} cup, then the {side[cup_left]} cup into the {side[cup_right]} one on top, each sunk into the cup below with its opening up and within {tolerance_mm:g} mm of the stack's axis, and let go.
+  # Each cup is scattered independently, its centre in front of both arms
+  # around the recorded row (x 0.25 m, y -0.14 to 0.26 m).
+  initialization:
+    workspace_xy_m: [[0.04, -0.45], [0.60, 0.50]]
+    yaw_deg: [-180.0, 180.0]
+    bodies:
+      cup_left: {centre_xy_m: [[0.15, -0.30], [0.45, 0.35]]}
+      cup_center: {centre_xy_m: [[0.15, -0.30], [0.45, 0.35]]}
+      cup_right: {centre_xy_m: [[0.15, -0.30], [0.45, 0.35]]}
+    arm_workspace_radius_m: 0.58
+    camera_margin_px: 12.0
+    minimum_gap_m: 0.003
+    table_clearance_m: 0.0001
+    attempts: 2048
+
+setting:
+  name: Random tabletop layout
+  tolerance_m: 0.01
+  tolerance_deg: 10
+  timeout_s: 150
+  bonus_s: 20
+  substep_ms: 1.0
+  goal_mode: scene_objective

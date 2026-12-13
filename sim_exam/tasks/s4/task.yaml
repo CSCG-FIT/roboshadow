@@ -1,0 +1,102 @@
+# S4 Order Picking — task data. Python: __init__.py (scene build, product catalog,
+# proxies and grasp hints, predicates, checkpoint weights), contacts.py
+# (product and tray contact geometry, robot colliders), visuals.py (cabinet,
+# tray and product appearance), menu.py (L3 paper order card and its printed
+# items); S3's geometry.py supplies the shelf boards and item proxies.
+# Format: docs/task-config.md. Generated views: scenes/*.yaml.
+id: S4
+# Former task ID: salts the random streams and names the published assets
+# (tasks/d2/, goal cards), so layouts and scene_hash match the earlier numbering.
+source_id: D2
+name: Order Picking
+capabilities: [vision, long_horizon, active_observation]
+
+# Stiff finger-pad contact, as in P1.
+physics:
+  profile: rigid
+  robot_contact: {stiffness: 200000, damping: 1000}
+
+layout:
+  # Product catalog: SKU names, which are also the names printed on the
+  # packages and used in the instruction, and the keys of the contact and
+  # visual manifests. The index picks the proxy colour; 0, 1, 6 and 7 are
+  # bottles.
+  products: [orange juice, apple juice, oat snack, soap, mint gum, lemon gum, milk, water]
+  # The two-shelf cabinet moves this much deeper, leaving a wrist corridor
+  # between the centred tray and the cabinet front.
+  cabinet_shift_x_m: 0.08
+  # The steel tray; its inner floor is the scored "basket" region.
+  tray_xy_m: [0.245, 0.0]
+  # L1/L2 use the same continuous domain, including mirrored source/tray lanes.
+  position_augmentation:
+    cabinet_xy_m: [0.012, 0.025]
+    product_xy_m: [0.010, 0.010]
+    tray_xy_m: [0.012, 0.025]
+    tray_spot_xy_m: [0.003, 0.003]
+  # Shelf slots in stock order: four per shelf from y_start_m in y_step_m
+  # steps (+y to -y), bottom shelf then top shelf, at depth front_x_m; a ninth
+  # item stands in a back row (back_x_m) of the bottom shelf.
+  shelf_slots: {front_x_m: 0.505, back_x_m: 0.585, y_start_m: 0.15, y_step_m: 0.10}
+  # L1/L2 instructions list the order as {items}, e.g. "2 x orange juice,
+  # 1 x oat snack". build() also fills {still_s} (d1 geometry.STILL_S) and, at
+  # L3, the menu side and the list_inspected limits.
+  list_item: "{count} x {name}"
+  list_separator: ", "
+  instruction: >-
+    Take these products from the two-shelf wooden cabinet and put them into
+    the steel tray on the table in front of it: {items}. Each product has its
+    name printed on its front label, and similar-looking products may stand
+    side by side, so check the labels. Place each product entirely inside the
+    tray (any orientation), release it and let it rest still for {still_s:g}
+    s. When you finish, the tray must hold exactly these products in these
+    quantities and nothing else.
+  max_sampling_attempts: 256
+  similar_pairs: [[mint gum, lemon gum], [milk, water]]
+  rear_skus: [orange juice, apple juice, milk, water]
+  tray_spots_m: [[0.31, 0.11], [0.31, 0], [0.23, -0.11], [0.31, -0.11], [0.23, 0]]
+  reference_view_target_m: [0.4, 0, 0.1]
+
+# Each episode samples stock slots and two distinct quantity-based orders.
+levels:
+  1:
+    label: Two-item text list
+    tolerance_m: 0.015
+    tolerance_rad: 0.2
+    timeout_s: 160
+    bonus_s: 55.0
+    substep_ms: 1.0
+    layout: {unique_stock: 4, duplicates: 0, order_unique: 2, order_repeat: 1}
+  2:
+    label: Quantities and look-alike products
+    tolerance_m: 0.015
+    tolerance_rad: 0.2
+    timeout_s: 400
+    bonus_s: 135.0
+    substep_ms: 1.0
+    layout: {unique_stock: 7, duplicates: 1, order_unique: 4, order_repeat: 2}
+  3:
+    label: Paper list and out-of-stock items
+    tolerance_m: 0.015
+    tolerance_rad: 0.2
+    timeout_s: 370
+    bonus_s: 150.0
+    substep_ms: 1.0
+    layout:
+      unique_stock: 7
+      duplicates: 2
+      order_unique: 3
+      order_repeat: 2
+      required_clearance_slots: [0, 1, 8]
+      paper_list_xy_m: [0.44, 0.425]
+      instruction: >-
+        Your shopping list is the printed menu card lying flat on the table on
+        your {menu_side}, beside the cabinet. First you must inspect it
+        closely: hold a wrist camera above the card, pointed at it and within
+        {inspect_distance_cm:g} cm of its centre, for at least
+        {inspect_dwell_s:g} s, or lift the card more than {menu_lift_cm:g} cm.
+        Then put each product marked "PICK N" into the steel tray in front of
+        the two-shelf wooden cabinet, N of each; a product may stand behind
+        another on the lower shelf. Leave products marked "DO NOT PICK" on the
+        shelf and skip items marked "OUT OF STOCK". Each product must end
+        entirely inside the tray, released and still for {still_s:g} s, and
+        the tray must hold exactly the listed products and quantities.

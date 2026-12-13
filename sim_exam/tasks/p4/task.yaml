@@ -1,0 +1,265 @@
+# P4 Interlocking Puzzles — task data. Python: __init__.py (level and family dispatch),
+# common.py (rest mats, goal and asset helpers), bayonet.py / keyhole.py /
+# drawer.py (L1 families; keyhole.py and drawer.py also build the L2 gate and
+# catch families), lockbox.py (L2), luban.py (L3), burr.py and
+# burr_catalog.json (six-piece burr designs and their analysis), scoring.py
+# (PuzzleContacts mechanism, predicates, quality).
+# Format: docs/task-config.md. Generated views: scenes/*.yaml.
+id: P4
+# Former task ID: salts the random streams and names the published assets
+# (tasks/b4/, goal cards), so layouts and scene_hash match the earlier numbering.
+source_id: B4
+name: Interlocking Puzzles
+capabilities: [precision, spatial, bimanual]
+
+physics:
+  profile: rigid
+  robot_contact: {stiffness: 200000, damping: 1000}
+
+layout:
+  color_names: [red, blue, yellow, green, orange]
+  part_labels_en: {KX: UPPER BAR, LX: LOWER BAR, H1: FRONT BAR, H2: REAR BAR, V1: LEFT POST, V2: RIGHT POST}
+  # Felt rest mats, one on each side, for the released parts. {mat} in an
+  # instruction is the mat's prompt (left is the robot's left, +y); in a goal
+  # name or checkpoint label it is the mat's short label.
+  mat_size_m: [0.36, 0.30, 0.004]
+  mats:
+    left: {xy_m: [0.24, 0.29], label: left felt mat, prompt: the felt mat on your left}
+    right: {xy_m: [0.24, -0.29], label: right felt mat, prompt: the felt mat on your right}
+  reference_view: {eye_m: [0.85, -0.7, 0.65]}
+  instruction_cards:
+    # Between the mats (x <= 0.42 m) and the far edge of the real rig's top
+    # camera (10 px inside its frame: x = 0.643 m on the centreline) there is
+    # 0.22 m of table; the station camera reached 0.68 m and fitted 0.27 m.
+    size_m: [0.215, 0.215, 0.0008]
+    positions_xy_m: [[0.53, 0.0]]
+    # Appended (after a space) to every instruction; {rest_s} is how long a
+    # released part must lie still on its mat (scoring.REST_S).
+    instruction_suffix: >-
+      The printed step card on the far side of the table shows the steps,
+      with arrows in the real directions; match parts by shape, since its
+      colours differ from the real ones. Work gently without forcing a jammed
+      part. The removed part counts as placed once it is released and lies
+      entirely on the mat, still, for {rest_s:g} s.
+
+# Every level shares the same primitives: find the one free degree of freedom,
+# move a captured part along it, and put the released part on a mat. L1 and
+# L2 sample one puzzle family per seed (layout.families); L3's puzzle names
+# its module. tolerance_m is also the level's
+# clearance gap between the puzzle's parts (the gap ladder).
+levels:
+  1:
+    label: Take-apart wooden pieces · orientation and bent-path extraction
+    tolerance_m: 0.006
+    tolerance_deg: 15
+    timeout_s: 100
+    bonus_s: 45.0
+    substep_ms: 1.0
+    # Quality scores each piece's peak contact force on the puzzle against
+    # force_ref (N).
+    params: {force_ref: 20}
+    layout:
+      # One family per seed (uniform), then one of its size templates. Each
+      # family captures one part by rigid geometry and frees it by a
+      # different single motion. Family entries are merged over this layout.
+      families:
+        # A T-headed peg captured under a slotted plate: turn, then lift.
+        bayonet:
+          templates:
+            - {name: standard, base_m: 0.120, head_m: [0.060, 0.030, 0.012]}
+            - {name: compact, base_m: 0.108, head_m: [0.054, 0.027, 0.012]}
+            - {name: elongated, base_m: 0.132, head_m: [0.066, 0.030, 0.012]}
+          base_xy_m: [0.17, 0.0]
+          base_jitter_m: 0.01
+          # The slot takes one of these yaws.
+          slot_yaws_deg: [0, 45, 90, 135]
+          # The peg starts turned 90 +/- 25 degrees from the slot, either way,
+          # so its head bar is locked under the plate; it is jittered +/-3 mm
+          # and lifted 0.5 mm.
+          peg_turn_deg: 90
+          peg_turn_jitter_deg: 25
+          peg_jitter_m: 0.003
+          initial_wall_clearance_m: 0.0005
+          initial_pose_attempts: 128
+          peg_lift_m: 0.0005
+          goal_name: Remove the peg · {mat}
+          instruction: >-
+            A wooden peg is locked in the square wooden block in front of you:
+            its T-shaped head is trapped under the slotted cover plate. Grasp
+            the peg's round shaft and turn it until the bar on top of the peg,
+            which is parallel to the hidden head, lines up with the slot in
+            the plate; only then can the head pass. Lift the peg straight out
+            and put it on {mat}.
+          reference_view: {target_m: [0.17, 0, 0.06]}
+        # A round-headed pin under a keyhole plate: slide along the narrow
+        # slot to the wide window, then lift. head_diameter_m is the
+        # circumscribed diameter of the 16-point star head (the window is that
+        # + gap); travel_m is the slide from the start to the window centre.
+        keyhole:
+          templates:
+            - {name: standard, head_diameter_m: 0.044, travel_m: 0.135, slot_waypoints_m: [[-0.09, -0.045], [-0.045, -0.045], [-0.045, 0], [0, 0]]}
+            - {name: compact, head_diameter_m: 0.040, travel_m: 0.126, slot_waypoints_m: [[-0.084, -0.042], [-0.042, -0.042], [-0.042, 0], [0, 0]]}
+          # Where the window centre sits: the lift happens here, within the
+          # vertical wrist's reach; the start lies travel_m back along the slot.
+          window_xy_m: [0.155, 0.0]
+          base_jitter_m: 0.01
+          # Direction from the start to the window.
+          slide_yaws_deg: [0, 45, 90, 135, 180, 225, 270, 315]
+          slide_lift_m: 0.002
+          peg_jitter_m: 0.002
+          peg_lift_m: 0.0005
+          goal_name: Remove the round-headed pin · {mat}
+          instruction: >-
+            A round-headed pin is trapped under the cover plate of the wooden
+            block in front of you. Holding it by its round cap, slide the pin
+            along the narrow slot, turning at each right-angle bend, to the
+            centre of the square window at the slot's end; only there can the
+            head pass the plate. Then lift the pin straight out and put it on
+            {mat}.
+          reference_view: {target_m: [0.155, 0, 0.06]}
+        # A T-profile drawer bar in a rail: its flange runs under two lips,
+        # the far end is closed. Pull it out toward the robots, then lay it on
+        # a mat.
+        drawer:
+          templates:
+            - {name: standard, base_length_m: 0.100, bar_length_m: 0.140}
+            - {name: long, base_length_m: 0.115, bar_length_m: 0.150}
+          base_xy_m: [0.30, 0.0]
+          base_jitter_m: [0.01, 0.01]
+          rail_yaws_deg: [-45, -15, 15, 45]
+          goal_name: Pull out the T-profile bar · {mat}
+          instruction: >-
+            A wooden T-profile bar sits in a rail that is turned at an angle
+            on the table; its wide base runs under the rail's lips and the far
+            end of the rail is closed. Grasp the end of the bar that sticks
+            out and pull the bar out along the rail's own direction through the
+            open end, not straight toward you, then put it on {mat}.
+          reference_view: {target_m: [0.27, 0, 0.04]}
+  2:
+    label: Wooden trick locks · sequential unlocking
+    tolerance_m: 0.003
+    tolerance_deg: 5
+    timeout_s: 180
+    bonus_s: 90.0
+    substep_ms: 1.0
+    params: {force_ref: 15}
+    layout:
+      families:
+        # A wooden trick lock: rotary latch, slider and key bar in a tunnel.
+        lockbox:
+          templates:
+            - {name: standard, body_m: [0.140, 0.100], key_m: [0.025, 0.150, 0.025]}
+            - {name: compact, body_m: [0.126, 0.090], key_m: [0.025, 0.135, 0.025]}
+            - {name: elongated, body_m: [0.154, 0.110], key_m: [0.025, 0.165, 0.025]}
+          # The lock body is jittered +/-10 mm in x and +/-5 mm in y.
+          body_xy_m: [0.26, 0.0]
+          body_jitter_m: [0.01, 0.01]
+          # Goal variants: take the key bar out, or also push the slider back.
+          # {mat} is the mat on the key bar's exit side.
+          goals:
+            extract:
+              name: Open the trick lock
+              instruction: >-
+                Open the wooden trick lock in front of you in this order: turn
+                the latch lever by its knob until it stops (it turns only one
+                way), push the slider on top by its knob along its slot until
+                it stops, then pull the key bar out of the tunnel from the end
+                that sticks out and put it on {mat}.
+            restore_slider:
+              name: Open the trick lock and restore the slider
+              instruction: >-
+                Open the wooden trick lock in front of you in this order: turn
+                the latch lever by its knob until it stops (it turns only one
+                way), push the slider on top by its knob along its slot until
+                it stops, then pull the key bar out of the tunnel from the end
+                that sticks out and put it on {mat}. Finally push the slider
+                back to where it started.
+          reference_view: {target_m: [0.26, 0, 0.06]}
+        # The L1 keyhole pin with a sliding gate on the plate that blocks the
+        # pin's way to the window: push the gate aside, slide the pin to the
+        # window, lift it out.
+        gate:
+          templates:
+            - {name: standard, head_diameter_m: 0.044, travel_m: 0.060}
+            - {name: compact, head_diameter_m: 0.040, travel_m: 0.056}
+          window_xy_m: [0.155, 0.0]
+          base_jitter_m: 0.01
+          # The slot runs along +/-y, so the gate, a prismatic joint across
+          # the slot, is pushed along x: always away from the robots, where
+          # the pushed gate stays out of the pin's carry to either mat.
+          slide_yaws_deg: [90, 270]
+          peg_jitter_m: 0.002
+          peg_lift_m: 0.0005
+          # The gate bar crosses the slot.
+          gate_bar_m: [0.012, 0.090, 0.012]
+          # Goal variants: take the pin out, or also push the gate back.
+          # {mat} is the mat on the pin's starting side.
+          goals:
+            extract:
+              name: Push the gate aside and remove the pin
+              instruction: >-
+                A gate bar lying across the cover plate blocks the
+                round-headed pin's straight slot. First push the gate bar away
+                from you until it stops, then hold the pin by its round cap,
+                slide it along the slot to the centre of the square window,
+                lift it straight out and put it on {mat}.
+            restore_gate:
+              name: Push the gate aside, remove the pin and restore the gate
+              instruction: >-
+                A gate bar lying across the cover plate blocks the
+                round-headed pin's straight slot. First push the gate bar away
+                from you until it stops, then hold the pin by its round cap,
+                slide it along the slot to the centre of the square window,
+                lift it straight out and put it on {mat}. Finally push the gate
+                bar back toward you to where it started.
+          reference_view: {target_m: [0.155, 0, 0.06]}
+        # The L1 drawer bar with a stop block on its top that a rotary catch
+        # holds: swing the catch out toward the robots, then pull the bar.
+        catch:
+          templates:
+            - {name: standard, base_length_m: 0.100, bar_length_m: 0.140}
+            - {name: long, base_length_m: 0.115, bar_length_m: 0.150}
+          base_xy_m: [0.29, 0.0]
+          base_jitter_m: [0.01, 0.01]
+          goal_name: Swing the catch and pull out the bar · {mat}
+          instruction: >-
+            A catch lever lies across the top of the wooden bar in the rail,
+            just in front of the small stop block on the bar. First grip the
+            knob at the lever's end and swing the lever toward you until it
+            stops, then grasp the end of the bar that sticks out, pull the bar
+            straight out of the rail toward you and put it on {mat}.
+          reference_view: {target_m: [0.27, 0, 0.04]}
+  3:
+    label: Six-piece burr · piece-by-piece disassembly
+    tolerance_m: 0.0015
+    tolerance_deg: 3
+    timeout_s: 600
+    bonus_s: 200.0
+    substep_ms: 1.0
+    params: {force_ref: 10}
+    layout:
+      # A six-piece burr from burr_catalog.json, standing in a cradle.
+      puzzle: luban
+      cradle_xy_m: [0.35, 0.0]
+      cradle_jitter_m: 0.01
+      instruction_cards:
+        size_m: [0.205, 0.205, 0.0008]
+        positions_xy_m: [[0.527, 0.23], [0.527, -0.23]]
+        # The cards name the pieces in the burr's X-forward frame
+        # (part_labels_en): FRONT BAR is the far one. {all_rest_s} is how
+        # long all pieces must lie still (scoring.ALL_REST_S).
+        instruction_suffix: >-
+          The printed step cards on the far side of the table, read left to
+          right, show the full removal order; there FRONT BAR is the
+          left-right bar farther from you and REAR BAR the nearer one. Card
+          colours differ from the real pieces: match pieces by shape. Work
+          gently without forcing a jammed piece. Lay the pieces on the mats
+          apart from each other, not touching or stacked. You are done when
+          every piece is released and lies still on a mat for {all_rest_s:g} s.
+      goal_name: Take the burr apart · key piece on the {mat}
+      instruction: >-
+        Take the wooden burr puzzle in the cradle completely apart. Only one
+        piece can move at the start: remove it first and put it on {mat}. Then
+        remove the other pieces one at a time, each with one straight pull or
+        lift, and put them on either felt mat.
+      reference_view: {target_m: [0.35, 0, 0.10], eye_m: [0.9, -0.65, 0.7]}

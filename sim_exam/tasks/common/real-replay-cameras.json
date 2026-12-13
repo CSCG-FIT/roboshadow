@@ -1,0 +1,73 @@
+{
+  "schema": "sim_exam.real-replay-cameras.v3",
+  "convention": "flange_from_camera maps RealSense RGB optical points (x right, y down, z forward) into the V100 link6 frame; metres",
+  "source": {
+    "package": "mujoco_replays_9tasks_20261021",
+    "file": "tasks/stack_cups/wrist_alignment.json",
+    "sha256": "bc974878c9300e3dacf1eca3586b6199bdc7854f7d34dede7ded43f53bc0cd66",
+    "method": "wrist-to-flange pose from self-visible V100 fingers; independent of robot joints/base/cup motion",
+    "values": "as imported from the delivered MJCF of build_rotate .. holes (within 4e-11 of the fit)"
+  },
+  "wrist": {
+    "left": {
+      "serial": "262722074859",
+      "mount_body": "left/link6",
+      "flange_from_camera": [
+        [
+          0.021415488428760072,
+          0.9480795226157688,
+          0.31731151200675545,
+          -0.07210244319999996
+        ],
+        [
+          -0.9994152227030467,
+          0.02876344083722277,
+          -0.01848991889173092,
+          0.005290449307000011
+        ],
+        [
+          -0.02665688437865261,
+          -0.31672998479439746,
+          0.9481410903696577,
+          0.032386529139999995
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "right": {
+      "serial": "262722072080",
+      "mount_body": "right/link6",
+      "flange_from_camera": [
+        [
+          0.0189620200230817,
+          0.9436263415450926,
+          0.33046901418872576,
+          -0.07384305358999994
+        ],
+        [
+          -0.9997732230748158,
+          0.02109965557821993,
+          -0.002882179223337565,
+          0.0008936095488000026
+        ],
+        [
+          -0.00969248261485129,
+          -0.3303394195016764,
+          0.9438124409563885,
+          0.032291054390000004
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  }
+}

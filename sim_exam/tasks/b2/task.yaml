@@ -1,0 +1,454 @@
+# UTTER-inspired furniture at 0.65 scale; see README for sources and adaptations.
+id: B2
+name: Threaded Furniture
+capabilities:
+- precision
+- bimanual
+- long_horizon
+physics:
+  profile: rigid
+  rigid_native_contacts: null
+  enable_multiccd: null
+  # Seven threaded joints and four pin fits hold more signed-distance contacts
+  # than the default 2048: past the limit the solver drops the excess.
+  nconmax: 4096
+  njmax: 16384
+  # The four-threaded-leg route reached 1,024,705 mesh triangle pairs; keep
+  # all candidates instead of truncating Newton's 1,000,000 default buffer.
+  max_triangle_pairs: 2000000
+  robot_contact:
+    stiffness: 200000
+    damping: 1000
+    # Imported URDF shapes otherwise inherit Newton's 100 mm query gap.
+    # Bound robot proximity queries; threaded meshes keep their own 0.5 mm gap.
+    gap: 0.005
+layout:
+  appearance_materials:
+    frame: {color: '#bec4cb', metallic: 1.0, roughness: 0.28}
+    fastener: {color: '#b7bec5', metallic: 1.0, roughness: 0.20}
+    fixture: {color: '#69747d', metallic: 1.0, roughness: 0.34}
+    pad: {metallic: 0.0, roughness: 0.72}
+  thread:
+    pitch_m: 0.0039
+    # Three starts: an inclined wrist turns a leg's collar well under a
+    # radian per grip, so each turn should drive it as far as it can, and a
+    # thread start comes round every third of a turn to catch the stud. The
+    # 13-degree lead still locks against the thread's friction.
+    starts: 3
+    major_radius_m: 0.0078
+    depth_m: 0.00156
+    lead_in_m: 0.00065
+    pilot_m: 0.0052
+    stud_length_m: 0.0143
+    socket_depth_m: 0.0156
+    socket_outer_radius_m: 0.0169
+    sdf_resolution: 256
+    friction: 0.3
+  seat:
+    size_m:
+    - 0.182
+    - 0.182
+    - 0.0182
+    center_xy_m:
+    - 0.1
+    - 0.0
+    color: '#e8e6df'
+    leg_offset_m: 0.0676
+    backrest_bolt_xy_m:
+    - -0.0442
+    - 0.0
+    armrest_bolt_y_m: 0.0481
+    corner_radius_m: 0.0182
+    # Moulding walls thinner than scale would make them: the finished
+    # armchair weighs under 1 kg.
+    skin_m: 0.00217
+    wall_m: 0.00191
+    rib_m: 0.00173
+  support:
+    # One central column whose four diagonal arms end under the leg sockets:
+    # pressing a leg into a socket cannot tip the seat, and the edges stay
+    # free for the backrest and armrest flanges.
+    # As low as the hanging frames allow: over the upturned seat the
+    # wrists turn a bolt or a leg's collar only a little, the less the
+    # higher they reach.
+    height_m: 0.0677
+    column_m: 0.0433
+    # The arm tips stop 11 mm inside the seat's edges: any closer and the
+    # armrest frames hanging past the edges rest on their corners.
+    arm_width_m: 0.0208
+    arm_reach_m: 0.1023
+    pad_m: 0.0026
+    clearance_m: 0.0004
+    # Two locating posts touch the side edges near the rear corners and
+    # take the screwing torque, leaving the rear edge free for the backrest
+    # to slide in along. They are short along the edge: the armrest panels
+    # hang past the sides just in front of them.
+    stop_m:
+    - 0.012
+    - 0.0104
+    stop_lip_m: 0.0035
+    stop_x_m: -0.068
+    color: '#464d52'
+  leg:
+    # Twelve flats, like the bolts': an inclined wrist over the seat turns
+    # less than a radian, enough to hand the turn on a flat of 30 degrees.
+    grip_sides: 12
+    turn_clearance_m: 0.00078
+    tool_tilt_deg: 40.0
+    alternate_tool_tilts_deg: [35.0, 45.0, 50.0]
+    width_m: 0.0286
+    length_m: 0.1573
+    colors:
+    - blue
+    - cream
+    foot_diameter_m: 0.0182
+    # The foot pad stands proud of the tube end, as on the product: a lifting
+    # shoulder for the fingers, and a flat the leg rests on when lying down.
+    foot_flange_m: 0.0026
+    collar_height_m: 0.0312
+    corner_radius_m: 0.0078
+    wall_m: 0.00217
+    color: '#e8e6df'
+    foot_colors:
+      blue: '#75858d'
+      cream: '#a6a69c'
+    foot_height_m: 0.0039
+    # Grasp hints stored in the leg's asset. Grip height: high on the collar,
+    # since lower down a finger at a rear socket reaches the seat and the
+    # backrest's bar.
+    grasp_height_m: 0.021
+    # Grip force: a leg held by its collar, well off upright, slips along
+    # the jaws at 7 N; the fingers reach about 10 N.
+    grasp_preload_n: 9.0
+    pregrasp_distance_m: 0.0191
+    turn_mode: held
+  bolt:
+    # Twelve flats: over the upturned seat's high holes an inclined wrist
+    # turns through less than a radian, enough to hand the turn on a flat
+    # of 30 degrees but not one of 45.
+    grip_sides: 12
+    turn_clearance_m: 0.00052
+    tool_tilt_deg: 0.0
+    # Over the upturned seat's high bolt holes (L2, L3) the wrist reaches
+    # down only inclined.
+    alternate_tool_tilts_deg: [5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 35.0, 40.0, 45.0]
+    socket_outer_radius_m: 0.0104
+    knob_m:
+    - 0.0208
+    - 0.0208
+    - 0.013
+    color: '#6b7175'
+    corner_radius_m: 0.0039
+    # Half way up the knob: an inclined hand's finger tips then stay above
+    # the rack it stands in.
+    grasp_height_m: 0.0065
+  bracket:
+    bar_thickness_m: 0.0078
+    hole_m: 0.0182
+    panel_thickness_m: 0.0104
+    edge_clearance_m: 0.00039
+    backrest:
+      bar_width_m: 0.039
+      bar_inner_m: 0.0234
+      panel_width_m: 0.156
+      # A low back, as high as the armrests: hanging under the upturned
+      # seat it sets how low the seat can sit (see support.height_m).
+      rise_m: 0.058
+      color: '#e8e6df'
+      # A narrow top rail on long posts: the jaws take a post well clear of
+      # the flange root above and the rail below.
+      panel_height_m: 0.016
+      lean_deg: 8
+      grasp_y_m: 0.0702
+      grasp_depth_m: 0.046
+      tool_tilt_deg: 30.0
+      tcp_offset_m: 0.0
+    armrest:
+      # Narrow enough for the jaws to take the bar across its width.
+      bar_width_m: 0.0485
+      bar_inner_m: 0.0156
+      panel_width_m: 0.117
+      rise_m: 0.0598
+      color: '#e8e6df'
+      rail_height_m: 0.0104
+      grasp_y_m: 0.0507
+      grasp_depth_m: 0.052
+      tool_tilt_deg: 38.0
+      tcp_offset_m: 0.0104
+    # Short: a hand inclined on a low backrest's post clears it.
+    root_height_m: 0.009
+    post_width_m: 0.0156
+    edge_radius_m: 0.0026
+    locating_pins:
+      radius_m: 0.00325
+      length_m: 0.0065
+      spacing_m: 0.0338
+      lead_in_m: 0.0013
+      tip_radius_m: 0.00234
+      radial_clearance_m: 0.00026
+      seating_tolerance_m: 0.00039
+      angle_tolerance_deg: 0.8
+    torsional_friction_m: 0.0078
+  racks:
+    rail_width_m: 0.0104
+    rail_gap_m: 0.0195
+    rail_margin_m: 0.0325
+    jitter_m: 0.0026
+    color: '#464d52'
+    legs:
+      rail_height_m: 0.0208
+      # Each pair as far in from its arm's base as the other.
+      xy_m:
+        leg_left_0:
+        - 0.175
+        - 0.283
+        leg_left_1:
+        - 0.265
+        - 0.283
+        leg_right_0:
+        - 0.175
+        - -0.205
+        leg_right_1:
+        - 0.265
+        - -0.205
+    bolts:
+      rail_height_m: 0.0286
+      xy_m:
+        bolt_backrest:
+        - 0.33
+        - -0.15
+  stands:
+    # Height of the waiting frame's panel edge above the table; the block
+    # under the bar is as tall as the frame plus this ledge.
+    ledge_m: 0.013
+    width_m: 0.0234
+    panel_gap_m: 0.0013
+    color: '#464d52'
+    # Offsets from each bracket's installed hole to the hole of the bracket
+    # waiting on its stand. L3's brackets lie loose; the robot stages them
+    # here first, in their installed orientation.
+    offset_m:
+      # Beside the seat's back, on the holding arm's side, within that arm's
+      # reach. Its panel hangs below the seat, so a backrest carried in from
+      # the front would sweep across the edge stop.
+      backrest:
+      - -0.031
+      - 0.125
+      # Beside the seat's sides towards the arms: farther forward or out no
+      # wrist pose carries an armrest from its stand to the seat clear of
+      # the edge stops; the right one also clears the backrest's stand.
+      armrest_left:
+      - -0.06
+      - -0.0919
+      armrest_right:
+      - -0.06
+      - 0.1519
+    heel_margin_m: 0.0026
+    # A low sill on the heel's line, for tipping a loose bracket up against.
+    sill_m: 0.0
+    sill_width_m: 0.052
+  # L3 only: legs and brackets lie loose on the table, bolts stand in a tray,
+  # and each arm has a funnel holder to stand a leg up in before carrying it.
+  scatter: null
+  holders:
+    diameter_m: 0.052
+    height_m: 0.0347
+    mouth_m: 0.0433
+    bore_m: 0.0182
+    cone_depth_m: 0.0173
+    color: '#464d52'
+    xy_m:
+      # Behind the backrest's ground on the left: in front of it the
+      # loose backrest found no room to lie.
+      left:
+      - 0.1
+      - 0.45
+      right:
+      - 0.33
+      - -0.38
+  tray:
+    pocket_m: 0.0191
+    margin_m: 0.0104
+    height_m: 0.026
+    spacing_m: 0.0347
+    # Between the arm bases, within reach of both arms.
+    center_xy_m:
+    - 0.0
+    - -0.04
+    color: '#464d52'
+  # The policy's prompt. {parts} is the level's parts_text, filled with the
+  # sides and edges computed from this layout ({backrest_side}, {bolt_side},
+  # {backrest_edge}); {colored}/{plain} name the pad colours (leg_colors_en),
+  # {where} the goal's pair of sockets; in finish_text {screws} is "leg" or
+  # "leg and bolt" and {settle_s} the release time that screw_tight measures
+  # (scoring.SETTLE_S).
+  instruction: >-
+    The warm-white chair seat lies upside down on the post in front of you,
+    sockets up. {parts} Legs with {colored} foot pads go into the {where} pair
+    of leg sockets, legs with {plain} pads into the other pair. {finish}
+  finish_text: >-
+    Turn every {screws} clockwise (seen from above) until tight, then release
+    everything and leave it untouched for {settle_s:g} s.
+  leg_colors_en:
+    blue: grey-blue
+    cream: warm-grey
+  goal_names:
+    front: Grey-blue pads at the front
+    back: Grey-blue pads at the back
+  # The seat's front (+x) is the side away from the robots.
+  goal_where:
+    front: far (away from you)
+    back: near (closest to you)
+  reference_view:
+    target_m:
+    - 0.1
+    - 0
+    - 0.19
+    eye_m:
+    - 0.85
+    - -0.7
+    - 0.6
+  design:
+    reference: https://humanoid-ikea-assembly-challenge.github.io/
+    product: IKEA UTTER stool, 280 x 280 x 270 mm
+    scale: 0.65
+    source_dimensions_m:
+    - 0.28
+    - 0.28
+    - 0.27
+    family: UTTER-inspired stool; custom bolted backrest and armrest extensions, not
+      IKEA products
+    material: reinforced polypropylene
+    density_kg_m3: 1050.0
+    color: '#e8e6df'
+    hardware_color: '#6b7175'
+    fixture_color: '#464d52'
+    edge_radius_m: 0.0013
+levels:
+  1:
+    label: Stool · four legs
+    tolerance_m: 0.00065
+    tolerance_deg: 3
+    timeout_s: 620
+    bonus_s: 210.0
+    substep_ms: 1.0
+    layout:
+      thread_clearance_m: 0.00039
+      brackets: []
+      racks:
+        row_jitter_m: [0.07, 0.06]
+        jitter_m: 0.012
+      parts_text: >-
+        Screw the metal legs standing in the racks on your left and right into
+        the leg sockets.
+      support:
+        height_m: 0.0104
+      leg:
+        # Turned through its flats like a spanner, with loose jaws: the
+        # pilot settles instead of a round shaft being lifted out of the
+        # first thread at every regrip.
+        turn_mode: spanner
+        turn_clearance_m: 0.0002
+  2:
+    label: Chair · add a backrest
+    tolerance_m: 0.00065
+    tolerance_deg: 3
+    # The upturned seat's legs turn a 30-degree flat at a time under an
+    # inclined wrist, with a release and regrasp for each flat.
+    timeout_s: 980
+    bonus_s: 325.0
+    substep_ms: 1.0
+    layout:
+      thread_clearance_m: 0.00039
+      leg:
+        # Transmit torque through the flats without pinching the collar: the
+        # pilot guides it while its weight seats the first thread.
+        turn_mode: spanner
+        # Twelve flats change width by only 1 mm. A wider opening loses
+        # contact when the leg tilts slightly on the first thread.
+        turn_clearance_m: 0.0002
+      brackets:
+      - backrest
+      parts_text: >-
+        Fit the metal legs from the racks on your left and right, and the
+        backrest waiting on its stand to your {backrest_side}, already turned
+        the way it mounts: lay its flat bar on the seat's {backrest_edge} edge,
+        hole over the threaded hole there and frame hanging down outside the
+        edge, and fix it with the thumb bolt from the rack on your
+        {bolt_side}.
+      seat:
+        # 8 cm further out than L1: the backrest hangs over the near edge,
+        # and closer in no wrist pose carries it from its stand to the seat.
+        # Midway between the arm bases, which are not symmetric about y = 0:
+        # on y = 0 the right arm's armrest lay too close to its own base.
+        center_xy_m:
+        - 0.18
+        - 0.02
+      racks:
+        row_jitter_m: [0.07, 0.06]
+        jitter_m: 0.012
+        bolts:
+          xy_m:
+            # On the fastening arm's side, clear of the leg rack.
+            bolt_backrest:
+            - 0.22
+            - -0.3
+  3:
+    label: Armchair · add armrests
+    tolerance_m: 0.00065
+    tolerance_deg: 3
+    timeout_s: 1200
+    bonus_s: 450.0
+    substep_ms: 1.0
+    layout:
+      thread_clearance_m: 0.00039
+      brackets:
+      - backrest
+      - armrest_left
+      - armrest_right
+      # Both armrests look the same, but each is scored on the edge on its
+      # own side of the table (see README, known issues).
+      parts_text: >-
+        All parts lie loose; the thumb bolts stand in the tray between your
+        arms. Fit the metal legs, the backrest on the seat's {backrest_edge}
+        edge and an armrest on each side edge, taking the armrest lying on that
+        side of the table. Each frame's flat bar lies on the seat over a
+        threaded hole, frame hanging down outside the edge; push both armrest
+        pins fully into their holes and bolt every frame.
+      seat:
+        # 4 cm further out than L1: the backrest hangs over the near edge,
+        # and closer in no wrist pose carries it from its stand to the seat.
+        # Midway between the arm bases, which are not symmetric about y = 0:
+        # on y = 0 the right arm's armrest lay too close to its own base.
+        center_xy_m:
+        - 0.14
+        - 0.02
+      stands:
+        # Loose brackets are tipped up onto their stands from the table:
+        # the frame stands on the table against the sill, bar on the block.
+        ledge_m: 0.0
+        sill_m: 0.013
+      scatter:
+        # Loose parts lie flat inside this table region, at least ``gap_m``
+        # from every fixture, from the chair's working volume and from
+        # each other.
+        x_m:
+        - 0.03
+        - 0.45
+        # Within an arm's reach of a lying grasp: beyond about 0.55 m out
+        # to the side a frame lying there could not be picked up.
+        y_m:
+        - -0.55
+        - 0.55
+        keep_out_m:
+        - - -0.05
+          - 0.34
+          - -0.091
+          - 0.169
+        gap_m: 0.025
+        # Loose brackets lie with their frame within this of pointing away
+        # from their stand, the way they lie before being tipped up onto it.
+        bracket_yaw_deg: 70
+        # Brackets lie at least this far out (a limit from an earlier station
+        # layout, kept so that the generated layouts stay unchanged).
+        bracket_x_min_m: 0.15

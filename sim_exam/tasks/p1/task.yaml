@@ -1,0 +1,418 @@
+# P1 Block Building — task data. Python: __init__.py (scene build, staging
+# poses, target heights on the measured supports, checkpoints, fitted
+# reference view), templates.py (reads the builds below), objects.py (scanned
+# and procedural brick geometry), mat.py (printed base mat), scoring.py
+# (construction matching, predicates, quality).
+# Format: docs/task-config.md. Generated views: scenes/*.yaml.
+id: P1
+# Former task ID: salts the random streams and names the published assets
+# (tasks/a1/, goal cards), so layouts and scene_hash match the earlier numbering.
+source_id: A1
+name: Block Building
+capabilities: [vision, precision, long_horizon]
+
+physics:
+  profile: rigid
+  # The pads, not the pieces, resist rolling in the grip (docs/architecture.md#rolling-friction).
+  robot_contact: {stiffness: 200000, damping: 1000, finger_rolling_friction: 0.006}
+
+layout:
+  # Centre of the work area on the table. Builds are authored facing -Y and
+  # turned so their front faces the robots (-X).
+  build:
+    center_xy_m: [0.25, 0.0]
+    yaw_deg: -90
+  # Spaced lanes (x, y) outside the assembly footprint, split across both
+  # arms; pile entries may pin one by index. Every lane lies inside the real
+  # rig's top camera with room for a brick, its jitter and its height: that
+  # camera hangs at y = +0.055 m, so its image ends near y = -0.51 m at a
+  # brick's height on the right but 0.66 m on the left, and the right side
+  # has no 0.60 m row (a cube there was 40-110 px out of frame). The last
+  # four, just off the base mat, are pinned for small bricks that stand high
+  # on the build.
+  staging_lanes_m:
+    - [0.17, 0.24]   # 0
+    - [0.17, -0.24]  # 1
+    - [0.17, 0.43]   # 2
+    - [0.17, -0.43]  # 3
+    - [0.17, 0.60]   # 4
+    - [0.29, 0.24]   # 5
+    - [0.29, -0.24]  # 6
+    - [0.29, 0.43]   # 7
+    - [0.29, -0.43]  # 8
+    - [0.29, 0.60]   # 9
+    - [0.41, 0.24]   # 10
+    - [0.41, -0.24]  # 11
+    - [0.41, 0.43]   # 12
+    - [0.41, -0.43]  # 13
+    - [0.41, 0.60]   # 14
+    - [0.17, 0.16]   # 15
+    - [0.17, -0.16]  # 16
+    - [0.33, 0.13]   # 17
+    - [0.33, -0.13]  # 18
+  # Staged bricks start with their lowest point 0.5 mm above the table; pile
+  # bricks are jittered by up to 10 mm in x and y.
+  # L1 draws its pile lanes from basic, lanes where every L1 brick can be
+  # picked up: at x = 0.41 m (lanes 10-14) neither arm can grasp the scaled
+  # slab and roof lying low on the table. Lanes 15/16 are only 80 mm from
+  # lanes 0/1: two 1.5x bricks long along Y do not fit side by side there.
+  staging_candidates:
+    basic: [0, 1, 5, 6, 17, 18]
+  staging_lift_m: 0.0005
+  staging_jitter_m: 0.01
+  staging_clearance_m: 0.006
+  staging_attempts: 128
+  # Printed goal card (selected goal only); 4:3 like the reference render it
+  # carries. Centred behind the build and clear of the staging lanes; turned
+  # so the picture reads upright from the robots. At x = 0.52 m all four
+  # corners fall inside the real rig's top camera (on the station camera
+  # 0.54 m fitted; the real rig's camera is 38 mm closer to the tabletop and
+  # put the far corners 9 px out of frame there).
+  goal_card:
+    size_m: [0.32, 0.24, 0.001]
+    xy_m: [0.52, 0.0]
+    yaw_deg: -90
+  # Reference render: an oblique orthographic view whose frame hugs the
+  # finished build. direction is given for a build facing -Y (it turns with
+  # the build); margin scales the fitted width.
+  reference_view:
+    # Keep more than 30 degrees from the calibrated work-camera axes.
+    direction: [1.0, -1.0, 0.7]
+    size_px: [1200, 900]
+    margin: 1.12
+  # Release, then no robot contact and under 2 mm / 2 deg motion for this long
+  # (construction_stable).
+  stable_duration_s: 2.0
+  # A brick's checkpoint weight is 1 / its support depth, times this for a
+  # pile piece that starts on its side (turned), so the bricks that must be
+  # turned over pay more than the ones that only need carrying.
+  turned_weight: 1.5
+  # {name}: the build's name (builds below; the card's corner label is its id);
+  # {tolerance_mm}, {tolerance_deg}: the level's tolerances; {stable_s}:
+  # stable_duration_s. L2 and L3 override it in their layout.
+  instruction: >-
+    Build the {name} shown on the picture card lying flat on the table beyond the paper mat,
+    centred in front of you; the card shows the finished build from your front-right and above.
+    Use blocks of the same shape, size and colour as in the picture; not every block on the
+    table is needed. Stand the bottom blocks on the outlines printed on the paper mat, with the
+    build's front facing you where the small arrow on the mat's near edge points. Every block
+    must end within {tolerance_mm:g} mm and {tolerance_deg:g} degrees of its place in the
+    picture. Then release the build and keep the grippers off it while it stands still for
+    {stable_s:g} s.
+  # Procedural wooden solids next to the scanned set (objects.py), unscaled
+  # metres. Each shares a module with the scanned brick it may replace in a
+  # build (shapes below), so spacing, supports and target heights hold: the
+  # hexagonal prism is a cube's width across its flats (flats face the
+  # build's X) and its height; the trapezoid, inverted T and L block have the
+  # triangle's 42 mm base, 30 mm depth and a flat bottom. All have a pair of
+  # parallel faces 30 mm (45 mm at L1) apart for a pinch. name is the
+  # provenance name stored in the asset; it is part of the hashed asset data,
+  # so it keeps its original Chinese text: hexagonal prism, trapezoid prism,
+  # inverted T block, L block.
+  procedural_bricks:
+    hex_prism: {name: 六棱柱, across_flats_m: 0.0296, height_m: 0.0298}
+    trapezoid: {name: 梯形棱柱, bottom_m: 0.042, top_m: 0.016, height_m: 0.0209, depth_m: 0.030}
+    t_block: {name: 倒T形块, bar_m: [0.042, 0.010], stem_m: [0.014, 0.020], depth_m: 0.030}
+    l_block: {name: L形块, bar_m: [0.042, 0.010], stem_m: [0.012, 0.020], depth_m: 0.030}
+  # Paint colours P1 adds to the shared wood palette (object_geometry.PALETTE);
+  # their satin paint maps are P1 assets (tasks/a1/paint/<split>/<name>.png,
+  # prepare-wood-materials.py --a1). Every scheme below keeps its colours at
+  # least 20 CIELAB dE76 apart, and new colours at least 27 from the table
+  # and the base mat; a near_* colour is 10-13 dE from its base, like
+  # near_red (11) and near_blue (10).
+  paint_colors:
+    magenta: "#b24a8b"
+    teal: "#1c9fb5"
+    navy: "#2f3e7a"
+    lime: "#8fae3c"
+    near_green: "#6a8a6a"
+    near_magenta: "#a95a8a"
+    near_lime: "#9aa850"
+  # Checkpoint names of the builds' semantic parts (slot "part").
+  part_labels:
+    wall: Wall
+    eaves: Eaves
+    roof: Roof
+    trunk: Trunk
+    canopy: Canopy
+    legs: Legs
+    body: Body
+    neck: Neck
+    head: Head
+    tail: Tail
+    wheels: Wheels
+    chassis: Chassis
+    cab: Cab
+    boiler: Boiler
+    cab_roof: Cab roof
+    chimney: Chimney
+    cowcatcher: Cowcatcher
+    gateway: Gateway
+    towers: Towers
+    gate_wall: Gate wall
+    gate_dome: Gate dome
+    balconies: Balconies
+    counterweights: Counterweight roofs
+    flags: Flagpoles
+    arch: Bridge arch
+    piers: Piers
+    deck: Deck
+    post: Centre post
+    lamps: Lamp posts
+    end_caps: End caps
+
+# Each level has one pile of bricks shared by two builds (goal variants); a
+# build may leave some of the pile unused (spare pieces).
+#   scale: brick size factor over the scanned set (brick_000-brick_006).
+#   L2/L3 staging headings and positions come from the checked asset catalog.
+#   pile: piece id, brick kind (objects.py), colour and optionally a pinned
+#     staging lane; the rest fill the free lanes in order, then the
+#     distractors.
+#   turned: pile pieces that start on a side face and must be turned over.
+#   shapes: groups of pile pieces whose kind is drawn per seed (stream
+#     "shapes"), one kind for the whole group, the pile kind listed first.
+#     Every combination needs its printed goal card and base mat in the
+#     asset release (generate-task-cards.py) and, at L2/L3, staging catalog
+#     entries "<piece>:<kind>".
+#   color_schemes: each seed paints the level with one scheme, a map from
+#     every authored colour (pile and distractors) to a paint colour; the
+#     first is the authored one. Colours stay distinct within a scheme and a
+#     near_* colour maps to the near_* of its base's colour, so colour
+#     credit and near-colour distractors keep their meaning. Each scheme
+#     needs its goal cards in the asset release (generate-task-cards.py).
+#   distractors: brick kind, colour and size factor. alternatives lists
+#     further kinds: each seed draws the kind uniformly from those of
+#     [kind, *alternatives] the pile does not use (stream "shapes").
+#     Distractors take random free lanes, limited to distractor_lanes where a
+#     level lists them.
+#   builds: goal id, English name (the instruction's {name}) and slots. A
+#     slot places one pile piece:
+#     xy_m is in unscaled metres relative to the work area; the height follows
+#     from the supports' measured tops (the bottom layer stands on the printed
+#     base mat). orientation "up" is the brick as scanned (e.g. plates on
+#     edge), "flat" a plate lying on its broad face. after lists pieces that
+#     must already be in place without carrying this one, e.g. a
+#     counterweight. part names the semantic part (part_labels). The first
+#     slot is the build's reference piece.
+# Pieces side by side at the same height keep roughly 10 mm between them
+# (9.6 mm at the tightest), so a brick can be set down next to its neighbour
+# without pushing it. Where placement errors add up (bridge lamps and end
+# caps) the gap is wider.
+levels:
+  1:
+    label: "Basic pick and place: small house / small tree"
+    tolerance_m: 0.015
+    tolerance_deg: 15
+    timeout_s: 240
+    bonus_s: 80.0
+    substep_ms: 1.0
+    layout:
+      scale: 1.5
+      pile:
+        - {id: cube_a, kind: cube, color: orange}
+        - {id: cube_b, kind: cube, color: orange}
+        - {id: slab, kind: rect_plate, color: green}
+        - {id: roof, kind: triangle, color: green}
+      turned: []
+      # Both walls/trunk blocks are cubes or hexagonal prisms; the roof/crown
+      # is a triangle, trapezoid, inverted T or L block: 8 builds per goal.
+      shapes:
+        blocks: {pieces: [cube_a, cube_b], kinds: [cube, hex_prism]}
+        roof: {pieces: [roof], kinds: [triangle, trapezoid, t_block, l_block]}
+      color_schemes:
+        - {orange: orange, green: green}
+        - {orange: red, green: blue}
+        - {orange: yellow, green: purple}
+        - {orange: blue, green: lime}
+        - {orange: magenta, green: teal}
+        - {orange: navy, green: yellow}
+        - {orange: teal, green: red}
+        - {orange: lime, green: navy}
+      # One procedural shape per seed in the roof's colour, staged in an
+      # outer lane (y = +-0.43 m) beyond the pile, never between a brick and
+      # the build.
+      distractors:
+        - {kind: hex_prism, alternatives: [trapezoid, t_block, l_block], color: green, size_scale: 1.0}
+      distractor_lanes: [2, 3, 7, 8, 12, 13]
+      builds:
+        # Two walls with a doorway between them, a flat eave slab and a roof.
+        - id: house
+          name: house
+          slots:
+            - {piece: cube_a, xy_m: [-0.0185, 0], yaw_deg: 0, orientation: up, supports: [], part: wall}
+            - {piece: cube_b, xy_m: [0.0185, 0], yaw_deg: 0, orientation: up, supports: [], part: wall}
+            - {piece: slab, xy_m: [0, 0], yaw_deg: 0, orientation: flat, supports: [cube_a, cube_b], part: eaves}
+            - {piece: roof, xy_m: [0, 0], yaw_deg: 0, orientation: up, supports: [slab], part: roof}
+        # Stacked trunk under a two-layer canopy.
+        - id: tree
+          name: tree
+          slots:
+            - {piece: cube_a, xy_m: [0, 0], yaw_deg: 0, orientation: up, supports: [], part: trunk}
+            - {piece: cube_b, xy_m: [0, 0], yaw_deg: 0, orientation: up, supports: [cube_a], part: trunk}
+            - {piece: slab, xy_m: [0, 0], yaw_deg: 0, orientation: flat, supports: [cube_b], part: canopy}
+            - {piece: roof, xy_m: [0, 0], yaw_deg: 0, orientation: up, supports: [slab], part: canopy}
+  2:
+    label: "Turning over and telling colours apart: giraffe / small train"
+    tolerance_m: 0.008
+    tolerance_deg: 10
+    timeout_s: 600
+    bonus_s: 200.0
+    substep_ms: 1.0
+    layout:
+      scale: 1.0
+      instruction: >-
+        Build the {name} shown on the picture card lying flat on the table beyond the paper
+        mat; the card shows the finished build from your front-right and above. Use blocks of
+        the same shape, size and colour as in the picture. Some blocks start lying on their side
+        and must be turned upright first, and some are distractors with a similar colour or
+        another shape. Stand the bottom blocks on the outlines printed on the paper mat, front
+        facing you where the mat's arrow points. Every block must end within {tolerance_mm:g}
+        mm and {tolerance_deg:g} degrees of its place in the picture. Then release the build
+        and keep the grippers off it while it stands still for {stable_s:g} s.
+      # Pinned lanes, chosen so that every piece can be picked up and placed
+      # in both builds: the plate (the giraffe's tail, left of centre, and
+      # the train's chimney, right) sits at the near lane 1, the body slab at
+      # lane 9 and the cowcatcher at lane 5. Each cube is both a neck block
+      # and a train body; they share the right 0.43 m row (lanes 8 and 13).
+      pile:
+        - {id: arch, kind: arch, color: yellow}
+        - {id: slab, kind: rect_plate, color: yellow, lane: 9}
+        - {id: cube_a, kind: cube, color: yellow, lane: 8}
+        - {id: cube_b, kind: cube, color: yellow, lane: 13}
+        - {id: dome, kind: half_cylinder, color: orange, lane: 4}
+        - {id: plate, kind: square_plate, color: orange, lane: 1}
+        - {id: wedge, kind: triangle, color: red, lane: 5}
+      turned: [arch, slab, dome]
+      # Neck / cab / boiler blocks are cubes or hexagonal prisms (the plate
+      # chimney, 5 mm off the boiler's centre, still stands well inside a
+      # hexagon's top); the cowcatcher is a triangle or a trapezoid.
+      shapes:
+        blocks: {pieces: [cube_a, cube_b], kinds: [cube, hex_prism]}
+        wedge: {pieces: [wedge], kinds: [triangle, trapezoid]}
+      color_schemes:
+        - {yellow: yellow, orange: orange, red: red, near_red: near_red}
+        - {yellow: blue, orange: red, red: green, near_red: near_green}
+        - {yellow: green, orange: yellow, red: blue, near_red: near_blue}
+        - {yellow: purple, orange: teal, red: lime, near_red: near_lime}
+        - {yellow: orange, orange: navy, red: magenta, near_red: near_magenta}
+        - {yellow: lime, orange: purple, red: red, near_red: near_red}
+      # The last distractor is a procedural shape the pile does not use,
+      # drawn per seed, in the neck blocks' colour.
+      distractors:
+        - {kind: triangle, color: near_red, size_scale: 1.0}
+        - {kind: cube, color: orange, size_scale: 1.0}
+        - {kind: square_plate, color: yellow, size_scale: 1.0}
+        - {kind: hex_prism, alternatives: [trapezoid, t_block, l_block], color: yellow, size_scale: 1.0}
+      builds:
+        # Giraffe facing +X: the arch is its four legs, a tall cube neck at
+        # the front carries the round head and a thin plate is the tail.
+        - id: giraffe
+          name: giraffe
+          slots:
+            - {piece: arch, xy_m: [0, 0], yaw_deg: 0, orientation: up, supports: [], part: legs}
+            - {piece: slab, xy_m: [0, 0], yaw_deg: 0, orientation: flat, supports: [arch], part: body}
+            - {piece: plate, xy_m: [-0.0225, 0], yaw_deg: 90, orientation: up, supports: [slab], part: tail}
+            - {piece: cube_a, xy_m: [0.0148, 0], yaw_deg: 0, orientation: up, supports: [slab], part: neck}
+            - {piece: cube_b, xy_m: [0.0148, 0], yaw_deg: 0, orientation: up, supports: [cube_a], part: neck}
+            - {piece: dome, xy_m: [0.0148, 0], yaw_deg: 0, orientation: up, supports: [cube_b], part: head}
+        # Locomotive heading +X: arch wheels, chassis, domed cab at the rear,
+        # boiler with a chimney at the front and a pointed cowcatcher.
+        # The cowcatcher is listed first, so it is the build's reference piece.
+        - id: train
+          name: train
+          slots:
+            - {piece: wedge, xy_m: [0.0618, 0], yaw_deg: 0, orientation: up, supports: [], part: cowcatcher}
+            - {piece: arch, xy_m: [0, 0], yaw_deg: 0, orientation: up, supports: [], part: wheels}
+            - {piece: slab, xy_m: [0, 0], yaw_deg: 0, orientation: flat, supports: [arch], part: chassis}
+            - {piece: cube_a, xy_m: [-0.02, 0], yaw_deg: 0, orientation: up, supports: [slab], part: cab}
+            - {piece: cube_b, xy_m: [0.02, 0], yaw_deg: 0, orientation: up, supports: [slab], part: boiler}
+            - {piece: dome, xy_m: [-0.02, 0], yaw_deg: 0, orientation: up, supports: [cube_a], part: cab_roof}
+            - {piece: plate, xy_m: [0.025, 0], yaw_deg: 90, orientation: up, supports: [cube_b], part: chimney}
+  3:
+    label: "Support order and counterweights: twin-tower castle / arch bridge"
+    tolerance_m: 0.008
+    tolerance_deg: 10
+    timeout_s: 1130
+    bonus_s: 375.0
+    substep_ms: 1.0
+    layout:
+      scale: 1.0
+      instruction: >-
+        Build the {name} shown on the picture card lying flat on the table beyond the paper
+        mat; the card shows the finished build from your front-right and above. Use blocks of
+        the same shape, size and colour as in the picture: some blocks start on their side, and
+        some distractors have a similar colour or are slightly larger. Stand the bottom blocks
+        on the outlines printed on the paper mat, front facing you where the mat's arrow
+        points, and choose an order in which every block stays put when you let go. Every block
+        must end within {tolerance_mm:g} mm and {tolerance_deg:g} degrees of its place in the
+        picture; finish with the grippers off the build while it stands still for
+        {stable_s:g} s.
+      # Staging lanes are pinned by side: a brick whose target lies left of
+      # the build (+Y) starts on the left, within reach of the arm on that
+      # side. The dome and the plates, which stand high on the build, take
+      # the lanes nearest the build. The left pier's cube takes the 0.60 m
+      # row; the right side has none (staging_lanes_m), so its twin takes
+      # lane 11. Distractors fill the five lanes left over.
+      pile:
+        - {id: arch, kind: arch, color: green, lane: 0}
+        - {id: dome, kind: half_cylinder, color: red, lane: 1}
+        - {id: tower_1, kind: cylinder, color: blue, lane: 2}
+        - {id: tower_2, kind: cylinder, color: blue, lane: 3}
+        - {id: cube_1, kind: cube, color: blue, lane: 4}
+        - {id: cube_2, kind: cube, color: blue, lane: 11}
+        - {id: slab_1, kind: rect_plate, color: cream, lane: 9}
+        - {id: slab_2, kind: rect_plate, color: cream, lane: 5}
+        - {id: slab_3, kind: rect_plate, color: cream, lane: 6}
+        - {id: roof_1, kind: triangle, color: red, lane: 7}
+        - {id: roof_2, kind: triangle, color: red, lane: 8}
+        - {id: plate_1, kind: square_plate, color: yellow, lane: 15}
+        - {id: plate_2, kind: square_plate, color: yellow, lane: 16}
+        - {id: plate_3, kind: square_plate, color: yellow, lane: 18}
+      turned: [arch, slab_2, slab_3, roof_1, roof_2]
+      color_schemes:
+        - {green: green, red: red, blue: blue, cream: cream, yellow: yellow, near_red: near_red, near_blue: near_blue}
+        - {green: yellow, red: blue, blue: red, cream: teal, yellow: purple, near_red: near_blue, near_blue: near_red}
+        - {green: yellow, red: magenta, blue: green, cream: teal, yellow: navy, near_red: near_magenta, near_blue: near_green}
+        - {green: navy, red: lime, blue: magenta, cream: orange, yellow: teal, near_red: near_lime, near_blue: near_magenta}
+      distractors:
+        - {kind: triangle, color: near_red, size_scale: 1.0}
+        - {kind: cube, color: near_blue, size_scale: 1.0}
+        - {kind: cube, color: blue, size_scale: 1.12}
+        - {kind: rect_plate, color: cream, size_scale: 1.12}
+      builds:
+        # Castle with cantilevered balconies. Each round tower carries a plate
+        # that overhangs outwards: alone its centre of mass stays 5 mm inside
+        # the tower top, the roof on its inner end is the counterweight, and
+        # only then may the flag go on the overhanging tip. With the measured
+        # volumes the flag alone would tip the balcony (-77 vs +227 cm^3·mm
+        # with roof).
+        - id: castle
+          name: castle
+          slots:
+            - {piece: arch, xy_m: [0, 0], yaw_deg: 0, orientation: up, supports: [], part: gateway}
+            - {piece: tower_1, xy_m: [-0.055, 0], yaw_deg: 0, orientation: up, supports: [], part: towers}
+            - {piece: tower_2, xy_m: [0.055, 0], yaw_deg: 0, orientation: up, supports: [], part: towers}
+            - {piece: slab_1, xy_m: [0, 0], yaw_deg: 0, orientation: flat, supports: [arch], part: gate_wall}
+            - {piece: dome, xy_m: [0, 0], yaw_deg: 0, orientation: up, supports: [slab_1], part: gate_dome}
+            - {piece: slab_2, xy_m: [-0.065, 0], yaw_deg: 0, orientation: flat, supports: [tower_1], part: balconies}
+            - {piece: slab_3, xy_m: [0.065, 0], yaw_deg: 0, orientation: flat, supports: [tower_2], part: balconies}
+            - {piece: roof_1, xy_m: [-0.047, 0], yaw_deg: 0, orientation: up, supports: [slab_2], part: counterweights}
+            - {piece: roof_2, xy_m: [0.047, 0], yaw_deg: 0, orientation: up, supports: [slab_3], part: counterweights}
+            - {piece: plate_1, xy_m: [-0.087, 0], yaw_deg: 90, orientation: up, supports: [slab_2], part: flags, after: [roof_1]}
+            - {piece: plate_2, xy_m: [0.087, 0], yaw_deg: 90, orientation: up, supports: [slab_3], part: flags, after: [roof_2]}
+        # Arch bridge: each deck span rests on a pier and on the arch; a post
+        # stands on the arch crown, lamps on the decks and pointed end caps.
+        # The lamps reuse the castle's flag plates on the same side.
+        - id: bridge
+          name: bridge
+          slots:
+            - {piece: arch, xy_m: [0, 0], yaw_deg: 0, orientation: up, supports: [], part: arch}
+            - {piece: cube_1, xy_m: [-0.062, 0], yaw_deg: 0, orientation: up, supports: [], part: piers}
+            - {piece: cube_2, xy_m: [0.062, 0], yaw_deg: 0, orientation: up, supports: [], part: piers}
+            - {piece: slab_2, xy_m: [-0.047, 0], yaw_deg: 0, orientation: flat, supports: [cube_1, arch], part: deck}
+            - {piece: slab_3, xy_m: [0.047, 0], yaw_deg: 0, orientation: flat, supports: [cube_2, arch], part: deck}
+            - {piece: plate_3, xy_m: [0, 0], yaw_deg: 90, orientation: up, supports: [arch], part: post}
+            - {piece: plate_1, xy_m: [-0.027, 0], yaw_deg: 90, orientation: up, supports: [slab_2], part: lamps}
+            - {piece: plate_2, xy_m: [0.027, 0], yaw_deg: 90, orientation: up, supports: [slab_3], part: lamps}
+            - {piece: roof_1, xy_m: [-0.07, 0], yaw_deg: 0, orientation: up, supports: [slab_2], part: end_caps}
+            - {piece: roof_2, xy_m: [0.07, 0], yaw_deg: 0, orientation: up, supports: [slab_3], part: end_caps}
