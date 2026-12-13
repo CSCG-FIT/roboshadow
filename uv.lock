@@ -1252,7 +1252,7 @@ requires-dist = [
     { name = "pyyaml", specifier = "==6.0.3" },
     { name = "scipy", specifier = "==1.18.1" },
     { name = "shapely", specifier = "==2.1.2" },
-    { name = "simphysica", editable = "third_party/solver" },
+    { name = "simphysica", editable = "third_party/simphysica" },
     { name = "threadpoolctl", specifier = "==3.6.0" },
     { name = "trimesh", specifier = "==5.1.0" },
     { name = "usd-core", specifier = "==26.8" },
@@ -1427,7 +1427,7 @@ wheels = [
 [[package]]
 name = "simphysica"
 version = "0.1.0"
-source = { editable = "third_party/solver" }
+source = { editable = "third_party/simphysica" }
 
 [[package]]
 name = "six"

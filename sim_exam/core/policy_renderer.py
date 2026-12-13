@@ -1,7 +1,7 @@
-"""Persistent STARR multi-view Vulkan RGB with measured pose input.
+"""Persistent SimOptica multi-view Vulkan RGB with measured pose input.
 
 Metric depth and administrative shape IDs are independent geometric sensors.
-All active work cameras render in one declarative STARR batch with GPU
+All active work cameras render in one declarative SimOptica batch with GPU
 per-camera response LUTs and zero temporary .vkgs or PNG files.
 """
 
@@ -30,7 +30,7 @@ GBUFFER_CHANNELS = ["base_color", "normal_roughness", "material", "irradiance"]
 
 
 class PolicyRenderer:
-    """One resident STARR scene with independent DLSS and motion history per camera."""
+    """One resident SimOptica scene with independent DLSS and motion history per camera."""
 
     def __init__(self, scene, model, meshes, deformables):
         self.device = wp.get_device(model.device)

@@ -199,7 +199,7 @@ python -m scripts.eval.plan EVAL_DIR --policy-kind xpolicylab|policy|hold --poli
 | `--name`, `--description` | directory name, empty | name and description of the evaluation |
 | `--jobs` | the available CPUs, at most 32 | processes generating scenes |
 | `--code` | the checkout running `plan` | the checkout that runs the episodes. The seed table always comes from the checkout running `plan`, so another one must generate the same scenes |
-| `--renderer` | `SIM_EXAM_RENDERER`, or the built renderer in this checkout | the `STARR` directory; required for `xpolicylab` and `policy` |
+| `--renderer` | `SIM_EXAM_RENDERER`, or the built renderer in this checkout | the `SimOptica` directory; required for `xpolicylab` and `policy` |
 | `--client-pythonpath` | for `xpolicylab`: `<data root>/xpl-site` when it exists | `PYTHONPATH` of an `xpolicylab` or `policy` episode: the environment-side client packages ([xpolicylab.md](xpolicylab.md#dependencies)), or where the policy module and its packages are found. Ignored for `hold` |
 | `--python` | the Python running `plan` | the Python that runs the episodes as `PYTHON -m sim_exam …`: an interpreter (for a virtual environment, its `bin/python`; the path is kept unresolved), or a wrapper script that runs one inside a container image. The worker checks that it is executable on the compute node |
 | `--sif` | `SIM_EXAM_SIF` or the current Apptainer image, `null` outside one | the container image the episodes run in, passed to them and to the policy servers as `SIM_EXAM_SIF`; the plan resolves symlinks and stores the actual file |
@@ -383,7 +383,7 @@ python3 -m scripts.eval.report EVAL_DIR [--markdown] [--output FILE]
     "code_dirty": false,
     "frozen": true,
     "xpolicylab": "/abs/xpolicylab/XPolicyLab",
-    "renderer": "/abs/third_party/solver/STARR",
+    "renderer": "/abs/third_party/simoptica",
     "client_pythonpath": "/abs/xpl-site"
   },
   "references": {"hold": "../hold"},

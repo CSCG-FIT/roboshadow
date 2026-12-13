@@ -8,8 +8,8 @@ Every file the package reads or writes resolves through this module:
     cache_root()     regenerable caches inside the data root
     store_root()     asset releases and sources (SIM_EXAM_STORE)
     sources_root()   raw inputs of the asset generators (SIM_EXAM_SOURCES)
-    renderer_root()  the STARR checkout (SIM_EXAM_RENDERER, default
-                     third_party/solver/STARR with third_party/STARR fallback)
+    renderer_root()  the SimOptica checkout (SIM_EXAM_RENDERER, default
+                     third_party/simoptica)
     xpolicylab_root()  the XPolicyLab submodule (SIM_EXAM_XPOLICYLAB)
 
 Asset references inside scenes are paths relative to the asset root, e.g.
@@ -122,13 +122,7 @@ def source_path(relative) -> Path:
 def renderer_root() -> Path:
     if env := os.environ.get("SIM_EXAM_RENDERER"):
         return Path(env)
-    solver_starr = REPO_ROOT / "third_party" / "solver" / "STARR"
-    if solver_starr.exists():
-        return solver_starr
-    standalone = REPO_ROOT / "third_party" / "STARR"
-    if standalone.exists():
-        return standalone
-    return solver_starr
+    return REPO_ROOT / "third_party" / "simoptica"
 
 
 def xpolicylab_root() -> Path:

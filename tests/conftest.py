@@ -42,7 +42,7 @@ def cuda_devices():
 @functools.cache
 def renderer_built():
     out = paths.renderer_root() / "_bin" / "Release"
-    return any(out.glob("starr*.so")) or any(out.glob("starr*.pyd"))
+    return any(out.glob("simoptica*.so")) or any(out.glob("simoptica*.pyd"))
 
 
 def pytest_configure(config):

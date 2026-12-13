@@ -1364,7 +1364,7 @@ class PhysicsEnvironment:
         )
         self._camera_config_hash = fingerprint
         self.metadata["observations"] = {
-            "backend": "STARR Vulkan RGB + CUDA geometric depth",
+            "backend": "SimOptica Vulkan RGB + CUDA geometric depth",
             "visual_device": str(self._camera_renderer.device),
             "camera_config_hash": canonical_hash(self.scene.cameras),
             "depth": "optical-axis metres; zero means no hit",

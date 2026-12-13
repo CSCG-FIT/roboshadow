@@ -297,7 +297,7 @@ def _parser():
         "scenes always come from this one, so another must generate the same)",
     )
     group.add_argument("--xpolicylab", type=Path, help="XPolicyLab checkout")
-    group.add_argument("--renderer", type=Path, help="built STARR checkout")
+    group.add_argument("--renderer", type=Path, help="built SimOptica checkout")
     group.add_argument(
         "--client-pythonpath",
         type=Path,

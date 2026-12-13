@@ -207,7 +207,7 @@ Cameras and observations (`prepare_observations`, `capture_cameras`, `observe`) 
 
 | `physics_solver` | Composition | Used by |
 |---|---|---|
-| `rigid` | GPU rigid-body constraint solver (`third_party/solver`) | most tasks |
+| `rigid` | GPU rigid-body constraint solver (`third_party/simphysica`) | most tasks |
 | `rigid_sph` | GPU rigid bodies + SPH water | D1 |
 | `rigid_xpbd` | GPU rigid bodies + XPBD soft bodies and cables in the same Newton state | T2 L1–L2, T3 L2 |
 | `rigid_xpbd_sph` | GPU rigid bodies + XPBD soft bodies + SPH water | T2 L3 |
@@ -389,7 +389,7 @@ Fields of `provenance.json`:
 | `kind` | the command that wrote it: `run`, `xpolicylab`, `hold`, `teleop` or `replay` |
 | `scene` | task, level, seed, variant, split |
 | `policy` | `module`: the policy module that was run; a policy outside the repository also records its file path and sha256. `run`, `xpolicylab`, `hold` and `teleop` also record the action frequency `action_hz`; `xpolicylab` also records the commit and dirty flag of the XPolicyLab checkout (`xpolicylab`), the server address `server`, `action_type`, the clock settings `clock` (including the inference location `inference`) and `additional_info` |
-| `code`, `solver` | commit of the repository and of the `solver` submodule, and whether they have uncommitted changes |
+| `code`, `solver`, `renderer` | commit of the repository, of `third_party/simphysica` and of the renderer checkout (`third_party/simoptica` or `SIM_EXAM_RENDERER`), and whether they have uncommitted changes |
 | `assets` | asset version (empty for a development tree) and the asset root |
 | `image` | the actual path of the container image the run is in (resolved through symlinks); `null` when not running in an image |
 | `device`, `solver_override`, `versions` | the device, the physics backend override, versions of the main dependencies |

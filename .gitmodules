@@ -1,6 +1,9 @@
-[submodule "third_party/solver"]
-	path = third_party/solver
-	url = https://github.com/CSCG-FIT/solver.git
+[submodule "third_party/simphysica"]
+	path = third_party/simphysica
+	url = https://github.com/CSCG-FIT/simphysica.git
+[submodule "third_party/simoptica"]
+	path = third_party/simoptica
+	url = https://github.com/CSCG-FIT/simoptica.git
 [submodule "xpolicylab/XPolicyLab"]
 	path = xpolicylab/XPolicyLab
 	url = https://github.com/CSCG-FIT/XPolicyLab.git

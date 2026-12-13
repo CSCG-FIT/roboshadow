@@ -30,7 +30,7 @@ class _FakeStruct:
         self.response_lut = np.asarray(lut, dtype=np.uint8).copy()
 
 
-class FakeStarrRenderer:
+class FakeSimOpticaRenderer:
     def __init__(self, cfg):
         self.cfg = cfg
         self.calls = [("init", cfg.width, cfg.height)]
@@ -105,7 +105,7 @@ class FakeStarrRenderer:
         self.calls.append(("close",))
 
 
-def make_fake_starr_module():
+def make_fake_simoptica_module():
     return SimpleNamespace(
         RendererConfig=_FakeStruct,
         DenoiserMode=SimpleNamespace(OFF=0, DLSS_RR=1),
@@ -118,12 +118,12 @@ def make_fake_starr_module():
         AlphaMode=SimpleNamespace(OPAQUE=0, MASK=1, BLEND=2),
         CameraSpec=_FakeStruct,
         RenderBudget=_FakeStruct,
-        Renderer=FakeStarrRenderer,
+        Renderer=FakeSimOpticaRenderer,
     )
 
 
 class FakeServiceClient:
-    def __init__(self, backend="starr", renderer_config=None, **_kwargs):
+    def __init__(self, backend="simoptica", renderer_config=None, **_kwargs):
         self.backend = backend
         self.renderer_config = dict(renderer_config or {})
         self.worker_pid = 4321
@@ -236,7 +236,9 @@ def test_static_world_glbs_keep_bytes_and_separate_native_texture_namespaces(
             trimesh.creation.box(extents=[index, 1, 1]).export(file_type="glb")
         )
     monkeypatch.setenv("SIM_EXAM_ASSETS", str(assets))
-    monkeypatch.setattr(vulkan, "import_renderer", lambda _: make_fake_starr_module())
+    monkeypatch.setattr(
+        vulkan, "import_renderer", lambda _: make_fake_simoptica_module()
+    )
     scene = SimpleNamespace(
         metadata={"offline_world_meshes": names}, bodies=[], assets={}, robots=[]
     )
@@ -273,7 +275,7 @@ def scene_without_native_assets(monkeypatch):
 
 def _write_service_endpoint(path: Path) -> Path:
     path.write_text(
-        json.dumps({"mode": "supervised", "backend": "starr"}), encoding="utf-8"
+        json.dumps({"mode": "supervised", "backend": "simoptica"}), encoding="utf-8"
     )
     return path
 
@@ -287,8 +289,8 @@ def test_service_batches_scene_and_preserves_measured_transform(monkeypatch, tmp
     )
     monkeypatch.setitem(
         sys.modules,
-        "starr_service",
-        SimpleNamespace(StarrServiceClient=FakeServiceClient),
+        "simoptica_service",
+        SimpleNamespace(SimOpticaServiceClient=FakeServiceClient),
     )
     with pytest.raises(FileNotFoundError):
         vulkan.OfflineSceneRenderer(
@@ -350,7 +352,9 @@ def test_service_batches_scene_and_preserves_measured_transform(monkeypatch, tmp
 
 def test_default_reuses_context_and_releases_scene(monkeypatch, tmp_path):
     scene = scene_without_native_assets(monkeypatch)
-    monkeypatch.setattr(vulkan, "import_renderer", lambda _: make_fake_starr_module())
+    monkeypatch.setattr(
+        vulkan, "import_renderer", lambda _: make_fake_simoptica_module()
+    )
     with vulkan.OfflineSceneRenderer(
         scene, (), tmp_path, width=32, height=24
     ) as renderer:
@@ -374,11 +378,13 @@ def test_four_warmup_frames_once_at_first_measured_pose(
     monkeypatch, tmp_path, spp, service
 ):
     scene = scene_without_native_assets(monkeypatch)
-    monkeypatch.setattr(vulkan, "import_renderer", lambda _: make_fake_starr_module())
+    monkeypatch.setattr(
+        vulkan, "import_renderer", lambda _: make_fake_simoptica_module()
+    )
     monkeypatch.setitem(
         sys.modules,
-        "starr_service",
-        SimpleNamespace(StarrServiceClient=FakeServiceClient),
+        "simoptica_service",
+        SimpleNamespace(SimOpticaServiceClient=FakeServiceClient),
     )
     endpoint = _write_service_endpoint(tmp_path / "endpoint.json") if service else None
     with vulkan.OfflineSceneRenderer(
@@ -414,11 +420,13 @@ def test_default_lighting_overrides_scene_settings_without_mutating_scene(
     scene = scene_without_native_assets(monkeypatch)
     original = {"renderer": {"rtxMaxBounces": 8, "ddgi": {"enabled": True}}}
     scene.metadata["offline_project"] = original
-    monkeypatch.setattr(vulkan, "import_renderer", lambda _: make_fake_starr_module())
+    monkeypatch.setattr(
+        vulkan, "import_renderer", lambda _: make_fake_simoptica_module()
+    )
     monkeypatch.setitem(
         sys.modules,
-        "starr_service",
-        SimpleNamespace(StarrServiceClient=FakeServiceClient),
+        "simoptica_service",
+        SimpleNamespace(SimOpticaServiceClient=FakeServiceClient),
     )
     endpoint = _write_service_endpoint(tmp_path / "endpoint.json") if service else None
     with vulkan.OfflineSceneRenderer(
@@ -451,7 +459,9 @@ def test_offline_bounces_cover_the_drawn_water_material(
         scene.metadata["offline_project"] = {
             "renderer": {"rtxMaxBounces": project_bounces}
         }
-    monkeypatch.setattr(vulkan, "import_renderer", lambda _: make_fake_starr_module())
+    monkeypatch.setattr(
+        vulkan, "import_renderer", lambda _: make_fake_simoptica_module()
+    )
     with vulkan.OfflineSceneRenderer(
         scene, (), tmp_path, width=32, height=24, renderer_root=tmp_path
     ) as renderer:
@@ -606,14 +616,14 @@ def test_policy_renderer_repeated_texture_update_with_same_uv_is_in_place():
     assert pr.renderer.updated == 4
 
 
-def test_starr_service_session_real_worker_protocol_roundtrip(tmp_path):
-    """Exercise StarrServiceSession against the real starr_service worker subprocess."""
+def test_simoptica_service_session_real_worker_protocol_roundtrip(tmp_path):
+    """Exercise SimOpticaServiceSession against the real simoptica_service worker subprocess."""
     from sim_exam import paths
 
     renderer_dir = paths.renderer_root()
-    if not (renderer_dir / "python" / "starr_service" / "worker.py").is_file():
+    if not (renderer_dir / "python" / "simoptica_service" / "worker.py").is_file():
         pytest.skip(
-            "STARR python/starr_service checkout not present at renderer_root()"
+            "SimOptica python/simoptica_service checkout not present at renderer_root()"
         )
 
     endpoint = tmp_path / "supervised.json"
@@ -625,7 +635,9 @@ def test_starr_service_session_real_worker_protocol_roundtrip(tmp_path):
         trimesh.creation.box(extents=[0.2, 0.2, 0.2]).export(file_type="glb")
     )
 
-    session = vulkan.StarrServiceSession(endpoint, 32, 24, renderer_root=renderer_dir)
+    session = vulkan.SimOpticaServiceSession(
+        endpoint, 32, 24, renderer_root=renderer_dir
+    )
     try:
         handles = session.prepare(
             vulkan.studio_project(),

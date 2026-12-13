@@ -40,7 +40,7 @@ SIMULATORS = {
     "newton",
     "simphysica",
     "torch",
-    "starr",
+    "simoptica",
 }
 LEGACY_NAME = re.compile(r"legacy|probe|code_policy|_v\d", re.IGNORECASE)
 

@@ -18,7 +18,7 @@ cd roboshadow
 uv sync --locked
 ```
 
-- Submodules nest: `third_party/solver` → `STARR`; `xpolicylab/XPolicyLab` and `xpolicylab/PyRUA-Lean` are separate ([xpolicylab.md](xpolicylab.md#layout)). For an existing clone: `git submodule update --init --recursive`.
+- Submodules: `third_party/simphysica` ([SimPhysica](https://github.com/CSCG-FIT/simphysica), the physics engine), `third_party/simoptica` ([SimOptica](https://github.com/CSCG-FIT/simoptica), the renderer), and `xpolicylab/XPolicyLab` and `xpolicylab/PyRUA-Lean` ([xpolicylab.md](xpolicylab.md#layout)). For an existing clone: `git submodule update --init`.
 - `uv sync --locked` installs the dependencies pinned in `uv.lock` and the default dependency groups, `dev` (pytest, pytest-xdist, ruff) and `planning` (cuRobo, torch). Dependencies are exact versions because the physics results depend on them.
 - Optional groups:
 
@@ -28,7 +28,7 @@ uv sync --locked
   | `xpolicylab` | `uv sync --locked --group xpolicylab` | the XPolicyLab WebSocket client for `python -m sim_exam xpolicylab` |
 
 - `uv.lock` resolves packages from a PyPI mirror (`pypi.tuna.tsinghua.edu.cn`). If that mirror is unreachable from your network, re-lock against your own index (`uv lock --default-index <URL>`) and expect an unrelated diff in `uv.lock`; the version pins do not change.
-- `simphysica` (the SimPhysica physics engine) is installed in editable mode from the `third_party/solver` submodule. The transitive dependencies it declares are blanked by `[[tool.uv.dependency-metadata]]`, equivalent to `pip install --no-deps -e`; the dependencies actually used at run time are all locked by this repository's `uv.lock`. Do not run the solver's own `uv sync` in this environment.
+- `simphysica` (the SimPhysica physics engine) is installed in editable mode from the `third_party/simphysica` submodule. The transitive dependencies it declares are blanked by `[[tool.uv.dependency-metadata]]`, equivalent to `pip install --no-deps -e`; the dependencies actually used at run time are all locked by this repository's `uv.lock`. Do not run the solver's own `uv sync` in this environment.
 - In the commands in these docs, `python` means the project interpreter: `.venv/bin/python` or `uv run python`.
 
 First checks:
@@ -39,18 +39,18 @@ python -m sim_exam assets link            # see the next section
 python -m sim_exam scene show P3 --level 2 --variant 1
 ```
 
-### Solver and renderer dependency boundary
+### Physics and renderer dependency boundary
 
 | Layer | Pinned by | Interface required |
 |---|---|---|
-| RoboShadow | the `third_party/solver` gitlink; Python 3.12 and `uv.lock` | `RigidSimulation` per-substep graph observers, device contact/coupling-force buffers |
-| Physics runtime | Newton 1.4.0 (modelling and I/O), Warp 1.16.0, the local rigid-body / collision / XPBD / SPH solvers of `third_party/solver` | CUDA physics; no-slip; monitoring reductions and pinned-memory readback captured in the same graph |
-| Offline rendering | the solver's `STARR` gitlink | calibrated projection, transmission, D1+I4 and real spp, independent per-camera history slots with first-frame warm-up, shader/pipeline caches, resident service (`starr_service`) |
-| Native build | `STARR` bundles all its header-only third-party libraries; offline builds add the toolchain archive | Vulkan, Slang, DLSS, CUDA interop, pybind11 (DLSS and CUDA interop are optional in STARR but required here); the built Python extension must match the interpreter that imports it |
+| RoboShadow | the `third_party/simphysica` and `third_party/simoptica` gitlinks; Python 3.12 and `uv.lock` | `RigidSimulation` per-substep graph observers, device contact/coupling-force buffers |
+| Physics runtime | Newton 1.4.0 (modelling and I/O), Warp 1.16.0, the local rigid-body / collision / XPBD / SPH solvers of `third_party/simphysica` | CUDA physics; no-slip; monitoring reductions and pinned-memory readback captured in the same graph |
+| Offline rendering | the `third_party/simoptica` gitlink ([SimOptica](https://github.com/CSCG-FIT/simoptica)) | calibrated projection, transmission, D1+I4 and real spp, independent per-camera history slots with first-frame warm-up, shader/pipeline caches, resident service (`simoptica_service`) |
+| Native build | `SimOptica` bundles all its header-only third-party libraries; offline builds add the toolchain archive | Vulkan, Slang, DLSS, CUDA interop, pybind11 (DLSS and CUDA interop are optional in SimOptica but required here); the built Python extension must match the interpreter that imports it |
 
-The solver's demo dependencies do not enter this project; `dependency-metadata` empties its transitive requirements and this project uses the locked versions above. The physics is computed by the local Warp solvers and collision pipeline in `third_party/solver` and does not depend on an external rigid-body solver package; all dependency versions are locked by `pyproject.toml` and `uv.lock`. Changing a submodule is not the same as changing a Python physics package.
+SimPhysica's demo dependencies do not enter this project; `dependency-metadata` empties its transitive requirements and this project uses the locked versions above. The physics is computed by the local Warp solvers and collision pipeline in `third_party/simphysica` and does not depend on an external rigid-body solver package; all dependency versions are locked by `pyproject.toml` and `uv.lock`. Changing a submodule is not the same as changing a Python physics package.
 
-A remote branch does not change a gitlink. When updating, check from the inside out: the pushed Renderer commit, the solver commit, then the solver pointer in this repository. Afterwards run `git submodule update --init --recursive`, `python -m sim_exam assets link` (and `uv sync --locked`), and rebuild the renderer. `git submodule status --recursive` lists the commits; run and render provenance records the versions actually used.
+A remote branch does not change a gitlink. When updating, push the SimPhysica or SimOptica commit first, then move its pointer in this repository. Afterwards run `git submodule update --init`, `python -m sim_exam assets link` (and `uv sync --locked`), and rebuild the renderer. `git submodule status --recursive` lists the commits; run and render provenance records the versions actually used.
 
 ## Asset store
 
@@ -72,19 +72,19 @@ python -m sim_exam assets verify                       # SHA-256 of every file (
 
 ## Offline renderer
 
-The work cameras a policy observes through, review videos and high-quality renders all use the Python module `starr` from `third_party/solver/STARR`. Build it once before the first policy run or render, after a fresh clone, and after the solver or renderer submodule changes:
+The work cameras a policy observes through, review videos and high-quality renders all use the Python module `simoptica` from `third_party/simoptica`. Build it once before the first policy run or render, after a fresh clone, and after the `third_party/simoptica` pointer changes:
 
 ```bash
 scripts/build-renderer.sh            # --clean rebuilds from scratch
 ```
 
 - The renderer is always built with DLSS Ray Reconstruction and CUDA interop (`ENABLE_DLSS=ON`, `ENABLE_CUDA_INTEROP=ON`). `sim_exam` renders every camera with DLSS on the CUDA device it simulates on, and a module built without either is rejected when the renderer starts; there is no DLSS-free mode.
-- By default the script runs `STARR/scripts/build_linux.sh`, which takes the build dependencies from the machine: CMake 3.22 or newer and a C++20 compiler (GCC 11 or newer); Vulkan headers 1.3.260 or newer with the loader (a Vulkan SDK, `VULKAN_SDK`); the Slang SDK (`SLANG_ROOT`); the NVIDIA DLSS SDK from <https://github.com/NVIDIA/DLSS>, under NVIDIA's own licence (`DLSS_SDK_DIR`); a CUDA toolkit 12 or newer (`CUDAToolkit_ROOT`); and pybind11 in the Python environment or as sources (`STARR_PYBIND11_DIR`). None of them is downloaded by the build. The builds used for validation took Vulkan-Headers 1.4.362, Slang 2026.8, DLSS SDK 310.5.0, pybind11 2.13.6 and CUDA 13.
+- By default the script runs `SimOptica/scripts/build_linux.sh`, which takes the build dependencies from the machine: CMake 3.22 or newer and a C++20 compiler (GCC 11 or newer); Vulkan headers 1.3.260 or newer with the loader (a Vulkan SDK, `VULKAN_SDK`); the Slang SDK (`SLANG_ROOT`); the NVIDIA DLSS SDK from <https://github.com/NVIDIA/DLSS>, under NVIDIA's own licence (`DLSS_SDK_DIR`); a CUDA toolkit 12 or newer (`CUDAToolkit_ROOT`); and pybind11 in the Python environment or as sources (`SIMOPTICA_PYBIND11_DIR`). None of them is downloaded by the build. The builds used for validation took Vulkan-Headers 1.4.362, Slang 2026.8, DLSS SDK 310.5.0, pybind11 2.13.6 and CUDA 13.
 - With an offline toolchain archive, located by `SIM_EXAM_TOOLCHAIN` (default `$SIM_EXAM_STORE/toolchain/renderer-deps-2026.09.27`; the archive's `README.md` records sources and versions), the build dependencies (Vulkan headers and loader, Slang, DLSS, pybind11) come from the archive and the CUDA runtime from a local CUDA toolkit (`SIM_EXAM_CUDA_TOOLKIT`); the build then needs neither network access nor root access.
-- The build output is in `third_party/solver/STARR/_bin/Release` (`starr.cpython-*.so` with the runtime shaders and shared libraries). The libraries it loads are copied into the same directory and the runpath is `$ORIGIN`, so no `LD_LIBRARY_PATH` is needed.
-- STARR keeps persistent Slang SPIR-V and Vulkan pipeline caches by default, in `starr_pipeline_cache` under the system temporary directory. A mismatching driver or device, or a corrupt cache, is rebuilt automatically. The caches only shorten start-up; they do not change the frame's spp.
-- To render the same scene repeatedly, use the resident renderer service `starr_service` ([rendering.md](rendering.md#resident-renderer)).
-- The online policy cameras reuse one Vulkan/DLSS context in the process and switch scenes per environment; the standalone review commands run in their own process. Both share the loading of the `starr` module. The native context cannot be re-created in a process, so a scene must be closed before switching; the GPU is selected at first initialisation, and switching GPU needs a new process.
+- The build output is in `third_party/simoptica/_bin/Release` (`simoptica.cpython-*.so` with the runtime shaders and shared libraries). The libraries it loads are copied into the same directory and the runpath is `$ORIGIN`, so no `LD_LIBRARY_PATH` is needed.
+- SimOptica keeps persistent Slang SPIR-V and Vulkan pipeline caches by default, in `simoptica_pipeline_cache` under the system temporary directory. A mismatching driver or device, or a corrupt cache, is rebuilt automatically. The caches only shorten start-up; they do not change the frame's spp.
+- To render the same scene repeatedly, use the resident renderer service `simoptica_service` ([rendering.md](rendering.md#resident-renderer)).
+- The online policy cameras reuse one Vulkan/DLSS context in the process and switch scenes per environment; the standalone review commands run in their own process. Both share the loading of the `simoptica` module. The native context cannot be re-created in a process, so a scene must be closed before switching; the GPU is selected at first initialisation, and switching GPU needs a new process.
 - If rendering fails with `NGX Error: NVSDK_NGX_Result_FAIL_FeatureNotSupported`, the driver's `libnvidia-ngx.so` is not visible to the process (inside a container, add it to the NVIDIA library list that exposes driver libraries).
 
 ## Environment variables
@@ -95,12 +95,12 @@ scripts/build-renderer.sh            # --clean rebuilds from scratch
 | `SIM_EXAM_STORE` | `~/.local/share/roboshadow` | directory holding `assets/releases/` and `sources/` |
 | `SIM_EXAM_SOURCES` | `$SIM_EXAM_STORE/sources` | raw inputs of the asset generators |
 | `SIM_EXAM_DATA` | `<repo>/data` | run outputs; caches in `data/cache/`; policy-server environments default to `data/envs/` ([xpolicylab.md](xpolicylab.md#policy-server)) |
-| `SIM_EXAM_RENDERER` | `third_party/solver/STARR` | renderer sources and build directory |
+| `SIM_EXAM_RENDERER` | `third_party/simoptica` | renderer sources and build directory |
 | `SIM_EXAM_TOOLCHAIN` | `$SIM_EXAM_STORE/toolchain/renderer-deps-2026.09.27` | renderer build dependencies (`build-renderer.sh`) |
 | `SIM_EXAM_CUDA_TOOLKIT` | the first that exists of `/opt/cuda-toolkit/nvidia/cu13`, `$SIM_EXAM_TOOLCHAIN/../cuda-toolkit/nvidia/cu13`, `/usr/local/cuda` | CUDA toolkit (headers and `libcudart.so*`) for a renderer build from the toolchain archive with CUDA interop |
 | `SIM_EXAM_RENDERER_VALIDATION` | `0` | `1` turns on the Vulkan validation layers in the renderer (debugging) |
 | `SIM_EXAM_XPOLICYLAB` | `<repo>/xpolicylab/XPolicyLab` | use another XPolicyLab checkout ([xpolicylab.md](xpolicylab.md#layout)) |
-| `SIM_EXAM_SOLVER_CACHE` | `~/.cache/sim-exam/solver` | shared solver checkouts used by `freeze-code.sh` |
+| `SIM_EXAM_CHECKOUT_CACHE` | `~/.cache/sim-exam` | shared SimPhysica and SimOptica checkouts used by `freeze-code.sh` (`<name>/<sha>`) |
 | `SIM_EXAM_SIF` | unset | container image path recorded in a batch plan's runtime (only if you run inside an Apptainer image); falls back to `APPTAINER_CONTAINER` |
 | `CUDA_VISIBLE_DEVICES` | all GPUs | which GPUs the process sees; `cuda:0` in code is the first visible one |
 
@@ -141,7 +141,7 @@ scripts/freeze-code.sh <commit> /path/to/run-dir/code
 ```
 
 - The frozen directory is a shallow, standalone clone of the commit (about 10 MB, its own `.git`), not a worktree; tracked files are read-only. Runs from it record a clean commit in `provenance.json`, so every result traces back to that commit.
-- `third_party/solver` links to a shared checkout per solver commit (`~/.cache/sim-exam/solver/<sha>`, `SIM_EXAM_SOLVER_CACHE` overrides), created on first use from the local submodule objects. The renderer build (`_bin`) is copied from any checkout that built the same renderer commit; if none exists, the script prints the build command. `assets` is linked to the release named in the frozen `assets.lock.json`, taken from `$SIM_EXAM_STORE`.
+- `third_party/simphysica` and `third_party/simoptica` link to shared checkouts of the pinned commits (`~/.cache/sim-exam/<name>/<sha>`, `SIM_EXAM_CHECKOUT_CACHE` overrides the root), created on first use from the local submodule objects or, without them, from the submodule URL. The renderer build (`_bin`) is copied from any checkout that built the same renderer commit; if none exists, the script prints the build command. `assets` is linked to the release named in the frozen `assets.lock.json`, taken from `$SIM_EXAM_STORE`.
 - Only committed code can be frozen. To validate uncommitted changes, commit them on a branch first.
 - Keep the frozen directory with the results it produced, and delete them together.
 
@@ -161,7 +161,7 @@ scripts/check.sh --all      # everything (about 14 minutes on two GPUs and 16 CP
 
 ## Simulation performance benchmarks
 
-The benchmark scripts use the locked dependencies, the released assets and `third_party/solver`, and keep each task's default backend, robot, mechanism, contact parameters and substep length. They measure throughput, not success rates, and never relax step size, contacts or checks.
+The benchmark scripts use the locked dependencies, the released assets and `third_party/simphysica`, and keep each task's default backend, robot, mechanism, contact parameters and substep length. They measure throughput, not success rates, and never relax step size, contacts or checks.
 
 ```bash
 python scripts/benchmark/suite.py --steps 20 --warmup 5 --repeats 3 --output data/performance/default-suite
@@ -187,7 +187,7 @@ python scripts/benchmark/actions.py replay RECORDING --linear-solver pcg --solve
 - `realtime_factor`: simulated seconds per wall-clock second (1 is real time).
 - Summaries are medians over segments; raw timings, advance, final state, scene hash, commit, software versions, GPU and asset release are in the per-scene records.
 
-Before measuring, make sure the GPU is idle. Compare across versions with the same device, seed, parameters and assets, interleaving runs; tasks with different substep lengths cannot be compared on physics FPS alone. To compare a solver branch, check it out in `third_party/solver`; the per-scene records' `solver` (commit and dirty flag) and `solver_path` show which code was loaded.
+Before measuring, make sure the GPU is idle. Compare across versions with the same device, seed, parameters and assets, interleaving runs; tasks with different substep lengths cannot be compared on physics FPS alone. To compare a solver branch, check it out in `third_party/simphysica`; the per-scene records' `solver` (commit and dirty flag) and `solver_path` show which code was loaded.
 
 ### Compute options and fallbacks
 
@@ -209,10 +209,10 @@ Hessian blocking changes the order of floating-point operations and can change t
 
 | Symptom | Cause and fix |
 |---|---|
-| `GnuTLS, handshake failed` while cloning submodules | HTTPS access to GitHub is restricted: `git config --global url."git@github.com:".insteadOf https://github.com/`, then `git submodule update --init --recursive` |
+| `GnuTLS, handshake failed` while cloning submodules | HTTPS access to GitHub is restricted: `git config --global url."git@github.com:".insteadOf https://github.com/`, then `git submodule update --init` |
 | `Asset root … is missing` | assets are not linked: run `python -m sim_exam assets link` (set `SIM_EXAM_STORE` first, or run `assets pull`) |
 | `… does not match assets.lock.json` | the local release differs from the lock: you switched commits without re-linking, or the release was modified (`assets verify`) |
-| `Build STARR's starr module first` | build the renderer ([Offline renderer](#offline-renderer)) |
+| `Build SimOptica's simoptica module first` | build the renderer ([Offline renderer](#offline-renderer)) |
 | a test is skipped with `needs 2 visible CUDA device(s)` | tests marked `gpu(count=2)` need two visible GPUs; tests missing a GPU, renderer or generator inputs are skipped with a reason |
 | a physics test passes and fails intermittently | GPU physics is not bit-reproducible across processes; check whether the result is near the pass threshold and find the cause rather than loosening it |
 | `task.yaml` reports "is text" | PyYAML reads `5e-05` as a string; write `5.0e-05` |

@@ -166,7 +166,7 @@ def main(argv=None):
         indices = sorted(set(args.frames))
     manifest = {
         "schema": "sim_exam.measured-review.v1",
-        "backend": "STARR/Vulkan-RTX",
+        "backend": "SimOptica/Vulkan-RTX",
         "source": str(source.resolve()),
         "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
         "scene_sha256": hashlib.sha256(scene_path.read_bytes()).hexdigest(),

@@ -70,7 +70,7 @@ def main():
         manifest = {
             "kind": "initial_scene_preview",
             "physics_executed": False,
-            "renderer": "STARR / Vulkan RTX",
+            "renderer": "SimOptica / Vulkan RTX",
             "scene_hash": scene.scene_hash,
             "camera": camera,
             "resolution": [args.width, args.height],

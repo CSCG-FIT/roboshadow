@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Release-snapshot hygiene gate for sim-exam and third_party/solver.
+"""Release-snapshot hygiene gate for sim-exam and its physics and renderer submodules.
 
 Verifies that:
 1. Dependency manifests and lockfiles contain zero ``mujoco`` / ``mujoco-warp``
    entries.
-2. Runtime code (``sim_exam/``, ``third_party/solver/simphysica/runtime/``,
-   ``third_party/solver/simphysica/solvers/``) has zero AST imports of ``mujoco`` or
+2. Runtime code (``sim_exam/``, ``third_party/simphysica/simphysica/runtime/``,
+   ``third_party/simphysica/simphysica/solvers/``) has zero AST imports of ``mujoco`` or
    ``mujoco_warp``.
 3. No legacy ``mujoco_*`` or ``newton_*`` solver/collision filenames remain.
 4. No legacy ``mujoco_*`` config keys or solver names remain in ``sim_exam/``
@@ -24,7 +24,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-SOLVER_ROOT = ROOT / "third_party" / "solver"
+SOLVER_ROOT = ROOT / "third_party" / "simphysica"
 
 FORBIDDEN_IMPORTS = {"mujoco", "mujoco_warp", "genesis", "vibot_renderer"}
 
@@ -54,10 +54,12 @@ FORBIDDEN_CONFIG_TOKENS = re.compile(
 
 REQUIRED_NOTICE_FILES = [
     "THIRD_PARTY_NOTICES.md",
-    "third_party/solver/THIRD_PARTY_NOTICES.md",
-    "third_party/solver/simphysica/solvers/LICENSE.MuJoCo-Warp",
-    "third_party/solver/simphysica/runtime/snap_fit/LICENSE.BrickSim",
-    "third_party/solver/simphysica/solvers/GENESIS_LICENSE",
+    "third_party/simphysica/THIRD_PARTY_NOTICES.md",
+    "third_party/simphysica/simphysica/solvers/LICENSE.MuJoCo-Warp",
+    "third_party/simphysica/simphysica/runtime/snap_fit/LICENSE.BrickSim",
+    "third_party/simphysica/simphysica/solvers/GENESIS_LICENSE",
+    "third_party/simoptica/LICENSE",
+    "third_party/simoptica/NOTICE",
 ]
 
 
@@ -66,8 +68,8 @@ def check_manifests() -> list[str]:
     for rel in (
         "pyproject.toml",
         "uv.lock",
-        "third_party/solver/pyproject.toml",
-        "third_party/solver/uv.lock",
+        "third_party/simphysica/pyproject.toml",
+        "third_party/simphysica/uv.lock",
     ):
         path = ROOT / rel
         if not path.is_file():

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Build STARR's Python module (starr) for this checkout.
+# Build SimOptica's Python module (simoptica) for this checkout.
 #
 #   scripts/build-renderer.sh [--clean]
 #
-# By default this delegates to STARR's own scripts/build_linux.sh with DLSS
+# By default this delegates to SimOptica's own scripts/build_linux.sh with DLSS
 # and CUDA interop turned on (sim_exam needs both). That build takes its
 # dependencies from the machine: a Vulkan SDK, Slang (SLANG_ROOT), the NVIDIA
 # DLSS SDK (DLSS_SDK_DIR), a CUDA toolkit and pybind11; see docs/environment.md.
@@ -12,22 +12,14 @@
 # access or network downloads. The module and shared libraries end up in
 # <renderer>/_bin/Release.
 #
-# Environment: SIM_EXAM_RENDERER (STARR checkout), SIM_EXAM_TOOLCHAIN
+# Environment: SIM_EXAM_RENDERER (SimOptica checkout), SIM_EXAM_TOOLCHAIN
 # (offline dependency archive), SIM_EXAM_CUDA_TOOLKIT, PYTHON, JOBS,
 # ENABLE_DLSS, ENABLE_CUDA_INTEROP, and for the default build DLSS_SDK_DIR,
-# SLANG_ROOT, VULKAN_SDK, CUDAToolkit_ROOT, STARR_PYBIND11_DIR.
+# SLANG_ROOT, VULKAN_SDK, CUDAToolkit_ROOT, SIMOPTICA_PYBIND11_DIR.
 set -euo pipefail
 
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-if [[ -n "${SIM_EXAM_RENDERER:-}" ]]; then
-  RENDERER="$SIM_EXAM_RENDERER"
-elif [[ -d "$REPO/third_party/solver/STARR" ]]; then
-  RENDERER="$REPO/third_party/solver/STARR"
-elif [[ -d "$REPO/third_party/STARR" ]]; then
-  RENDERER="$REPO/third_party/STARR"
-else
-  RENDERER="$REPO/third_party/solver/STARR"
-fi
+RENDERER=${SIM_EXAM_RENDERER:-$REPO/third_party/simoptica}
 
 TOOLCHAIN=${SIM_EXAM_TOOLCHAIN:-${SIM_EXAM_STORE:-$HOME/.local/share/roboshadow}/toolchain/renderer-deps-2026.09.27}
 if [[ -n "${PYTHON:-}" ]]; then
@@ -47,7 +39,7 @@ OUT=$RENDERER/_bin/Release
 BUILD_DIR=$RENDERER/build
 
 if [[ ! -f "$RENDERER/CMakeLists.txt" ]]; then
-  echo "missing STARR sources in $RENDERER (run git submodule update --init --recursive or set SIM_EXAM_RENDERER)" >&2
+  echo "missing SimOptica sources in $RENDERER (run git submodule update --init third_party/simoptica or set SIM_EXAM_RENDERER)" >&2
   exit 1
 fi
 [[ -e "$PYTHON" ]] || { echo "missing: $PYTHON" >&2; exit 1; }
@@ -124,14 +116,14 @@ if [[ -f "$TOOLCHAIN/README.md" ]]; then
     )
   fi
 
-  echo "=== STARR Offline Build: ENABLE_DLSS=$ENABLE_DLSS ENABLE_CUDA_INTEROP=$ENABLE_CUDA_INTEROP ==="
+  echo "=== SimOptica Offline Build: ENABLE_DLSS=$ENABLE_DLSS ENABLE_CUDA_INTEROP=$ENABLE_CUDA_INTEROP ==="
   cmake -S "$RENDERER" -B "$BUILD_DIR" \
     -DCMAKE_BUILD_TYPE=Release \
     -DENABLE_DLSS="$ENABLE_DLSS" \
     -DENABLE_CUDA_INTEROP="$ENABLE_CUDA_INTEROP" \
     -DBUILD_PYTHON_MODULE=ON \
-    -DSTARR_OUTPUT_DIR="$OUT" \
-    -DSTARR_PYBIND11_DIR="$TOOLCHAIN/pybind11-2.13.6" \
+    -DSIMOPTICA_OUTPUT_DIR="$OUT" \
+    -DSIMOPTICA_PYBIND11_DIR="$TOOLCHAIN/pybind11-2.13.6" \
     -DFETCHCONTENT_FULLY_DISCONNECTED=ON \
     -U '*Python*' \
     -DPython_EXECUTABLE="$PYTHON" \
@@ -143,7 +135,7 @@ if [[ -f "$TOOLCHAIN/README.md" ]]; then
     -DSLANG_ROOT="$SLANG" \
     "${EXTRA_ARGS[@]}"
 
-  cmake --build "$BUILD_DIR" --target starr --parallel "$JOBS"
+  cmake --build "$BUILD_DIR" --target simoptica --parallel "$JOBS"
 
   for lib in "$SLANG"/lib/libslang-compiler.so* "$SLANG"/lib/libslang.so*; do
     [[ -e "$lib" ]] && cp -P --remove-destination "$lib" "$OUT/"
@@ -156,7 +148,7 @@ if [[ -f "$TOOLCHAIN/README.md" ]]; then
 elif [[ -f "$RENDERER/scripts/build_linux.sh" ]]; then
   # sim_exam renders every camera with DLSS Ray Reconstruction on the CUDA
   # device it simulates on (sim_exam/core/vulkan.py); a module built without
-  # either is rejected when the renderer starts. STARR's own script leaves
+  # either is rejected when the renderer starts. SimOptica's own script leaves
   # both off, so turn them on here and ask for the SDK before configuring.
   export ENABLE_DLSS=${ENABLE_DLSS:-ON}
   export ENABLE_CUDA_INTEROP=${ENABLE_CUDA_INTEROP:-ON}
@@ -171,7 +163,7 @@ MSG
     exit 1
   fi
   # The CUDA runtime the module links, searched where CMake looks for the
-  # toolkit. STARR copies the Slang and DLSS libraries next to the module;
+  # toolkit. SimOptica copies the Slang and DLSS libraries next to the module;
   # the CUDA runtime is copied here so that the module loads on its own.
   CUDA_LIBDIR=""
   if [[ "$ENABLE_CUDA_INTEROP" == "ON" ]]; then
@@ -195,11 +187,11 @@ else
   exit 1
 fi
 
-MODULE=$(ls "$OUT"/starr.cpython-*.so)
+MODULE=$(ls "$OUT"/simoptica.cpython-*.so)
 if command -v readelf >/dev/null 2>&1 && readelf -d "$MODULE" | grep -q "$TOOLCHAIN"; then
   echo "unexpected absolute runpath in $MODULE" >&2
   exit 1
 fi
 env -u LD_LIBRARY_PATH "$PYTHON" -c "
 import sys; sys.path.insert(0, '$OUT')
-import starr; print('starr', getattr(starr, '__version__', 'built'), 'from', starr.__file__)"
+import simoptica; print('simoptica', getattr(simoptica, '__version__', 'built'), 'from', simoptica.__file__)"

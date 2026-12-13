@@ -207,7 +207,7 @@ def make_spec(
             "xpolicylab": code + "/xpolicylab/XPolicyLab"
             if kind == "xpolicylab"
             else None,
-            "renderer": code + "/third_party/solver/STARR",
+            "renderer": code + "/third_party/simoptica",
             "client_pythonpath": code + "/data/xpl-site",
         },
         "references": dict(references or {}),

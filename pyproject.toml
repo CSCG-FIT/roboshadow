@@ -70,13 +70,13 @@ constraint-dependencies = [
 ]
 
 [tool.uv.sources]
-simphysica = { path = "third_party/solver", editable = true }
+simphysica = { path = "third_party/simphysica", editable = true }
 nvidia-curobo = { git = "https://github.com/NVlabs/curobo.git", rev = "78fd485fa82d9b9a063fb4985e371814587e666a" }
 
 [tool.uv.extra-build-variables]
 nvidia-curobo = { SETUPTOOLS_SCM_PRETEND_VERSION_FOR_NVIDIA_CUROBO = "0.8.0+g78fd485" }
 
-# The simphysica submodule (third_party/solver) declares extra demo
+# The simphysica submodule (third_party/simphysica) declares extra demo
 # dependencies. sim-exam only uses its
 # rigid/coupled runtime, so its requirements are replaced by the pins above.
 [[tool.uv.dependency-metadata]]

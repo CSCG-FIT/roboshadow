@@ -3,10 +3,10 @@
 RoboShadow is a simulation benchmark for tabletop manipulation with two AgileX Piper arms. It has 18 tasks, each at three difficulty levels (L1–L3), plus nine tasks (R1–R9) rebuilt from real-robot teleoperation recordings. Every result is decided by a program from the measured simulation state.
 
 - **Tasks.** Each task is a package: `task.yaml` holds levels, physics and layout parameters; Python builds the scene, simulates task mechanisms and scores the episode. Snapshots of the generated initial scenes are committed, so any change to a scene shows up in a diff.
-- **Physics.** Provided by the SimPhysica physics engine (the `third_party/solver` submodule, Python package `simphysica`), which implements a GPU rigid-body constraint solver, the collision pipeline, SPH water, XPBD soft bodies and cables, and the P3 snap-fit constraint on Warp; Newton serves only as the scene-modelling and state I/O layer. Grasping and placing happen only through physical contact.
+- **Physics.** Provided by the SimPhysica physics engine (the `third_party/simphysica` submodule, Python package `simphysica`), which implements a GPU rigid-body constraint solver, the collision pipeline, SPH water, XPBD soft bodies and cables, and the P3 snap-fit constraint on Warp; Newton serves only as the scene-modelling and state I/O layer. Grasping and placing happen only through physical contact.
 - **Policies.** A policy observes the work cameras, proprioception and the task instruction, and acts through one 14-D command per control step. Write your own as a Python module (`run --policy`), or serve a VLA / world-action model with [XPolicyLab](https://github.com/XPolicyLab/XPolicyLab) and let RoboShadow act as the environment client.
 - **Success rates.** How well a policy does on a level is its success rate over many seeds. Failures and interrupted episodes count in the denominator; every episode records its code commit, asset release and `scene_hash`.
-- **Review.** The offline path tracer `STARR` (a solver submodule) renders review videos from measured poses only.
+- **Review.** The offline path tracer SimOptica (the `third_party/simoptica` submodule) renders review videos from measured poses only.
 
 RoboShadow has a command line and static review output; there is no web UI and no connection to real hardware.
 
@@ -178,7 +178,7 @@ scripts/benchmark/         simulation and online-camera performance tests
 scripts/build-renderer.sh  offline renderer build
 scripts/freeze-code.sh     freeze a commit into a code directory for long jobs
 xpolicylab/                XPolicyLab benchmark root: robot config, environment entry point, policy-server requirements and scripts, submodules
-third_party/solver         SimPhysica physics engine and rendering submodule (nests STARR)
+third_party/simphysica         SimPhysica physics engine and rendering submodule (nests SimOptica)
 tests/                     mirrors the package layers: core/ tasks/ episodes/ review/, plus assets/ batch/ architecture/ docs/
 docs/                      topic documents
 assets.lock.json           locked asset release

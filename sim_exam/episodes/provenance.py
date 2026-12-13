@@ -88,7 +88,8 @@ def collect(
         },
         "policy": {"module": policy},
         "code": repository(paths.REPO_ROOT),
-        "solver": repository(paths.REPO_ROOT / "third_party" / "solver"),
+        "solver": repository(paths.REPO_ROOT / "third_party" / "simphysica"),
+        "renderer": repository(paths.renderer_root()),
         "assets": {
             "release": paths.asset_release(),
             "root": str(paths.asset_root().resolve()),

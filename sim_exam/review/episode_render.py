@@ -1,4 +1,4 @@
-"""Export stills/video from measured episodes using STARR."""
+"""Export stills/video from measured episodes using SimOptica."""
 
 from __future__ import annotations
 
@@ -370,7 +370,7 @@ def main(argv=None):
     )
     manifest = {
         "schema": "sim_exam.offline-render.v1",
-        "backend": "STARR",
+        "backend": "SimOptica",
         "visual_exporter": EXPORTER_VERSION,
         "episode": str(args.episode.resolve()),
         "scene_sha256": hashlib.sha256(scene_path.read_bytes()).hexdigest(),

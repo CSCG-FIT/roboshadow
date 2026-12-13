@@ -1,4 +1,4 @@
-"""Render measured rigid poses with STARR (Vulkan PBR path tracer).
+"""Render measured rigid poses with SimOptica (Vulkan PBR path tracer).
 
 This output path owns only visual meshes, materials and lights. It neither
 creates a physics environment nor substitutes goal poses for measured poses.
@@ -242,11 +242,11 @@ def renderer_matrix(pose):
 
 
 def import_renderer(root):
-    """Import the built ``starr`` extension module from ``root/_bin/Release``."""
+    """Import the built ``simoptica`` extension module from ``root/_bin/Release``."""
     root = Path(root).resolve()
     binary = root / "_bin" / "Release"
     if not binary.is_dir():
-        raise RuntimeError(f"Build STARR's starr module first: {binary}")
+        raise RuntimeError(f"Build SimOptica's simoptica module first: {binary}")
     if hasattr(os, "add_dll_directory"):
         os.add_dll_directory(str(binary))
     if str(binary) not in sys.path:
@@ -254,7 +254,7 @@ def import_renderer(root):
     py_pkg = root / "python"
     if py_pkg.is_dir() and str(py_pkg) not in sys.path:
         sys.path.insert(0, str(py_pkg))
-    return importlib.import_module("starr")
+    return importlib.import_module("simoptica")
 
 
 def _load_texture_pixels(source):
@@ -267,30 +267,32 @@ def _load_texture_pixels(source):
         return np.ascontiguousarray(np.asarray(img.convert("RGBA"), dtype=np.uint8))
 
 
-class StarrSession:
-    """Thin scene-object wrapper around ``starr.Renderer`` (zero temp .vkgs files)."""
+class SimOpticaSession:
+    """Thin scene-object wrapper around ``simoptica.Renderer`` (zero temp .vkgs files)."""
 
-    def __init__(self, starr_mod, width, height, *, cuda_device=0, require_dlss=True):
-        self._starr = starr_mod
-        cfg = starr_mod.RendererConfig()
+    def __init__(
+        self, simoptica_mod, width, height, *, cuda_device=0, require_dlss=True
+    ):
+        self._simoptica = simoptica_mod
+        cfg = simoptica_mod.RendererConfig()
         cfg.cuda_device = int(cuda_device)
         cfg.width = int(width)
         cfg.height = int(height)
-        cfg.denoiser = starr_mod.DenoiserMode.DLSS_RR
+        cfg.denoiser = simoptica_mod.DenoiserMode.DLSS_RR
         cfg.require_dlss = bool(require_dlss)
         cfg.enable_validation = (
             os.environ.get("SIM_EXAM_RENDERER_VALIDATION", "0") == "1"
         )
         cfg.enable_cuda_interop = False
-        self._r = starr_mod.Renderer(cfg)
+        self._r = simoptica_mod.Renderer(cfg)
         self.width = int(width)
         self.height = int(height)
         self.max_bounce_index = 1
         self._next_handle = 1
-        self._mesh_handles = {}  # int -> starr MeshId (uint64)
-        self._mesh_materials = {}  # int -> starr MaterialId (uint64)
+        self._mesh_handles = {}  # int -> simoptica MeshId (uint64)
+        self._mesh_materials = {}  # int -> simoptica MaterialId (uint64)
         self._mesh_owned_textures = {}  # int -> list[int]
-        self._inst_groups = {}  # int -> list[starr InstanceId (uint64)]
+        self._inst_groups = {}  # int -> list[simoptica InstanceId (uint64)]
         self._mesh_bounces = {}  # int -> int
         self._lights = []
         self._last_rgb = None
@@ -318,7 +320,7 @@ class StarrSession:
 
     def apply_project(self, project):
         """Apply declarative lighting, environment, tonemap, and bounce budget."""
-        starr = self._starr
+        simoptica = self._simoptica
         renderer_cfg = project.get("renderer", {})
         self.max_bounce_index = max(1, int(renderer_cfg.get("rtxMaxBounces", 1)))
 
@@ -333,8 +335,8 @@ class StarrSession:
             asset = assets_by_id.get(int(inst.get("assetId", -1)))
             if asset is None or not asset.get("enabled", True):
                 continue
-            ls = starr.LightSpec()
-            ls.type = starr.LightType(int(asset.get("type", 1)))
+            ls = simoptica.LightSpec()
+            ls.type = simoptica.LightType(int(asset.get("type", 1)))
             ls.position = [float(x) for x in inst.get("translation", [0.0, 1.5, 0.0])]
             rot = inst.get("rotation", [0.0, 0.0, 0.0])
             ls.rotation_deg = [float(x) for x in rot]
@@ -353,7 +355,7 @@ class StarrSession:
 
         # Environment
         env_cfg = project.get("environment", {})
-        env = starr.EnvironmentSpec()
+        env = simoptica.EnvironmentSpec()
         env.enabled = bool(env_cfg.get("enabled", False))
         if "ambient_color" in env_cfg:
             env.ambient_color = [float(x) for x in env_cfg["ambient_color"]]
@@ -363,8 +365,8 @@ class StarrSession:
 
         # Tonemap
         tm_cfg = project.get("tonemapping", {})
-        tm = starr.TonemapSpec()
-        tm.method = starr.TonemapMethod(int(tm_cfg.get("method", 2)))
+        tm = simoptica.TonemapSpec()
+        tm.method = simoptica.TonemapMethod(int(tm_cfg.get("method", 2)))
         tm.exposure = float(tm_cfg.get("exposure", 1.0))
         tm.exposure_is_ev = False
         tm.temperature = float(tm_cfg.get("temperature", 6500.0))
@@ -379,8 +381,8 @@ class StarrSession:
     def _build_material_spec(
         self, material=None, *, base_color=None, roughness=0.7, metallic=0.0
     ):
-        starr = self._starr
-        ms = starr.MaterialSpec()
+        simoptica = self._simoptica
+        ms = simoptica.MaterialSpec()
         if material is None:
             col = list(base_color) if base_color is not None else [1.0, 1.0, 1.0]
             if len(col) == 3:
@@ -419,9 +421,9 @@ class StarrSession:
             ms.alpha_cutoff = float(material["alpha_cutoff"])
         if "alpha_mode" in material:
             am = str(material["alpha_mode"]).upper()
-            ms.alpha_mode = getattr(starr.AlphaMode, am)
+            ms.alpha_mode = getattr(simoptica.AlphaMode, am)
         elif opacity < 0.999 and ms.transmission <= 0.001:
-            ms.alpha_mode = starr.AlphaMode.BLEND
+            ms.alpha_mode = simoptica.AlphaMode.BLEND
         max_b = int(material.get("max_bounces", 1))
         if max_b > 1:
             ms.max_surface_index = max_b
@@ -483,7 +485,7 @@ class StarrSession:
         metallic=0.0,
         dynamic=False,
     ):
-        del texcoords1  # STARR consumes TEXCOORD_0
+        del texcoords1  # SimOptica consumes TEXCOORD_0
         pos = np.ascontiguousarray(vertices, dtype=np.float32)
         idx = np.ascontiguousarray(np.asarray(indices, dtype=np.uint32).reshape(-1))
         nrm = (
@@ -610,8 +612,8 @@ class StarrSession:
         radius=0.0,
         range_m=10.0,
     ):
-        ls = self._starr.LightSpec()
-        ls.type = self._starr.LightType.POINT
+        ls = self._simoptica.LightSpec()
+        ls.type = self._simoptica.LightType.POINT
         ls.position = [float(x) for x in position[:3]]
         ls.color = [float(x) for x in color[:3]]
         ls.intensity = float(intensity)
@@ -642,7 +644,7 @@ class StarrSession:
         far_clip=100.0,
         response=None,
     ):
-        cs = self._starr.CameraSpec()
+        cs = self._simoptica.CameraSpec()
         cs.camera_id = str(camera_id)
         cs.width = int(width)
         cs.height = int(height)
@@ -660,8 +662,8 @@ class StarrSession:
         return cs
 
     def make_budget(self, spp=DEFAULT_SPP, *, max_surface_index=None, dlss=True):
-        starr = self._starr
-        b = starr.RenderBudget()
+        simoptica = self._simoptica
+        b = simoptica.RenderBudget()
         b.direct_samples = 1
         b.indirect_samples = int(spp)
         eff_max = max(
@@ -670,7 +672,9 @@ class StarrSession:
             + ([int(max_surface_index)] if max_surface_index is not None else [])
         )
         b.max_surface_index = eff_max
-        b.denoiser = starr.DenoiserMode.DLSS_RR if dlss else starr.DenoiserMode.OFF
+        b.denoiser = (
+            simoptica.DenoiserMode.DLSS_RR if dlss else simoptica.DenoiserMode.OFF
+        )
         return b
 
     def render_views(self, views, budget, aovs=()):
@@ -688,8 +692,8 @@ class StarrSession:
         return res
 
     def rgb_to_rgba(self, rgb):
-        if hasattr(self._starr, "rgb_to_rgba"):
-            return self._starr.rgb_to_rgba(rgb, 255)
+        if hasattr(self._simoptica, "rgb_to_rgba"):
+            return self._simoptica.rgb_to_rgba(rgb, 255)
         h, w, _ = rgb.shape
         rgba = np.empty((h, w, 4), dtype=np.uint8)
         rgba[..., :3] = rgb
@@ -744,8 +748,8 @@ class StarrSession:
 _LIGHT_TYPE_NAMES = {0: "DIRECTIONAL", 1: "POINT", 2: "SPOT"}
 
 
-class StarrServiceSession:
-    """Service-backed session using ``starr_service.StarrServiceClient`` (zero native import)."""
+class SimOpticaServiceSession:
+    """Service-backed session using ``simoptica_service.SimOpticaServiceClient`` (zero native import)."""
 
     def __init__(self, endpoint, width, height, *, renderer_root=None):
         import base64
@@ -756,7 +760,7 @@ class StarrServiceSession:
         py_root = root / "python"
         if py_root.is_dir() and str(py_root) not in sys.path:
             sys.path.insert(0, str(py_root))
-        from starr_service import StarrServiceClient
+        from simoptica_service import SimOpticaServiceClient
 
         self.width = int(width)
         self.height = int(height)
@@ -777,7 +781,7 @@ class StarrServiceSession:
             raise ValueError(f"Invalid renderer service endpoint JSON: {endpoint_path}")
 
         if {"host", "port", "auth_token"} <= loaded.keys():
-            self._client = StarrServiceClient(endpoint=loaded)
+            self._client = SimOpticaServiceClient(endpoint=loaded)
             mode = "external"
         elif loaded.get("mode") == "supervised":
             cfg = {
@@ -787,16 +791,16 @@ class StarrServiceSession:
                 "require_dlss": True,
             }
             cfg.update(loaded.get("renderer_config", {}))
-            backend = str(loaded.get("backend", "starr"))
+            backend = str(loaded.get("backend", "simoptica"))
             bin_dir = root / "_bin" / "Release"
             extra_env = {}
             if bin_dir.is_dir():
-                extra_env["STARR_NATIVE_DIR"] = str(bin_dir)
+                extra_env["SIMOPTICA_NATIVE_DIR"] = str(bin_dir)
                 prev_pp = os.environ.get("PYTHONPATH", "")
                 extra_env["PYTHONPATH"] = (
                     f"{bin_dir}{os.pathsep}{prev_pp}" if prev_pp else str(bin_dir)
                 )
-            self._client = StarrServiceClient(
+            self._client = SimOpticaServiceClient(
                 backend=backend, renderer_config=cfg, extra_env=extra_env
             )
             mode = "supervised"
@@ -806,7 +810,7 @@ class StarrServiceSession:
                 "or mode='supervised'."
             )
         self.metadata = {
-            "backend": "starr_service",
+            "backend": "simoptica_service",
             "mode": mode,
             "endpoint": str(endpoint_path),
             "worker_pid": getattr(self._client, "worker_pid", 0),
@@ -866,7 +870,7 @@ class StarrServiceSession:
         )
         tm_cfg = project.get("tonemapping", {})
         raw_method = tm_cfg.get("method", 2)
-        # The scene stores STARR's own TonemapMethod value, as the in-process
+        # The scene stores SimOptica's own TonemapMethod value, as the in-process
         # session passes it; the service accepts the integer as it is.
         tm_method = (
             int(raw_method) if isinstance(raw_method, int) else str(raw_method).upper()
@@ -1206,7 +1210,7 @@ atexit.register(_shutdown_native)
 
 
 def acquire_renderer(width, height, *, cuda_device=None, root=None):
-    """Lease the process's resident STARR Vulkan session to one scene at a time."""
+    """Lease the process's resident SimOptica Vulkan session to one scene at a time."""
     global _NATIVE, _NATIVE_DEVICE, _NATIVE_LEASED
     if _NATIVE_LEASED:
         raise RuntimeError("Close the active renderer scene before opening another")
@@ -1220,8 +1224,8 @@ def acquire_renderer(width, height, *, cuda_device=None, root=None):
             f"Vulkan is already on cuda:{_NATIVE_DEVICE}; select cuda:{selected} in a new process"
         )
     if _NATIVE is None:
-        starr_mod = import_renderer(root or paths.renderer_root())
-        _NATIVE = StarrSession(starr_mod, width, height, cuda_device=selected)
+        simoptica_mod = import_renderer(root or paths.renderer_root())
+        _NATIVE = SimOpticaSession(simoptica_mod, width, height, cuda_device=selected)
         _NATIVE_DEVICE = selected
     _NATIVE.clear_scene()
     _NATIVE.resize(width, height)
@@ -1306,7 +1310,7 @@ def studio_project():
 
 
 class OfflineSceneRenderer:
-    """Declarative offline PBR scene renderer backed by STARR (no .vkgs files)."""
+    """Declarative offline PBR scene renderer backed by SimOptica (no .vkgs files)."""
 
     def __init__(
         self,
@@ -1387,7 +1391,7 @@ class OfflineSceneRenderer:
                 )
                 self._add(path, None)
             if renderer_service is not None:
-                self.renderer = StarrServiceSession(
+                self.renderer = SimOpticaServiceSession(
                     renderer_service,
                     width,
                     height,
