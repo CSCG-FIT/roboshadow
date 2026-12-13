@@ -100,7 +100,7 @@ scripts/build-renderer.sh            # --clean rebuilds from scratch
 | `SIM_EXAM_CUDA_TOOLKIT` | the first that exists of `/opt/cuda-toolkit/nvidia/cu13`, `$SIM_EXAM_TOOLCHAIN/../cuda-toolkit/nvidia/cu13`, `/usr/local/cuda` | CUDA toolkit (headers and `libcudart.so*`) for a renderer build from the toolchain archive with CUDA interop |
 | `SIM_EXAM_RENDERER_VALIDATION` | `0` | `1` turns on the Vulkan validation layers in the renderer (debugging) |
 | `SIM_EXAM_XPOLICYLAB` | `<repo>/xpolicylab/XPolicyLab` | use another XPolicyLab checkout ([xpolicylab.md](xpolicylab.md#layout)) |
-| `SIM_EXAM_CHECKOUT_CACHE` | `~/.cache/sim-exam` | shared SimPhysica and SimOptica checkouts used by `freeze-code.sh` (`<name>/<sha>`) |
+| `SIM_EXAM_CHECKOUT_CACHE` | `~/.cache/roboshadow` | shared SimPhysica and SimOptica checkouts used by `freeze-code.sh` (`<name>/<sha>`) |
 | `SIM_EXAM_SIF` | unset | container image path recorded in a batch plan's runtime (only if you run inside an Apptainer image); falls back to `APPTAINER_CONTAINER` |
 | `CUDA_VISIBLE_DEVICES` | all GPUs | which GPUs the process sees; `cuda:0` in code is the first visible one |
 
@@ -141,7 +141,7 @@ scripts/freeze-code.sh <commit> /path/to/run-dir/code
 ```
 
 - The frozen directory is a shallow, standalone clone of the commit (about 10 MB, its own `.git`), not a worktree; tracked files are read-only. Runs from it record a clean commit in `provenance.json`, so every result traces back to that commit.
-- `third_party/simphysica` and `third_party/simoptica` link to shared checkouts of the pinned commits (`~/.cache/sim-exam/<name>/<sha>`, `SIM_EXAM_CHECKOUT_CACHE` overrides the root), created on first use from the local submodule objects or, without them, from the submodule URL. The renderer build (`_bin`) is copied from any checkout that built the same renderer commit; if none exists, the script prints the build command. `assets` is linked to the release named in the frozen `assets.lock.json`, taken from `$SIM_EXAM_STORE`.
+- `third_party/simphysica` and `third_party/simoptica` link to shared checkouts of the pinned commits (`~/.cache/roboshadow/<name>/<sha>`, `SIM_EXAM_CHECKOUT_CACHE` overrides the root), created on first use from the local submodule objects or, without them, from the submodule URL. The renderer build (`_bin`) is copied from any checkout that built the same renderer commit; if none exists, the script prints the build command. `assets` is linked to the release named in the frozen `assets.lock.json`, taken from `$SIM_EXAM_STORE`.
 - Only committed code can be frozen. To validate uncommitted changes, commit them on a branch first.
 - Keep the frozen directory with the results it produced, and delete them together.
 

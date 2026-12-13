@@ -11,7 +11,7 @@
 #
 # third_party/simphysica and third_party/simoptica are symlinks to shared
 # checkouts of the pinned commits under $SIM_EXAM_CHECKOUT_CACHE (default
-# ~/.cache/sim-exam/<name>/<sha>), created on first use from this repository's
+# ~/.cache/roboshadow/<name>/<sha>), created on first use from this repository's
 # submodule objects, or from the submodule URL when there are none. The
 # SimOptica build (_bin) is copied from any worktree that has built the same
 # SimOptica commit; otherwise the script prints the build command. `assets`
@@ -30,7 +30,7 @@ REV=$1
 DEST=$(realpath -m -- "$2")
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 GITDIR=$(cd "$REPO" && realpath "$(git rev-parse --git-common-dir)")
-CACHE_ROOT=${SIM_EXAM_CHECKOUT_CACHE:-$HOME/.cache/sim-exam}
+CACHE_ROOT=${SIM_EXAM_CHECKOUT_CACHE:-$HOME/.cache/roboshadow}
 STORE=${SIM_EXAM_STORE:-$HOME/.local/share/roboshadow}
 SUBMODULES=(simphysica simoptica)
 
