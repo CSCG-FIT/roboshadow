@@ -56,8 +56,8 @@ class ArmIK:
         import newton
         import warp as wp
 
-        from solver.solvers.chain_ik import ChainIK
-        from solver.solvers.kinematics import prepare_chain_fk
+        from simphysica.solvers.chain_ik import ChainIK
+        from simphysica.solvers.kinematics import prepare_chain_fk
 
         self.config = config
         self.robot = robot

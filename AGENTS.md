@@ -21,7 +21,7 @@ This file is the single rule book for people and coding agents working in this r
 | `scripts/assets/` | Asset generators, writing to the asset development tree | Write into a published asset release |
 | `scripts/eval/` | Batch evaluation: `plan` (seed table and `eval.json`), `state` (directory layout, claims and status rules), `worker`, `submit`, `report` | Re-implement the layout or status rules outside `state.py`; import `sim_exam` or third-party packages anywhere but `plan` (the others run on a host Python 3.9); rewrite an existing `eval.json` or attempt directory; average episodes that did not finish |
 | `scripts/benchmark/` | Simulation throughput, action replay and online-camera performance tests | Treat throughput as success; relax step size, contacts or checks |
-| `third_party/solver` | Physics runtime and `Renderer_offline` (submodule) | Be modified from this repository |
+| `third_party/simphysica` | The SimPhysica physics engine (Python package `simphysica`) and the `SimOptica` renderer (submodule) | Be modified from this repository |
 | `xpolicylab/` | XPolicyLab benchmark root: `env_cfg/`, `envs/` (policy-server requirements), `scripts/`; `XPolicyLab/` and `PyRUA-Lean/` are pinned submodules | Patch submodules with patch files or uncommitted changes; track a moving remote branch; hold policy code or weights |
 
 Dependency direction: `paths`/`io` → `core` → `tasks` → `episodes` → `review` and the CLI ([docs/architecture.md](docs/architecture.md)). Tests live in `tests/`, with subdirectories matching the layers (`core`, `tasks`, `episodes`, `review`) plus `assets`, `batch` (`scripts/eval`), `architecture` and `docs`.
@@ -43,7 +43,7 @@ Dependency direction: `paths`/`io` → `core` → `tasks` → `episodes` → `re
 
 ## 4. Hard rules
 
-1. **Grasping and placing happen only through physical contact.** No attaching, welding or rewriting object poses. The one exception is the P3 snap-fit: `solver.runtime.snap_fit` creates a constraint only after the measured press force and alignment conditions are met, and breaks it when the load exceeds the clip's capacity; grasping, carrying and aligning still happen through contact.
+1. **Grasping and placing happen only through physical contact.** No attaching, welding or rewriting object poses. The one exception is the P3 snap-fit: `simphysica.runtime.snap_fit` creates a constraint only after the measured press force and alignment conditions are met, and breaks it when the load exceeds the clip's capacity; grasping, carrying and aligning still happen through contact.
 2. **Task mechanisms never act for the robot.** They simulate the task's own physics (conveyors, door hinges, fluids, snap-fits) and never move the target objects on the robot's behalf.
 3. **Policies advance the simulation only through `env.step`** (14-D actions) and see only their observation.
 4. **Never relax a check instead of fixing the cause.** Checkpoints, predicates, tolerances and test thresholds change only with a design change, explained in the same pull request; a flaky test needs its cause found, not a looser threshold.
@@ -97,7 +97,7 @@ python3 -m scripts.eval.report EVAL --markdown              # per task-level rep
 
 | Change | Run at least |
 |---|---|
-| Any code | `scripts/check.sh`: ruff, formatting, tests that need no GPU (including the layering check in `tests/architecture`), `git diff --check` |
+| Any code | `scripts/check.sh`: ruff, formatting, the release hygiene check (`scripts/check_release_hygiene.py`), tests that need no GPU (including the layering check in `tests/architecture`), `git diff --check` |
 | Task definitions, `task.yaml` | The task's tests, `tests/tasks/test_task_config.py`, `tests/architecture` (including snapshot freshness), `scene export --check`, `docs --check` |
 | core, physics, control | `scripts/check.sh --gpu` |
 | Batch evaluation, the episode recorder | `tests/batch/`, `tests/episodes/`; after changing the worker or recorder, run a small `hold` evaluation through to the report |
@@ -119,7 +119,7 @@ Tests that need a GPU, the renderer or generator inputs carry the `gpu` (`gpu(co
 
 - Use one branch per task, prefixed `feat/`, `fix/`, `docs/` or `refactor/`. Check `git status` first and keep other people's uncommitted changes.
 - Long jobs (batch evaluations, multi-seed validation) run from frozen code, not from a development checkout: commit, then `scripts/freeze-code.sh <commit> <output>/code` and run from there ([docs/environment.md](docs/environment.md)).
-- Update submodules inside out: `Renderer_offline` → `solver` → this repository, and push each submodule commit before updating the pointer.
+- Push a SimPhysica or SimOptica commit to its own repository before moving its pointer here.
 - Keep the asset release (`assets.lock.json`) and the code that uses it in the same pull request.
 - Check the staged files before committing: no run data, renders, caches, weights or credentials.
 - A pull request states the final behaviour, module boundaries, migration impact and the validation actually run, separating CPU, GPU and what could not be run.

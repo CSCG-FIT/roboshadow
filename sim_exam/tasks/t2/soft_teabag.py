@@ -121,7 +121,7 @@ class SoftTeabag(Mechanism):
             )
 
     def attach(self, env):
-        if env.solver not in {"xpbd", "mujoco_xpbd", "mujoco_xpbd_sph"}:
+        if env.solver not in {"xpbd", "rigid_xpbd", "rigid_xpbd_sph"}:
             raise ValueError(
                 "The soft tea bag requires an XPBD deformable solver; rigid-only solvers are invalid"
             )
@@ -131,9 +131,9 @@ class SoftTeabag(Mechanism):
             "dt_s": physics.dt,
             "solver": physics.solver,
             "iterations": physics.iterations,
-            "mujoco_solver": physics.mujoco_solver,
-            "mujoco_native_contacts": physics.mujoco_native_contacts,
-            "mujoco_impratio": physics.mujoco_impratio,
+            "constraint_solver": physics.constraint_solver,
+            "rigid_native_contacts": physics.rigid_native_contacts,
+            "impratio": physics.impratio,
         }
         self.bag_mass_kg = float(masses[self.bag_start : self.bag_end].sum())
         self.rope_mass_kg = float(masses[self.rope_start : self.rope_end].sum())

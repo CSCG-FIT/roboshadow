@@ -22,18 +22,18 @@
   "torsional_friction": 0.01,
   "rolling_friction": 0.001,
   "contact_dimension": 3,
-  "mujoco_solref": [
+  "contact_solref": [
    0.02,
    1.0
   ],
-  "mujoco_solimp": [
+  "contact_solimp": [
    0.9,
    0.95,
    0.001,
    0.5,
    2.0
   ],
-  "mujoco_priority": 0,
+  "contact_priority": 0,
   "collision_filter": [
    1,
    3

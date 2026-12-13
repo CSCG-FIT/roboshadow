@@ -14,7 +14,7 @@ def robot_scene():
 
 
 def test_v100_drives_set_the_effort_limits():
-    model, _ = build_model(robot_scene(), "cpu", solver="mujoco")
+    model, _ = build_model(robot_scene(), "cpu", solver="rigid")
     limits = model.joint_effort_limit.numpy()
     starts = model.joint_qd_start.numpy()
     efforts = {

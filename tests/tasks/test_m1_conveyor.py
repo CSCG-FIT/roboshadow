@@ -10,7 +10,7 @@ from tests.scene_cache import generate_scene
 @pytest.mark.gpu
 def test_conveyor_drives_free_coordinates_and_transports_dynamic_vessels():
     scene = generate_scene("M1", 3, 0)
-    assert scene.config["params"]["physics_solver"] == "mujoco"
+    assert scene.config["params"]["physics_solver"] == "rigid"
     vessel = next(b for b in scene.bodies if b["id"] == "vessel_0")
     assert not vessel["static"] and not vessel["kinematic"]
     action = np.zeros(14)

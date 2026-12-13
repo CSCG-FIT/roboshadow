@@ -11,7 +11,7 @@ name: Shape Sorter
 capabilities: [vision, precision]
 
 physics:
-  profile: mujoco
+  profile: rigid
 
 layout:
   # x of the sorter's row of cavities, which runs along y.

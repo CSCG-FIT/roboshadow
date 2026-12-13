@@ -2,9 +2,9 @@
 
   python scripts/assets/prepare-r8-hanoi-measured.py
 
-Run against an assets dev tree (``assets dev --writable tasks/r8``) after the
-R8 import (``import-real-replays.py``, then ``apply_finger_pads``) and the
-fitted appearance (``import-real-replay-calibration.py``); the recipe
+Run against an assets dev tree (``assets dev --writable tasks/r8``) of the
+published R8 base assets with their finite finger pads (``apply_finger_pads``),
+after the fitted appearance (``import-real-replay-calibration.py``); the recipe
 ``r8-hanoi-measured.json`` pins every input by digest. The delivered rings
 are hexagonal prisms with a hexagonal hole and 0.4 mm chamfers, six convex
 walls each; the pegs are a base disc and a shaft. This rewrites, in place:

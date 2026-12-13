@@ -13,7 +13,7 @@ capabilities: [vision, semantics, articulation]
 
 # Stiff finger-pad contact, as in P1.
 physics:
-  profile: mujoco
+  profile: rigid
   robot_contact: {stiffness: 200000, damping: 1000}
 
 layout:

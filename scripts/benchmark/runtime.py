@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 import warp as wp
 
-import solver
+import simphysica
 from sim_exam import generate_scene
 from sim_exam.core.physics import PhysicsEnvironment
 from sim_exam.episodes.provenance import repository
@@ -93,13 +93,13 @@ def main():
         "config_hash": scene.config_hash,
         "settings": vars(args) | {"output": str(args.output)},
         "code": repository(REPO_ROOT),
-        "solver": repository(Path(solver.__file__).resolve().parents[1]),
+        "solver": repository(Path(simphysica.__file__).resolve().parents[1]),
         "versions": {
             name: importlib.metadata.version(name)
-            for name in ("warp-lang", "newton", "mujoco-warp", "mujoco", "numpy")
+            for name in ("warp-lang", "newton", "numpy")
         },
         "python": platform.python_version(),
-        "solver_path": str(Path(solver.__file__).resolve()),
+        "solver_path": str(Path(simphysica.__file__).resolve()),
         "assets": {"release": asset_release(), "root": str(asset_root().resolve())},
         "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES"),
         "gpu": subprocess.run(

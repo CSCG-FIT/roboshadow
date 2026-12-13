@@ -30,7 +30,7 @@ def test_writing_keeps_the_initial_full_ink_and_lifting_stops_deposition():
 def test_current_shallow_stroke_is_narrower_than_the_previous_full_ink_stroke():
     from dataclasses import replace
 
-    from solver.runtime import BrushSimulation
+    from simphysica.runtime import BrushSimulation
 
     scene = generate_scene("S2", 2, 0)
     brush = Brush(scene)

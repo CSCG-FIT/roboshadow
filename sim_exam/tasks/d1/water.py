@@ -9,7 +9,7 @@ from sim_exam.tasks.d1.glassware import inside, sample_water
 
 class Water(Mechanism):
     name = "water"
-    solver = "mujoco_sph"
+    solver = "rigid_sph"
 
     def __init__(self, scene):
         self.scene = scene
@@ -51,7 +51,7 @@ class Water(Mechanism):
     def attach(self, env):
         self.env = env
         env.metadata["fluid"] = {
-            "solver": "solver.solvers.mujoco_sph.SolverMuJoCoSPH",
+            "solver": "simphysica.solvers.rigid_sph.RigidSPHSolver",
             "material": "Newtonian water with DFSPH density/divergence projection",
             "density_kg_m3": self.scene.metadata["water"]["density_kg_m3"],
             "dynamic_viscosity_pa_s": self.scene.metadata["water"][

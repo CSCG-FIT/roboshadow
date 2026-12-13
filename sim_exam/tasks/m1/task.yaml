@@ -13,13 +13,13 @@ capabilities: [vision, active_observation, dynamic]
 # The contact and drive settings of P1's rigid bricks, changed as commented.
 # Conveyor free coordinates are driven alongside body transforms.
 physics:
-  profile: mujoco
-  # MuJoCo's native box-vs-convex contacts made untouched vessels bounce
+  profile: rigid
+  # Native rigid box-vs-convex contacts made untouched vessels bounce
   # 7-170 mm at specific table spots (x = 0.36 m; 2 cm away they rested
   # still); Newton's collision pipeline kept all of them at rest in the same
   # settle probe.
-  mujoco_native_contacts: false
-  mujoco_enable_multiccd: false
+  rigid_native_contacts: false
+  enable_multiccd: false
   robot_contact: {stiffness: 200000, damping: 1000}
 
 layout:

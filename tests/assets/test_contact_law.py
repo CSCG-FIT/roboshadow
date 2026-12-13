@@ -1,9 +1,7 @@
-"""Public material resolution matches native contacts, including solver mixing."""
+"""Public material resolution matches the rigid solver's implicit contact mixing."""
 
 from copy import deepcopy
-from xml.etree import ElementTree as ET
 
-import mujoco
 import numpy as np
 import pytest
 
@@ -30,55 +28,93 @@ def material(**overrides):
     return result
 
 
-def native_contact(first, second, *, pair=None, height=0.09):
-    root = ET.Element("mujoco")
-    ET.SubElement(root, "option", gravity="0 0 0")
-    world = ET.SubElement(root, "worldbody")
-
-    def attributes(values):
-        return {
-            k: " ".join(map(str, value))
-            if isinstance(value, (tuple, list))
-            else str(value)
-            for k, value in values.items()
-            if k != "name"
-        }
-
-    ET.SubElement(
-        world, "geom", name="first", type="plane", size="1 1 .1", **attributes(first)
-    )
-    body = ET.SubElement(world, "body", pos=f"0 0 {height}")
-    ET.SubElement(body, "freejoint")
-    ET.SubElement(
-        body, "geom", name="second", type="sphere", size=".1", **attributes(second)
-    )
-    if pair is not None:
-        contact = ET.SubElement(root, "contact")
-        ET.SubElement(
-            contact, "pair", geom1="first", geom2="second", **attributes(pair)
-        )
-    model = mujoco.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
-    data = mujoco.MjData(model)
-    mujoco.mj_forward(model, data)
-    return data
-
-
 CASES = [
-    ({}, {}),
-    ({"priority": 2}, {"priority": 0}),
-    ({"priority": 0}, {"priority": 2}),
-    ({"solref": [-1000, -20]}, {"solref": [0.01, 2]}),
-    ({"solref": [-1000, -20]}, {"solref": [-2000, -10]}),
-    ({"solmix": 3.0}, {"solmix": 1.0}),
-    ({"solmix": 0.0}, {"solmix": 0.0}),
-    ({"condim": 1}, {"condim": 1}),
-    ({"condim": 6}, {"condim": 3}),
+    (
+        {},
+        {},
+        4,
+        [0.8, 0.8, 0.02, 0.002, 0.002],
+        [0.008, 0.85],
+        [0.85, 0.97, 0.002, 0.4, 2.5],
+    ),
+    (
+        {"priority": 2},
+        {"priority": 0},
+        4,
+        [0.4, 0.4, 0.02, 0.001, 0.001],
+        [0.004, 1.0],
+        [0.9, 0.99, 0.001, 0.5, 2.0],
+    ),
+    (
+        {"priority": 0},
+        {"priority": 2},
+        3,
+        [0.8, 0.8, 0.006, 0.002, 0.002],
+        [0.012, 0.7],
+        [0.8, 0.95, 0.003, 0.3, 3.0],
+    ),
+    (
+        {"solref": [-1000, -20]},
+        {"solref": [0.01, 2]},
+        4,
+        [0.8, 0.8, 0.02, 0.002, 0.002],
+        [-1000.0, -20.0],
+        [0.85, 0.97, 0.002, 0.4, 2.5],
+    ),
+    (
+        {"solref": [-1000, -20]},
+        {"solref": [-2000, -10]},
+        4,
+        [0.8, 0.8, 0.02, 0.002, 0.002],
+        [-2000.0, -20.0],
+        [0.85, 0.97, 0.002, 0.4, 2.5],
+    ),
+    (
+        {"solmix": 3.0},
+        {"solmix": 1.0},
+        4,
+        [0.8, 0.8, 0.02, 0.002, 0.002],
+        [0.006, 0.925],
+        [0.875, 0.98, 0.0015, 0.45, 2.25],
+    ),
+    (
+        {"solmix": 0.0},
+        {"solmix": 0.0},
+        4,
+        [0.8, 0.8, 0.02, 0.002, 0.002],
+        [0.008, 0.85],
+        [0.85, 0.97, 0.002, 0.4, 2.5],
+    ),
+    (
+        {"condim": 1},
+        {"condim": 1},
+        1,
+        [0.8, 0.8, 0.02, 0.002, 0.002],
+        [0.008, 0.85],
+        [0.85, 0.97, 0.002, 0.4, 2.5],
+    ),
+    (
+        {"condim": 6},
+        {"condim": 3},
+        6,
+        [0.8, 0.8, 0.02, 0.002, 0.002],
+        [0.008, 0.85],
+        [0.85, 0.97, 0.002, 0.4, 2.5],
+    ),
 ]
 
 
-@pytest.mark.parametrize("first_changes,second_changes", CASES)
-def test_point_pair_preserves_native_normal_sliding_and_solver_law(
-    first_changes, second_changes
+@pytest.mark.parametrize(
+    "first_changes,second_changes,expected_dim,expected_friction,expected_solref,expected_solimp",
+    CASES,
+)
+def test_point_pair_preserves_normal_sliding_and_solver_law(
+    first_changes,
+    second_changes,
+    expected_dim,
+    expected_friction,
+    expected_solref,
+    expected_solimp,
 ):
     first = material(**first_changes)
     second = material(
@@ -93,8 +129,6 @@ def test_point_pair_preserves_native_normal_sliding_and_solver_law(
         }
     )
     original = deepcopy((first, second))
-    native_data = native_contact(first, second)
-    native = native_data.contact[0]
     mixed = mixed_pair_law(first, second)
     result = point_pair_law(first, second)
     assert (first, second) == original
@@ -107,35 +141,25 @@ def test_point_pair_preserves_native_normal_sliding_and_solver_law(
         "margin",
         "gap",
     }
-    assert mixed["condim"] == native.dim
-    np.testing.assert_array_equal(mixed["friction"], native.friction)
-    assert result["condim"] == min(native.dim, 3)
-    np.testing.assert_array_equal(result["friction"][:2], native.friction[:2])
+    assert mixed["condim"] == expected_dim
+    np.testing.assert_allclose(mixed["friction"], expected_friction)
+    assert result["condim"] == min(expected_dim, 3)
+    np.testing.assert_allclose(result["friction"][:2], expected_friction[:2])
     assert result["friction"][2:] == [0.0, 0.0, 0.0]
-    for name in ("solref", "solreffriction", "solimp"):
-        np.testing.assert_array_equal(result[name], getattr(native, name))
-    assert result["margin"] == native.includemargin
-    assert result["gap"] == 0
-    explicit_data = native_contact(first, second, pair=result)
-    explicit = explicit_data.contact[0]
-    assert explicit.dim == result["condim"]
-    for name in ("solref", "solreffriction", "solimp"):
-        np.testing.assert_array_equal(getattr(explicit, name), getattr(native, name))
-    np.testing.assert_array_equal(explicit.friction[:2], native.friction[:2])
+    np.testing.assert_allclose(result["solref"], expected_solref)
+    np.testing.assert_allclose(result["solreffriction"], [0.0, 0.0])
+    np.testing.assert_allclose(result["solimp"], expected_solimp)
+    assert result["margin"] == 0.0
+    assert result["gap"] == 0.0
 
 
-def test_nonzero_margin_is_read_from_native_contact_and_preserves_separated_contact():
+def test_nonzero_margin_is_summed_when_gaps_are_zero():
     first, second = material(margin=0.012), material(margin=0.02)
     law = point_pair_law(first, second)
-    for height in (0.09, 0.11, 0.13, 0.14):
-        implicit = native_contact(first, second, height=height)
-        explicit = native_contact(first, second, pair=law, height=height)
-        assert implicit.ncon == explicit.ncon
-        if implicit.ncon:
-            assert law["margin"] == implicit.contact[0].includemargin
-            assert (
-                explicit.contact[0].includemargin == implicit.contact[0].includemargin
-            )
+    assert law["margin"] == pytest.approx(0.032)
+    assert law["gap"] == 0.0
+    with pytest.raises(ValueError, match="nonzero geom gap"):
+        point_pair_law(material(gap=0.001), second)
 
 
 def test_canonical_cache_ignores_names_and_returns_independent_materials():

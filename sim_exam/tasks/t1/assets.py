@@ -73,8 +73,8 @@ def dustpan_asset():
         # 0.06 N m, less than the 0.14 N m the pan's own weight puts on a grip
         # behind its back wall, so a lifted pan pivoted in the jaws.
         torsional_friction=0.015,
-        mujoco_solref=[0.005, 1.0],
-        mujoco_solref_mode="raw",
+        contact_solref=[0.005, 1.0],
+        contact_solref_mode="raw",
         grasp_opening_step_m=0.00005,
         grasp_low_force_samples=3,
         grasp_release_force_n=4.0,
@@ -166,8 +166,8 @@ def wastebasket_asset():
         friction=0.7,
         # Stiff like the dustpan: with the default soft contact, poured beans
         # pressed into the thin staves by up to 3.7 mm (bin drop fixture).
-        mujoco_solref=[0.002, 1.0],
-        mujoco_solref_mode="raw",
+        contact_solref=[0.002, 1.0],
+        contact_solref_mode="raw",
     )
 
 

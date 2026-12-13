@@ -36,7 +36,7 @@ The examples and items draw their models from the object pool `tasks/d1/object-p
 - When sorting by colour or material, the examples and items are all re-skinned with this episode's colours and materials (wood-grain textures or plain PBR colours); the generated textures are shown only on the leave-out items.
 
 - A cabinet door is a rigid body rotating about an outer vertical hinge, opening toward the robot, with an opening range of 0-110 degrees; the handle is a hollow U shape (dia 12 mm round bar, inner clearance about 35 x 60 mm) so a fingertip can reach inside to pull the door. The `Cabinet` task mechanism (`mechanisms.py`, L2/L3) measures the door opening angle and crash force and in L3 applies the latch torque; it never rewrites a door pose.
-- Physics: the `mujoco` tier, robot contact stiffness 200000, damping 1000, 1 ms substeps. Both arms use the workbench's real-rig V100 model (see [robot.md](../../../docs/robot.md)).
+- Physics: the `rigid` tier, robot contact stiffness 200000, damping 1000, 1 ms substeps. Both arms use the workbench's real-rig V100 model (see [robot.md](../../../docs/robot.md)).
 - All layout parameters are in [task.yaml](task.yaml); the expanded initial scenes are in [scenes/](scenes/).
 
 ## Levels

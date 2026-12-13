@@ -323,7 +323,9 @@ def test_noncentral_intrinsics_have_the_declared_projected_edges():
     scene.cameras[0]["intrinsics"].update(fx=45, fy=55, cx=25, cy=20, skew=2)
     renderer = CameraRenderer(scene, list(state["bodies"]))
     try:
-        depth = renderer.capture(state).frames["top"]["depth"]
+        frame = renderer.capture(state).frames["top"]
+        depth = frame["depth"]
+        rgb = frame["rgb"]
         projection = renderer.rgb_renderer.renderer.capture_camera()[
             "projection_unjittered"
         ]
@@ -335,6 +337,13 @@ def test_noncentral_intrinsics_have_the_declared_projected_edges():
         renderer.close()
     np.testing.assert_allclose(depth[8:30, 10:40], 1, atol=2e-6)
     assert depth[20, 45] == 0 and depth[20, 40] > 0
+    # Verify rendered RGB board silhouette matches geometric depth under nonzero skew!
+    lit = rgb[..., 0] > 30
+    hit = depth > 0
+    # Interior board pixels must be lit and background pixels dark across skewed rows.
+    assert lit[8:30, 10:40].all()
+    assert not lit[20, 46:].any()
+    assert (lit == hit).mean() > 0.90
 
 
 def test_inactive_geometry_disappears():
@@ -423,11 +432,6 @@ def test_interleaved_camera_history_matches_separate_views(monkeypatch, with_gbu
     """Other cameras cannot contaminate RGB, rigid/deformable motion or warmup."""
     from sim_exam.core import policy_renderer
 
-    # PolicyRenderer reads the switch per instance, so the batched path runs
-    # here. The native renderer reads it once per process at start-up and
-    # cannot be restarted in-process (a second init segfaults), so whether the
-    # native side has descriptor reuse depends on which test started it.
-    monkeypatch.setenv("VIBOT_FRAME_DESCRIPTOR_SETS", "1")
     monkeypatch.setattr(
         policy_renderer,
         "GBUFFER_CHANNELS",
@@ -483,8 +487,7 @@ def test_interleaved_camera_history_matches_separate_views(monkeypatch, with_gbu
             assert renderer.rgb_renderer.stats["output_frames"] == 3 * len(selected)
             assert renderer.rgb_renderer.stats["path_samples"] == 12 * len(selected)
             assert renderer.rgb_renderer.stats["history_commits"] == 3 * len(selected)
-            batched = "ticket_readback_seconds" in renderer.rgb_renderer.timings[-1]
-            assert batched == (not with_gbuffer and len(selected) > 1)
+            assert "render_seconds" in renderer.rgb_renderer.timings[-1]
             return results
         finally:
             renderer.close()

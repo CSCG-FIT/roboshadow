@@ -1,4 +1,4 @@
-"""Explicit MuJoCo contact units and actual thin-plate pinch compliance."""
+"""Explicit rigid contact units and actual thin-plate pinch compliance."""
 
 from contextlib import closing
 
@@ -21,10 +21,10 @@ def material_scene(**attributes):
 
 @pytest.mark.parametrize("values", [[0.002, 1], [-1e8, -60000]])
 def test_raw_solref_is_preserved_without_force_space_reinterpretation(values):
-    scene = material_scene(mujoco_solref=values)
-    model, _ = build_model(scene, "cpu", robots=False, solver="mujoco")
-    np.testing.assert_allclose(model.mujoco.solref.numpy()[0], values)
-    assert model.mujoco.solref_mode.numpy()[0] == 1
+    scene = material_scene(contact_solref=values)
+    model, _ = build_model(scene, "cpu", robots=False, solver="rigid")
+    np.testing.assert_allclose(model.rigid.solref.numpy()[0], values)
+    assert model.rigid.solref_mode.numpy()[0] == 1
 
 
 @pytest.mark.parametrize("impratio", [1.0, 1000.0])
@@ -33,8 +33,8 @@ def test_native_raw_material_holds_real_thin_tag_with_submillimeter_penetration(
     record_property,
     impratio,
 ):
-    from solver.runtime import (
-        NewtonPhysicsConfig,
+    from simphysica.runtime import (
+        PhysicsConfig,
         RigidSimulation,
         RigidSimulationConfig,
     )
@@ -43,7 +43,7 @@ def test_native_raw_material_holds_real_thin_tag_with_submillimeter_penetration(
     # Normalize a 3 kN/m reference by tag mass, with critical reference damping.
     # These are acceleration-space gains, not a measured contact stiffness:
     # effective compliance also depends on impedance and the contact manifold.
-    scene = material_scene(mujoco_solref=[-3000 / mass, -2 * np.sqrt(3000 / mass)])
+    scene = material_scene(contact_solref=[-3000 / mass, -2 * np.sqrt(3000 / mass)])
     for side, sign in [("left", -1), ("right", 1)]:
         pad = primitive_asset(
             side, [0.020, 0.003, 0.020], "#303030", mass=0.02, friction=0.8
@@ -57,25 +57,25 @@ def test_native_raw_material_holds_real_thin_tag_with_submillimeter_penetration(
             target_ke=3000,
             target_kd=150,
         )
-    model, ids = build_model(scene, "cuda:0", robots=False, solver="mujoco")
+    model, ids = build_model(scene, "cuda:0", robots=False, solver="rigid")
     model.gravity.zero_()
     with closing(
         RigidSimulation(
             model,
             config=RigidSimulationConfig(
-                physics=NewtonPhysicsConfig(
-                    solver="mujoco",
-                    mujoco_native_contacts=True,
+                physics=PhysicsConfig(
+                    solver="rigid",
+                    rigid_native_contacts=True,
                     dt=0.0005,
                     iterations=80,
-                    mujoco_solver="cg",
-                    mujoco_impratio=impratio,
+                    constraint_solver="cg",
+                    impratio=impratio,
                     use_cuda_graph=True,
                     cuda_graph_host_callbacks=True,
                     contact_forces=True,
                     rigid_contact_max=128,
-                    mujoco_nconmax=128,
-                    mujoco_njmax=128,
+                    nconmax=128,
+                    njmax=128,
                 )
             ),
         )
@@ -137,7 +137,7 @@ def test_native_raw_material_holds_real_thin_tag_with_submillimeter_penetration(
         # A rigid plate would preload each 3 kN/m drive by ~1.5 N. Measure real
         # compression instead of treating a deeply intersecting pinch as success.
         assert max(penetration) < 0.0001
-        record_property("mujoco_impratio", impratio)
+        record_property("impratio", impratio)
         record_property("maximum_penetration_m", max(penetration))
         record_property("left_contact_force_n", float(pairs[ids["left"]]))
         record_property("right_contact_force_n", float(pairs[ids["right"]]))

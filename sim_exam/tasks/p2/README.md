@@ -25,7 +25,7 @@ The arms drop triangular, square, round, star and hexagonal wooden blocks throug
 - Staging: five positions (0.17, 0.14), (0.17, −0.14), (0.14, 0), (0.29, 0.23), (0.29, −0.23) are assigned randomly to the shapes (L1 uses only the first three), the block bottom 0.5 mm above the table; in L3 the oversized square is at (0.16, −0.27) and the oversized star at (0.16, 0.27).
 - The three working cameras use the real-rig calibration of the shared workbench; the task does not reposition the top camera. The wrist cameras can look at the order card actively.
 - The order card's far edge fell outside the image under the calibrated camera pose (the old layout depended on a task-specific raised and advanced top camera), so the card stays 480 x 340 mm and its centre moved from x = 0.57 m to x = 0.50 m so that all four corners stay in the calibrated field of view; box, blocks, clearance and scoring are unchanged.
-- Physics: `mujoco` tier (arm contact settings not overridden), substeps 1 ms for L1/L2 and 0.5 ms for L3; control interpolation `linear`; both arms use `robot/piper/piper.urdf` (see [robot.md](../../../docs/robot.md)).
+- Physics: `rigid` tier (arm contact settings not overridden), substeps 1 ms for L1/L2 and 0.5 ms for L3; control interpolation `linear`; both arms use `robot/piper/piper.urdf` (see [robot.md](../../../docs/robot.md)).
 - Layout parameters are in [task.yaml](task.yaml); the expanded initial scenes are in [scenes/](scenes/).
 
 ## Levels

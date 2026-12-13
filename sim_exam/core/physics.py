@@ -1,4 +1,4 @@
-"""Simulate a ``Scene`` with the Solver runtime (Newton XPBD or MuJoCo).
+"""Simulate a ``Scene`` with the Solver runtime (Newton XPBD or rigid).
 
 ``PhysicsEnvironment`` is the only object that owns simulator state. It builds
 the model from scene data, advances it in fixed 10 Hz policy steps, reports
@@ -8,7 +8,7 @@ Task-specific physics (driven platforms, switches, liquids, ...) plugs in as
 ``Mechanism`` objects supplied by the task definition. The environment itself
 never checks task identities.
 
-The MuJoCo backends run MuJoCo-Warp and need a CUDA device; only the XPBD
+The rigid backends run the rigid solver and need a CUDA device; only the XPBD
 backend (the ``example`` task) also runs on the CPU.
 """
 
@@ -33,13 +33,13 @@ from sim_exam.core.timing import remaining_substeps
 from sim_exam.paths import asset_root, cache_root
 
 POLICY_STEP_S = 0.1
-MUJOCO_SOLVERS = {"mujoco", "mujoco_xpbd", "mujoco_sph", "mujoco_xpbd_sph"}
+RIGID_SOLVERS = {"rigid", "rigid_xpbd", "rigid_sph", "rigid_xpbd_sph"}
 CONTACT_ATTRIBUTES = {
     "contact_dimension",
-    "mujoco_solref",
-    "mujoco_solref_mode",
-    "mujoco_solimp",
-    "mujoco_priority",
+    "contact_solref",
+    "contact_solref_mode",
+    "contact_solimp",
+    "contact_priority",
 }
 
 
@@ -62,10 +62,10 @@ def _contact_attributes(material):
         value = material["contact_dimension"]
         if value not in (1, 3, 4, 6):
             raise ValueError("contact_dimension must be 1, 3, 4 or 6")
-        attributes["mujoco:condim"] = value
-    if {"mujoco_solref", "mujoco_solref_mode"} & material.keys():
-        mode = material.get("mujoco_solref_mode", "raw")
-        values = np.asarray(material.get("mujoco_solref"), dtype=float)
+        attributes["rigid:condim"] = value
+    if {"contact_solref", "contact_solref_mode"} & material.keys():
+        mode = material.get("contact_solref_mode", "raw")
+        values = np.asarray(material.get("contact_solref"), dtype=float)
         if (
             isinstance(mode, bool)
             or mode not in ("raw", 1)
@@ -74,11 +74,11 @@ def _contact_attributes(material):
             or not (np.all(values > 0) or np.all(values < 0))
         ):
             raise ValueError(
-                "mujoco_solref must contain two finite values of the same nonzero sign in raw mode"
+                "contact_solref must contain two finite values of the same nonzero sign in raw mode"
             )
-        attributes.update({"mujoco:solref": wp.vec2(*values), "mujoco:solref_mode": 1})
-    if "mujoco_solimp" in material:
-        values = np.asarray(material["mujoco_solimp"], dtype=float)
+        attributes.update({"rigid:solref": wp.vec2(*values), "rigid:solref_mode": 1})
+    if "contact_solimp" in material:
+        values = np.asarray(material["contact_solimp"], dtype=float)
         if (
             values.shape != (5,)
             or not np.isfinite(values).all()
@@ -88,14 +88,14 @@ def _contact_attributes(material):
             or values[4] < 1
         ):
             raise ValueError(
-                "mujoco_solimp must contain a valid five-value impedance curve"
+                "contact_solimp must contain a valid five-value impedance curve"
             )
-        attributes["mujoco:geom_solimp"] = wp.types.vector(5, wp.float32)(*values)
-    if "mujoco_priority" in material:
-        value = material["mujoco_priority"]
+        attributes["rigid:geom_solimp"] = wp.types.vector(5, wp.float32)(*values)
+    if "contact_priority" in material:
+        value = material["contact_priority"]
         if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-            raise ValueError("mujoco_priority must be a nonnegative integer")
-        attributes["mujoco:geom_priority"] = value
+            raise ValueError("contact_priority must be a nonnegative integer")
+        attributes["rigid:geom_priority"] = value
     return attributes
 
 
@@ -104,7 +104,7 @@ class Mechanism:
 
     Override only the hooks you need. ``name`` keys the mechanism's entry in
     ``snapshot()["mechanisms"]``. ``solver`` pins a backend ("xpbd" or
-    "mujoco") when the mechanism depends on one.
+    "rigid") when the mechanism depends on one.
 
     A snapshot may include ``retry_counts``: cumulative integers keyed by
     checkpoint ID. RewardEvaluator consumes each measured retry exactly once.
@@ -191,7 +191,9 @@ def _robot_builder(serialized, preserve_base=False, native_mimic=True):
 
     builder = newton.ModelBuilder()
     if source_contact or native_limits:
-        newton.solvers.SolverMuJoCo.register_custom_attributes(builder)
+        from simphysica.runtime import register_physics_attributes
+
+        register_physics_attributes(builder)
     builder.add_urdf(
         str(asset_root() / robot["urdf"]),
         floating=False,
@@ -221,7 +223,7 @@ def _robot_builder(serialized, preserve_base=False, native_mimic=True):
                     set_hull_limit(shape, limit)
         compensation = robot.get("gravity_compensation", {}).get(original_link)
         if compensation is not None:
-            builder.custom_attributes["mujoco:gravcomp"].values[body] = compensation
+            builder.custom_attributes["rigid:gravcomp"].values[body] = compensation
         materials = robot.get("source_contact", {}).get(label.rsplit("/", 1)[-1])
         if materials is None:
             continue
@@ -237,15 +239,15 @@ def _robot_builder(serialized, preserve_base=False, native_mimic=True):
             attributes = _contact_attributes(
                 {
                     "contact_dimension": material["condim"],
-                    "mujoco_solref": material["solref"],
-                    "mujoco_solimp": material["solimp"],
-                    "mujoco_priority": material["priority"],
+                    "contact_solref": material["solref"],
+                    "contact_solimp": material["solimp"],
+                    "contact_priority": material["priority"],
                 }
             )
             for name, value in attributes.items():
                 builder.custom_attributes[name].values[shape] = value
     if preserve_base:
-        # Keep the base as a distinct fixed body so MuJoCo can exclude its
+        # Keep the base as a distinct fixed body so rigid can exclude its
         # contact with link1. Other fixed attachments keep their merged inertia.
         base_joints = [
             index
@@ -307,10 +309,10 @@ def _robot_builder(serialized, preserve_base=False, native_mimic=True):
                         raise ValueError(f"{key} must be finite and nonnegative")
                     getattr(builder, attribute)[shape] = coefficient
             if "finger_priority" in robot.get("contact", {}):
-                # A higher priority makes MuJoCo take the finger's friction
+                # A higher priority makes rigid take the finger's friction
                 # alone instead of the larger of the two geoms' values.
                 for name, value in _contact_attributes(
-                    {"mujoco_priority": robot["contact"]["finger_priority"]}
+                    {"contact_priority": robot["contact"]["finger_priority"]}
                 ).items():
                     builder.custom_attributes[name].values[shape] = value
             mesh = builder.shape_source[shape]
@@ -370,15 +372,15 @@ def _robot_builder(serialized, preserve_base=False, native_mimic=True):
             builder.joint_damping[dof] = dynamics["damping"]
             native = _contact_attributes(
                 {
-                    f"mujoco_{field}": dynamics[f"limit_{field}"]
+                    f"contact_{field}": dynamics[f"limit_{field}"]
                     for field in ("solref", "solimp")
                     if f"limit_{field}" in dynamics
                 }
             )
             for source, target in (
-                ("mujoco:solref", "mujoco:solreflimit"),
-                ("mujoco:solref_mode", "mujoco:solreflimit_mode"),
-                ("mujoco:geom_solimp", "mujoco:solimplimit"),
+                ("rigid:solref", "rigid:solreflimit"),
+                ("rigid:solref_mode", "rigid:solreflimit_mode"),
+                ("rigid:geom_solimp", "rigid:solimplimit"),
             ):
                 if source in native:
                     builder.custom_attributes[target].values[dof] = native[source]
@@ -388,7 +390,7 @@ def _robot_builder(serialized, preserve_base=False, native_mimic=True):
             and robot.get("joint_mimic")
             and not native_mimic
         ):
-            # Without MuJoCo's native joint equality (XPBD) the V100's
+            # Without rigid native joint equality (XPBD) the V100's
             # follower finger has no drive, and its undamped joint7 drive
             # (kd 0) oscillates by 15 mm there: both fingers keep the
             # generic PD instead.
@@ -448,7 +450,7 @@ def _add_body(builder, body, asset, *, fixed_static):
         builder.joint_qd[start : start + 6] = [*linear, *angular]
     pose = wp.transform(body["position"], body["quaternion"])
     if fixed_static and body["static"] and "joint" not in body:
-        # MuJoCo: weld static fixtures to the world. Independent prescribed
+        # rigid: weld static fixtures to the world. Independent prescribed
         # bodies that overlap would otherwise generate huge contact forces.
         fixed = builder.add_joint_fixed(
             parent=-1, child=index, parent_xform=pose, label="fixed_" + body["id"]
@@ -627,12 +629,12 @@ def build_model(
     import warp as wp
 
     builder = newton.ModelBuilder()
-    fixed_static = solver in MUJOCO_SOLVERS
+    fixed_static = solver in RIGID_SOLVERS
     if scene.contact_pairs and (
         not fixed_static
-        or not scene.config.get("params", {}).get("mujoco_native_contacts", False)
+        or not scene.config.get("params", {}).get("rigid_native_contacts", False)
     ):
-        raise ValueError("Explicit contact_pairs require native MuJoCo contacts")
+        raise ValueError("Explicit contact_pairs require native rigid contacts")
     stiffness, damping = _contact_parameters(scene)
     if any(
         robot.get("source_contact")
@@ -646,7 +648,9 @@ def build_model(
         for asset in scene.assets.values()
         for item in [asset, *asset["collision"]]
     ):
-        newton.solvers.SolverMuJoCo.register_custom_attributes(builder)
+        from simphysica.runtime import register_physics_attributes
+
+        register_physics_attributes(builder)
     tolerance = scene.config.get("tolerance", {}).get("position_m", 0.01)
     gap = scene.config.get("params", {}).get("contact_gap", min(0.0001, tolerance / 10))
     body_ids, mesh_cache, collision_masks, collision_shapes = {}, {}, {}, {}
@@ -707,10 +711,10 @@ def build_model(
             )
             local = _robot_builder(
                 json.dumps({k: robot[k] for k in keys if k in robot}, sort_keys=True),
-                # MuJoCo exclusions act on bodies; merging the base into the
+                # rigid exclusions act on bodies; merging the base into the
                 # world would lose its exclusion with link1.
-                preserve_base=solver in MUJOCO_SOLVERS,
-                native_mimic=solver in MUJOCO_SOLVERS,
+                preserve_base=solver in RIGID_SOLVERS,
+                native_mimic=solver in RIGID_SOLVERS,
             )
             first_shape = len(builder.shape_body)
             builder.add_builder(
@@ -723,7 +727,7 @@ def build_model(
             # The base is bolted to the rig: the recorded bases sit below the
             # fitted tabletop, inside the table and the mounting plate. Static
             # pairs are excluded here too, also for Newton's own collision
-            # pipeline, which does not apply MuJoCo's parent-body filter.
+            # pipeline, which does not apply rigid parent-body filter.
             for shape in range(first_shape, len(builder.shape_body)):
                 body = builder.shape_body[shape]
                 if (
@@ -742,7 +746,7 @@ def build_model(
                         & int(newton.ShapeFlags.COLLIDE_SHAPES)
                     }
                 )
-    # MuJoCo allows a pair when either geom's type intersects the other's
+    # rigid allows a pair when either geom's type intersects the other's
     # affinity. Undeclared shapes retain the shared station's default policy.
     groups = {}
     for shape, mask in collision_masks.items():
@@ -758,7 +762,7 @@ def build_model(
             for first, second in combinations(shapes, 2):
                 builder.add_shape_collision_filter_pair(first, second)
     if scene.contact_pairs:
-        from solver.runtime import add_mujoco_contact_pairs
+        from simphysica.runtime import add_contact_pairs
 
         pairs = []
         omitted_robot_prefixes = (
@@ -801,7 +805,7 @@ def build_model(
                 resolved[field] = shape
             if not omitted:
                 pairs.append(resolved)
-        add_mujoco_contact_pairs(builder, pairs)
+        add_contact_pairs(builder, pairs)
     model = builder.finalize(device=device)
     model.authored_collision_masks = collision_masks
     return model, body_ids
@@ -830,8 +834,8 @@ class PhysicsEnvironment:
         solver=None,
         mechanisms=None,
     ):
-        from solver.runtime import (
-            NewtonPhysicsConfig,
+        from simphysica.runtime import (
+            PhysicsConfig,
             RigidSimulation,
             RigidSimulationConfig,
         )
@@ -851,8 +855,8 @@ class PhysicsEnvironment:
         self._sample_time = None
 
         solver = _select_solver(scene, self.mechanisms, solver)
-        mujoco = solver in MUJOCO_SOLVERS
-        if mujoco and not str(device).startswith("cuda"):
+        is_rigid = solver in RIGID_SOLVERS
+        if is_rigid and not str(device).startswith("cuda"):
             raise ValueError(
                 f"The {solver} backend needs a CUDA device, not {device!r}"
             )
@@ -863,7 +867,7 @@ class PhysicsEnvironment:
         )
         self.dt = scene.config["limits"]["substep_ms"] / 1000
         # A water mechanism exposes its contiguous SPH particle range after
-        # build; other particles remain XPBD deformables (mujoco_xpbd_sph).
+        # build; other particles remain XPBD deformables (rigid_xpbd_sph).
         fluid = [
             m.fluid_particle_range
             for m in self.mechanisms
@@ -878,7 +882,7 @@ class PhysicsEnvironment:
         self.runtime = RigidSimulation(
             self.model,
             config=RigidSimulationConfig(
-                physics=NewtonPhysicsConfig(
+                physics=PhysicsConfig(
                     solver=solver,
                     use_cuda_graph=params.get("cuda_graph_per_substep", False),
                     cuda_graph_host_callbacks=params.get(
@@ -907,12 +911,8 @@ class PhysicsEnvironment:
                     sph_density_tolerance=params.get("sph_density_tolerance", 0.001),
                     sph_relaxation=params.get("sph_relaxation", 0.5),
                     sph_fixed_iterations=params.get("sph_fixed_iterations"),
-                    sph_particle_start=fluid[0]
-                    if solver == "mujoco_xpbd_sph"
-                    else None,
-                    sph_particle_count=fluid[1]
-                    if solver == "mujoco_xpbd_sph"
-                    else None,
+                    sph_particle_start=fluid[0] if solver == "rigid_xpbd_sph" else None,
+                    sph_particle_count=fluid[1] if solver == "rigid_xpbd_sph" else None,
                     xpbd_joint_linear_relaxation=params.get(
                         "joint_linear_relaxation", 0.7
                     ),
@@ -927,18 +927,18 @@ class PhysicsEnvironment:
                     ),
                     xpbd_angular_damping=params.get("xpbd_angular_damping", 0.0),
                     contact_forces=True,
-                    mujoco_solver=params.get("mujoco_solver", "newton"),
-                    mujoco_impratio=params.get("mujoco_impratio", 1000.0),
-                    mujoco_ls_iterations=params.get("mujoco_ls_iterations", 100),
-                    mujoco_noslip_iterations=params.get("mujoco_noslip_iterations", 0),
-                    mujoco_noslip_tolerance=params.get("mujoco_noslip_tolerance", 1e-6),
-                    mujoco_cone=params.get("mujoco_cone", "elliptic"),
-                    mujoco_integrator=params.get("mujoco_integrator", "implicitfast"),
-                    mujoco_block_solve=params.get("mujoco_block_solve", False),
+                    constraint_solver=params.get("constraint_solver", "newton"),
+                    impratio=params.get("impratio", 1000.0),
+                    ls_iterations=params.get("ls_iterations", 100),
+                    noslip_iterations=params.get("noslip_iterations", 0),
+                    noslip_tolerance=params.get("noslip_tolerance", 1e-6),
+                    cone=params.get("cone", "elliptic"),
+                    integrator=params.get("integrator", "implicitfast"),
+                    block_solve=params.get("block_solve", False),
                     # Newton's collision pipeline keeps the URDF shape filters;
-                    # MuJoCo-Warp's native SAP produced spurious base contacts.
-                    mujoco_native_contacts=params.get("mujoco_native_contacts", False),
-                    mujoco_enable_multiccd=params.get("mujoco_enable_multiccd", False),
+                    # the rigid solver native SAP produced spurious base contacts.
+                    rigid_native_contacts=params.get("rigid_native_contacts", False),
+                    enable_multiccd=params.get("enable_multiccd", False),
                     joint_reactions=any(m.joint_reactions for m in self.mechanisms),
                     narrow_phase_cooperative=params.get(
                         "narrow_phase_cooperative", True
@@ -948,23 +948,21 @@ class PhysicsEnvironment:
                     broad_phase="sap",
                     rigid_contact_max=16384,
                     max_triangle_pairs=params.get("max_triangle_pairs", 1_000_000),
-                    mujoco_nconmax=params.get(
-                        "mujoco_nconmax", 2048 if mujoco else 500
-                    ),
-                    mujoco_njmax=params.get("mujoco_njmax", 8192 if mujoco else 500),
+                    nconmax=params.get("nconmax", 2048 if is_rigid else 500),
+                    njmax=params.get("njmax", 8192 if is_rigid else 500),
                 ),
                 diagnostics_interval=1,
             ),
         )
         native_filters = None
         native_couplings = None
-        if mujoco and params.get("mujoco_native_contacts", False):
+        if is_rigid and params.get("rigid_native_contacts", False):
             from sim_exam.core.contact_filters import apply_native_collision_filters
 
             native_filters = apply_native_collision_filters(
                 self.runtime, self.model.authored_collision_masks
             )
-        if mujoco and coupled_robots:
+        if is_rigid and coupled_robots:
             from sim_exam.core.contact_filters import apply_native_joint_couplings
 
             native_couplings = apply_native_joint_couplings(
@@ -987,9 +985,11 @@ class PhysicsEnvironment:
         contact = _contact_parameters(scene)
         self.metadata = {
             "scene_hash": scene.scene_hash,
-            "adapter": "solver.runtime.RigidSimulation",
+            "adapter": "simphysica.runtime.RigidSimulation",
             "solver": solver,
-            "mujoco_solver": params.get("mujoco_solver", "newton") if mujoco else None,
+            "constraint_solver": params.get("constraint_solver", "newton")
+            if is_rigid
+            else None,
             "newton_version": importlib.metadata.version("newton"),
             "warp_version": importlib.metadata.version("warp-lang"),
             "device": str(self.model.device),
@@ -1000,11 +1000,13 @@ class PhysicsEnvironment:
             "force_model": "XPBD contact-impulse estimate"
             if solver == "xpbd"
             else "native solver contact force",
-            "contact_generation": "mujoco-native"
-            if mujoco and params.get("mujoco_native_contacts", False)
-            else "newton",
+            "contact_generation": "rigid-native"
+            if is_rigid and params.get("rigid_native_contacts", False)
+            else "collision-pipeline",
             "robot_collision": "URDF convex hulls; full fingertip hulls; visual meshes retained",
-            "static_binding": "fixed joints to world" if mujoco else "kinematic bodies",
+            "static_binding": "fixed joints to world"
+            if is_rigid
+            else "kinematic bodies",
             "robot_count": len(scene.robots) if robots else 0,
             "mechanisms": [m.name for m in self.mechanisms],
         }
@@ -1362,7 +1364,7 @@ class PhysicsEnvironment:
         )
         self._camera_config_hash = fingerprint
         self.metadata["observations"] = {
-            "backend": "Renderer_offline Vulkan RGB + CUDA geometric depth",
+            "backend": "SimOptica Vulkan RGB + CUDA geometric depth",
             "visual_device": str(self._camera_renderer.device),
             "camera_config_hash": canonical_hash(self.scene.cameras),
             "depth": "optical-axis metres; zero means no hit",

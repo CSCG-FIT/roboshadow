@@ -8,7 +8,8 @@ Every file the package reads or writes resolves through this module:
     cache_root()     regenerable caches inside the data root
     store_root()     asset releases and sources (SIM_EXAM_STORE)
     sources_root()   raw inputs of the asset generators (SIM_EXAM_SOURCES)
-    renderer_root()  the Renderer_offline checkout (SIM_EXAM_RENDERER)
+    renderer_root()  the SimOptica checkout (SIM_EXAM_RENDERER, default
+                     third_party/simoptica)
     xpolicylab_root()  the XPolicyLab submodule (SIM_EXAM_XPOLICYLAB)
 
 Asset references inside scenes are paths relative to the asset root, e.g.
@@ -119,11 +120,9 @@ def source_path(relative) -> Path:
 
 
 def renderer_root() -> Path:
-    return Path(
-        os.environ.get(
-            "SIM_EXAM_RENDERER", REPO_ROOT / "third_party/solver/Renderer_offline"
-        )
-    )
+    if env := os.environ.get("SIM_EXAM_RENDERER"):
+        return Path(env)
+    return REPO_ROOT / "third_party" / "simoptica"
 
 
 def xpolicylab_root() -> Path:

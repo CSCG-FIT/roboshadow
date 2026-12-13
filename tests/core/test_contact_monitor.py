@@ -85,7 +85,7 @@ def test_monitor_rejects_nonfinite_wrenches_and_overflow(invalid):
     import warp as wp
 
     from sim_exam.core.contact_monitor import ContactMonitor
-    from solver.runtime import DeviceContactBuffers
+    from simphysica.runtime import DeviceContactBuffers
 
     device = "cuda:0"
     force = np.zeros((2, 6), dtype=np.float32)
@@ -133,7 +133,7 @@ def test_graph_reduces_manifolds_world_pairs_and_soft_loads_without_stale_tail()
     import warp as wp
 
     from sim_exam.core.contact_monitor import ContactMonitor
-    from solver.runtime import DeviceContactBuffers
+    from simphysica.runtime import DeviceContactBuffers
 
     device = "cuda:0"
     force = wp.array(

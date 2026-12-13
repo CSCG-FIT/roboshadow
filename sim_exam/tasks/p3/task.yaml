@@ -10,10 +10,10 @@ name: Snap-Fit Assembly
 capabilities: [precision, long_horizon]
 
 physics:
-  profile: mujoco
+  profile: rigid
   # P3 runs without the profile's multi-CCD and native-contact settings.
-  mujoco_enable_multiccd: null
-  mujoco_native_contacts: null
+  enable_multiccd: null
+  rigid_native_contacts: null
   # The pads, not the pieces, resist rolling in the grip (docs/architecture.md#rolling-friction).
   robot_contact: {stiffness: 200000, damping: 1000, finger_rolling_friction: 0.002}
   snap_update_s: 0.004

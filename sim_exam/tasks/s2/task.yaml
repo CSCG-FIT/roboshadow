@@ -11,9 +11,9 @@ name: Brush Calligraphy
 capabilities: [vision, precision, long_horizon]
 
 physics:
-  profile: mujoco
-  mujoco_impratio: 1000.0
-  mujoco_solver: cg
+  profile: rigid
+  impratio: 1000.0
+  constraint_solver: cg
   solver_iterations: 80
   robot_contact: {stiffness: 200000, damping: 1000, finger_rolling_friction: 0.002}
 

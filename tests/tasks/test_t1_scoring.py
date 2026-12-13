@@ -294,7 +294,7 @@ def test_rigid_broom_bristles_rest_on_the_table():
     bristles = asset["collision"][0]
     bottom = broom["position"][2] + bristles["position"][2] - bristles["size"][2] / 2
     assert 0 <= bottom - TABLE_TOP_Z < 0.0005
-    assert scene.config["params"]["physics_solver"] == "mujoco"
+    assert scene.config["params"]["physics_solver"] == "rigid"
 
 
 def test_broom_visual_matches_support_and_has_a_closed_grip():

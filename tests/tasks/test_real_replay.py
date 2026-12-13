@@ -36,7 +36,7 @@ from sim_exam.tasks.common.real_replay import (
 from tests.scene_cache import generate_scene
 
 TASKS = [f"R{number}" for number in range(1, 10)]
-# R2-R9 come from the MuJoCo replay package; R1 straight from its RBX.
+# R2-R9 use published real-replay assets; R1 is built directly from its RBX.
 PACKAGED = TASKS[1:]
 
 
@@ -665,7 +665,7 @@ def test_source_drives_and_gripper_mimic_survive_public_model_building():
     source = generate_scene("R7")
     scene = Scene("example", 1, 0, "test", "source robot", {"params": {}})
     scene.robots = copy.deepcopy(source.robots)
-    model, _ = build_model(scene, "cpu", solver="mujoco")
+    model, _ = build_model(scene, "cpu", solver="rigid")
     indices = {station_label(label): i for i, label in enumerate(model.joint_label)}
     dofs = model.joint_qd_start.numpy()
     kp, kd = model.joint_target_ke.numpy(), model.joint_target_kd.numpy()
@@ -684,7 +684,7 @@ def test_source_drives_and_gripper_mimic_survive_public_model_building():
         assert station_label(model.joint_label[leader]).endswith("/joint7")
     np.testing.assert_array_equal(model.constraint_mimic_coef0.numpy(), [0, 0])
     np.testing.assert_array_equal(model.constraint_mimic_coef1.numpy(), [-1, -1])
-    np.testing.assert_array_equal(model.mujoco.gravcomp.numpy(), 1)
+    np.testing.assert_array_equal(model.rigid.gravcomp.numpy(), 1)
 
 
 def test_source_gripper_mimic_keeps_both_coordinates_in_the_controller():

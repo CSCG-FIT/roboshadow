@@ -50,8 +50,8 @@ def kettle_asset(split):
         # so the bar uses the stiff reference of T1's lifted pan, a finite
         # torsional patch and the maximum pad preload.
         "torsional_friction": 0.02,
-        "mujoco_solref": [0.005, 1.0],
-        "mujoco_solref_mode": "raw",
+        "contact_solref": [0.005, 1.0],
+        "contact_solref_mode": "raw",
         "visual": [
             {
                 "shape": "mesh",

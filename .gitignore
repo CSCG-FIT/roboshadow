@@ -17,7 +17,6 @@ dist/
 /output/
 /visualize/
 /.tripo/
-MUJOCO_LOG.TXT
 node_modules/
 
 # Local worktrees and test temporaries

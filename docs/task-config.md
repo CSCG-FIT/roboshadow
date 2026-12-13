@@ -61,33 +61,33 @@ setting:
 
 ## Physics: profile plus overrides
 
-`sim_exam/core/physics_profiles.yaml` defines the shared profiles; at present there is only `mujoco`:
+`sim_exam/core/physics_profiles.yaml` defines the shared profiles; at present there is only `rigid`:
 
 ```yaml
-mujoco:
-  physics_solver: mujoco
+rigid:
+  physics_solver: rigid
   contact_damping: 1000
-  mujoco_enable_multiccd: true
-  mujoco_native_contacts: true
+  enable_multiccd: true
+  rigid_native_contacts: true
   cuda_graph_per_substep: true
 ```
 
 The parameters of a setting are layered in this order: profile → task-level `physics` → the setting's `physics` → task-level `params` → the setting's `params` → values derived in code. `levels` and `setting` use the same merge. Derived values are computed by `config.definition(..., derive=...)`; for example P3 computes `clutch_preload_n` from `hold_force_n`.
 
-- Nested mappings are merged level by level, other values are replaced directly, and writing `null` deletes the key. For example P3 turns off the profile's native contacts with `mujoco_native_contacts: null`.
+- Nested mappings are merged level by level, other values are replaced directly, and writing `null` deletes the key. For example P3 turns off the profile's native contacts with `rigid_native_contacts: null`.
 - The merged result is `Scene.config["params"]`, which `core/physics.py` reads. `robot_contact` is copied onto both arms by `core/station.py`; the joint drives (gains, torque limits) belong to the real-robot record `real-rig.json` and tasks cannot change them.
-- A task whose settings differ too much from the shared profile (such as T2 with `mujoco_xpbd`) may omit `profile` and list all keys directly.
+- A task whose settings differ too much from the shared profile (such as T2 with `rigid_xpbd`) may omit `profile` and list all keys directly.
 
 Commonly used keys:
 
 | Key | Purpose |
 |---|---|
-| `physics_solver` | backend: `mujoco`, `mujoco_sph` (adds fluid), `mujoco_xpbd` (adds soft bodies), `mujoco_xpbd_sph`, `xpbd` |
-| `contact_damping`, `contact_stiffness` | Newton `kd`, `ke` of task body shapes; MuJoCo-family backends convert them to solref, so they are not N·s/m and N/m ([architecture.md](architecture.md#backends)) |
-| `mujoco_solver`, `solver_iterations`, `mujoco_impratio`, `mujoco_njmax` | MuJoCo solver settings |
-| `mujoco_enable_multiccd`, `mujoco_native_contacts` | MuJoCo collision-detection mode |
-| `cuda_graph_per_substep` | execute each substep with a CUDA graph (already on in the `mujoco` profile) |
-| `robot_contact` | arm contact stiffness, damping and gap, and the sliding, rolling and torsional friction of the fingertips; `finger_priority` gives the fingertip shapes a higher MuJoCo priority so that contact uses only the fingertip's friction rather than the larger of the two (R1–R9, see [real-replay.md](real-replay.md#fingertip-friction)) |
+| `physics_solver` | backend: `rigid`, `rigid_sph` (adds fluid), `rigid_xpbd` (adds soft bodies), `rigid_xpbd_sph`, `xpbd` |
+| `contact_damping`, `contact_stiffness` | contact damping and stiffness parameters of task body shapes; rigid-family backends convert them to solref, so they are not N·s/m and N/m ([architecture.md](architecture.md#backends)) |
+| `constraint_solver`, `solver_iterations`, `impratio`, `njmax` | rigid-body constraint solver settings |
+| `enable_multiccd`, `rigid_native_contacts` | rigid-body collision-detection mode |
+| `cuda_graph_per_substep` | execute each substep with a CUDA graph (already on in the `rigid` profile) |
+| `robot_contact` | arm contact stiffness, damping and gap, and the sliding, rolling and torsional friction of the fingertips; `finger_priority` gives the fingertip shapes a higher contact priority so that contact uses only the fingertip's friction rather than the larger of the two (R1–R9, see [real-replay.md](real-replay.md#fingertip-friction)) |
 | `sph_*` | fluid parameters (density, viscosity, time step, solver method and so on) |
 
 Changing a profile changes the physics of every task that uses it, so all of those tasks have to be re-evaluated. Change a profile only when all tasks really should change; otherwise write the change in the task's own overrides.

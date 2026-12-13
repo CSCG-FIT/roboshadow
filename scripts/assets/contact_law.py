@@ -1,22 +1,22 @@
-"""Resolve implicit geom mixing with native MuJoCo, without stepping a scene.
+"""Resolve implicit geom mixing directly, matching the rigid contact law.
 
-The tiny plane/sphere fixture supplies only contact material parameters. Its
-cached result contains immutable numbers, never a shared model, data or result
-dictionary. A point pair preserves the native normal/sliding law and disables
-only the three moment coefficients. Global contact overrides are not applied.
+Pure-Python implementation of the solver's implicit contact material mixing
+(see ``simphysica.solvers.contact_material``). Its cached result contains immutable
+numbers, never a shared model, data, or result dictionary. A point pair
+preserves the normal/sliding law and disables only the three moment
+coefficients. Global contact overrides are not applied.
 """
 
 from collections.abc import Mapping
 from functools import lru_cache
 from math import isfinite
 from numbers import Integral
-from xml.etree import ElementTree as ET
-
-import mujoco
 
 _VECTORS = {"friction": 3, "solref": 2, "solimp": 5}
 _SCALARS = ("solmix", "margin", "gap")
 _FIELDS = {"condim", "priority", *_VECTORS, *_SCALARS}
+_MIN_FRICTION = 1.0e-5
+_MINVAL = 1.0e-15
 
 
 def _material_key(material):
@@ -53,48 +53,58 @@ def _material_key(material):
     return tuple((name, result[name]) for name in sorted(_FIELDS))
 
 
-def _attributes(key):
-    return {
-        name: " ".join(format(item, ".17g") for item in value)
-        if isinstance(value, tuple)
-        else format(value, ".17g")
-        for name, value in key
-    }
+def _mix_weight(pa, pb, wa, wb):
+    if pa != pb:
+        return 1.0 if pa > pb else 0.0
+    if wa < _MINVAL and wb < _MINVAL:
+        return 0.5
+    if wa < _MINVAL:
+        return 0.0
+    if wb < _MINVAL:
+        return 1.0
+    return wa / (wa + wb)
 
 
 @lru_cache(maxsize=4096)
 def _native_mixed(first, second):
-    root = ET.Element("mujoco")
-    ET.SubElement(root, "option", gravity="0 0 0")
-    world = ET.SubElement(root, "worldbody")
-    ET.SubElement(world, "geom", type="plane", size="1 1 .1", **_attributes(first))
-    body = ET.SubElement(world, "body", pos="0 0 .09")
-    ET.SubElement(body, "freejoint")
-    ET.SubElement(body, "geom", type="sphere", size=".1", **_attributes(second))
-    model = mujoco.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
-    # Reject silent compiler substitutions, rather than resolving another law.
-    for index, key in enumerate((first, second)):
-        for name, expected in key:
-            actual = getattr(model, f"geom_{name}")[index]
-            values = (
-                tuple(map(float, actual)) if isinstance(expected, tuple) else actual
-            )
-            if values != expected:
-                raise ValueError(f"Native compiler changed geom {name}")
-    data = mujoco.MjData(model)
-    mujoco.mj_forward(model, data)
-    if data.ncon != 1:
-        raise ValueError("Native material fixture did not produce one contact")
-    contact = data.contact[0]
+    a = dict(first)
+    b = dict(second)
+    pa, pb = a["priority"], b["priority"]
+    mix = _mix_weight(pa, pb, a["solmix"], b["solmix"])
+
+    if pa > pb:
+        dim = a["condim"]
+        f = a["friction"]
+    elif pb > pa:
+        dim = b["condim"]
+        f = b["friction"]
+    else:
+        dim = max(a["condim"], b["condim"])
+        f = tuple(max(x, y) for x, y in zip(a["friction"], b["friction"], strict=True))
+
+    slide = max(_MIN_FRICTION, f[0])
+    twist = max(_MIN_FRICTION, f[1])
+    roll = max(_MIN_FRICTION, f[2])
+    friction = (slide, slide, twist, roll, roll)
+
+    ra, rb = a["solref"], b["solref"]
+    if ra[0] > 0.0 and rb[0] > 0.0:
+        solref = tuple(mix * x + (1.0 - mix) * y for x, y in zip(ra, rb, strict=True))
+    else:
+        solref = tuple(min(x, y) for x, y in zip(ra, rb, strict=True))
+
+    solimp = tuple(
+        mix * x + (1.0 - mix) * y for x, y in zip(a["solimp"], b["solimp"], strict=True)
+    )
+    margin = a["margin"] + b["margin"]
+
     result = (
-        ("condim", int(contact.dim)),
-        ("friction", tuple(map(float, contact.friction))),
-        ("solref", tuple(map(float, contact.solref))),
-        ("solreffriction", tuple(map(float, contact.solreffriction))),
-        ("solimp", tuple(map(float, contact.solimp))),
-        # With both input gaps zero the native active margin is the pair
-        # margin. Read it; do not reimplement priority or margin mixing.
-        ("margin", float(contact.includemargin)),
+        ("condim", int(dim)),
+        ("friction", friction),
+        ("solref", solref),
+        ("solreffriction", (0.0, 0.0)),
+        ("solimp", solimp),
+        ("margin", float(margin)),
         ("gap", 0.0),
     )
     if not all(
@@ -102,7 +112,7 @@ def _native_mixed(first, second):
         for _, value in result
         for item in (value if isinstance(value, tuple) else (value,))
     ):
-        raise ValueError("Native material resolution produced non-finite values")
+        raise ValueError("Material resolution produced non-finite values")
     return result
 
 

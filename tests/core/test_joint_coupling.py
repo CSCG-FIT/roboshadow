@@ -25,35 +25,50 @@ def coupling():
 
 
 def native_runtime(mapped):
-    import mujoco
-    import mujoco_warp
     import warp as wp
+
+    from simphysica.solvers.rigid_types import EqType, vec5
+
+    vec11 = wp.types.vector(11, wp.float32)
 
     names = (
         ["native_leader", "native_follower", "other"]
         if mapped
         else ["hand_model_joint7", "hand_model_joint8", "other"]
     )
-    xml = "<mujoco><worldbody>"
-    for name in names:
-        xml += (
-            f'<body><joint name="{name}" type="slide" axis="0 1 0"/>'
-            '<geom type="box" size=".01 .01 .01" mass=".025"/></body>'
-        )
-    xml += (
-        f'</worldbody><equality><joint joint1="{names[1]}" joint2="{names[0]}" '
-        'polycoef="0 -1 0 0 0"/>'
-        f'<joint joint1="{names[2]}" joint2="{names[0]}"/></equality></mujoco>'
+    qpos_adr = np.array([0, 1, 2], dtype=np.int32)
+    eq_type = np.array([int(EqType.JOINT), int(EqType.JOINT)], dtype=np.int32)
+    eq_obj1id = np.array([1, 2], dtype=np.int32)
+    eq_obj2id = np.array([0, 0], dtype=np.int32)
+    eq_solref = np.array([[[0.02, 1.0], [0.02, 1.0]]], dtype=np.float32)
+    eq_solimp = np.array(
+        [[[0.9, 0.95, 0.001, 0.5, 2.0], [0.9, 0.95, 0.001, 0.5, 2.0]]],
+        dtype=np.float32,
     )
-    native = mujoco.MjModel.from_xml_string(xml)
-    data = mujoco.MjData(native)
-    data.qpos[:] = [0.02, -0.02, 0.01]
+    eq_data = np.zeros((1, 2, 11), dtype=np.float32)
+    eq_data[0, 0, :5] = [0.0, -1.0, 0.0, 0.0, 0.0]
+    eq_data[0, 1, :5] = [0.0, 1.0, 0.0, 0.0, 0.0]
+    qpos = np.array([[0.02, -0.02, 0.01]], dtype=np.float32)
+
     with wp.ScopedDevice("cpu"):
-        device = mujoco_warp.put_model(native)
-        mapping = wp.array(native.jnt_qposadr.astype(np.int32), device="cpu")
-    backend = SimpleNamespace(mj_model=native, mjw_model=device, mj_data=data)
+        device_model = SimpleNamespace(
+            neq=2,
+            jnt_qposadr=wp.array(qpos_adr, dtype=wp.int32, device="cpu"),
+            jnt_names=names,
+            eq_type=wp.array(eq_type, dtype=wp.int32, device="cpu"),
+            eq_obj1id=wp.array(eq_obj1id, dtype=wp.int32, device="cpu"),
+            eq_obj2id=wp.array(eq_obj2id, dtype=wp.int32, device="cpu"),
+            eq_solref=wp.array(eq_solref, dtype=wp.vec2, device="cpu"),
+            eq_solimp=wp.array(eq_solimp, dtype=vec5, device="cpu"),
+            eq_data=wp.array(eq_data, dtype=vec11, device="cpu"),
+        )
+        device_data = SimpleNamespace(
+            qpos=wp.array(qpos, dtype=wp.float32, device="cpu")
+        )
+        mapping = wp.array(qpos_adr, dtype=wp.int32, device="cpu")
+    backend = SimpleNamespace(rigid_model=device_model, rigid_data=device_data)
     if mapped:
-        backend.mj_q_start = mapping
+        backend.rigid_q_start = mapping
     return SimpleNamespace(
         backend_solver=backend,
         model=SimpleNamespace(
@@ -64,26 +79,28 @@ def native_runtime(mapped):
 
 
 @pytest.mark.parametrize("mapped", [True, False])
-def test_native_joint_coupling_updates_both_models_without_changing_state(mapped):
+def test_native_joint_coupling_updates_device_model_without_changing_state(mapped):
     runtime = native_runtime(mapped)
-    native = runtime.backend_solver.mj_model
-    device = runtime.backend_solver.mjw_model
-    state = runtime.backend_solver.mj_data
-    qpos, coefficients = state.qpos.copy(), native.eq_data.copy()
-    other_ref, other_imp = native.eq_solref[1].copy(), native.eq_solimp[1].copy()
+    device = runtime.backend_solver.rigid_model
+    state = runtime.backend_solver.rigid_data
+    qpos = state.qpos.numpy().copy()
+    coefficients = device.eq_data.numpy().copy()
+    other_ref = device.eq_solref.numpy()[0, 1].copy()
+    other_imp = device.eq_solimp.numpy()[0, 1].copy()
     original_arrays = device.eq_solref, device.eq_solimp
 
     result = apply_native_joint_couplings(runtime, [coupling()])
 
     assert len(result["authored_joint_couplings"]) == 1
-    np.testing.assert_allclose(native.eq_solref[0], [0.002, 1])
-    np.testing.assert_allclose(device.eq_solref.numpy()[0, 0], [0.002, 1])
-    np.testing.assert_allclose(device.eq_solimp.numpy()[0, 0], native.eq_solimp[0])
-    np.testing.assert_array_equal(native.eq_solref[1], other_ref)
-    np.testing.assert_array_equal(native.eq_solimp[1], other_imp)
-    np.testing.assert_array_equal(native.eq_data, coefficients)
-    np.testing.assert_array_equal(state.qpos, qpos)
-    assert native.neq == 2
+    np.testing.assert_allclose(device.eq_solref.numpy()[0, 0], [0.002, 1.0])
+    np.testing.assert_allclose(
+        device.eq_solimp.numpy()[0, 0], [0.9, 0.95, 0.001, 0.5, 2.0]
+    )
+    np.testing.assert_array_equal(device.eq_solref.numpy()[0, 1], other_ref)
+    np.testing.assert_array_equal(device.eq_solimp.numpy()[0, 1], other_imp)
+    np.testing.assert_array_equal(device.eq_data.numpy(), coefficients)
+    np.testing.assert_array_equal(state.qpos.numpy(), qpos)
+    assert device.neq == 2
     assert device.eq_solref is original_arrays[0]
     assert device.eq_solimp is original_arrays[1]
 
@@ -92,16 +109,16 @@ def test_native_joint_coupling_updates_both_models_without_changing_state(mapped
 def test_single_motor_keeps_the_passive_finger_coupled_under_load(record_property):
     import newton
     import warp as wp
-    from newton.solvers import SolverMuJoCo
 
-    from solver.runtime import (
-        NewtonPhysicsConfig,
+    from simphysica.runtime import (
+        PhysicsConfig,
         RigidSimulation,
         RigidSimulationConfig,
+        register_physics_attributes,
     )
 
     builder = newton.ModelBuilder()
-    SolverMuJoCo.register_custom_attributes(builder)
+    register_physics_attributes(builder)
     joints = []
     for number, initial, active in [(7, 0.02, True), (8, -0.02, False)]:
         body = builder.add_link(
@@ -130,15 +147,15 @@ def test_single_motor_keeps_the_passive_finger_coupled_under_load(record_propert
     model = builder.finalize(device="cuda:0")
     model.gravity.zero_()
     config = RigidSimulationConfig(
-        physics=NewtonPhysicsConfig(
-            solver="mujoco",
-            mujoco_native_contacts=True,
+        physics=PhysicsConfig(
+            solver="rigid",
+            rigid_native_contacts=True,
             dt=0.001,
             iterations=100,
-            mujoco_impratio=10,
+            impratio=10,
             use_cuda_graph=False,
-            mujoco_nconmax=64,
-            mujoco_njmax=64,
+            nconmax=64,
+            njmax=64,
         )
     )
     with closing(RigidSimulation(model, config=config)) as runtime:

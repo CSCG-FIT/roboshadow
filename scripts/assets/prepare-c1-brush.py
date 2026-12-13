@@ -57,7 +57,7 @@ def main():
         part.apply_transform(transform)
         part.apply_translation(-center)
         part.apply_scale(scale)
-        # Retain the shaft's authored facets too, so MuJoCo's multiccd uses
+        # Retain the shaft's authored facets too, so multiccd uses
         # contact patches on the supplied surface instead of a smooth proxy.
         hull = part.convex_hull
         collision.append(

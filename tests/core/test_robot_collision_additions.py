@@ -11,7 +11,7 @@ def test_final_model_preserves_camera_collisions_and_adds_no_finger_pads():
     scene = generate_scene("example")
     scene.bodies, scene.assets = [], {}
     with wp.ScopedDevice("cpu"):
-        model, _ = build_model(scene, "cpu", solver="mujoco")
+        model, _ = build_model(scene, "cpu", solver="rigid")
     labels = [station_label(label) for label in model.body_label]
     shape_body, shape_flags = model.shape_body.numpy(), model.shape_flags.numpy()
     for robot in scene.robots:

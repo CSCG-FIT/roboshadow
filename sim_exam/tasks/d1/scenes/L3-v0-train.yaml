@@ -25,14 +25,14 @@ tolerance:
   rotation_rad: 0.15
 quality_weight: 0.8
 params:
-  physics_solver: mujoco_sph
+  physics_solver: rigid_sph
   contact_damping: 1000
-  mujoco_enable_multiccd: true
-  mujoco_native_contacts: true
+  enable_multiccd: true
+  rigid_native_contacts: true
   cuda_graph_per_substep: true
-  mujoco_solver: newton
+  constraint_solver: newton
   solver_iterations: 100
-  mujoco_nconmax: 8192
+  nconmax: 8192
   sph_method: dfsph
   sph_density_iterations: 4
   sph_divergence_iterations: 2
@@ -308,4 +308,4 @@ goal:
 hashes:
   scene_hash: dd83cf9173ba408d526f07590146a7587b980815b8391a11fa2eba1e5c1ae8c1
   goal_hash: be959fa7c189ebdf6d5e9861ee395c7daf202af055ecbe006b55ff9e86768c09
-  config_hash: 006ce958513c3b7dc68db8fec3d972cde880777368ee6c3876545efaa2317c73
+  config_hash: 43f8598c5b59a7a9b6ea538bc399265929e32a62261ee303425d6a95865c0185

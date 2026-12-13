@@ -25,18 +25,18 @@ tolerance:
   rotation_rad: 0.2
 quality_weight: 0.5
 params:
-  physics_solver: mujoco_xpbd
-  mujoco_native_contacts: true
-  mujoco_enable_multiccd: true
-  mujoco_solver: newton
-  mujoco_impratio: 1000.0
+  physics_solver: rigid_xpbd
+  rigid_native_contacts: true
+  enable_multiccd: true
+  constraint_solver: newton
+  impratio: 1000.0
   robot_contact:
     finger_rolling_friction: 0.006
     finger_torsional_friction: 0.006
   solver_iterations: 40
   cuda_graph_per_substep: true
-  mujoco_nconmax: 4096
-  mujoco_njmax: 32768
+  nconmax: 4096
+  njmax: 32768
 control:
   schema: sim_exam.task-control.v1
   policy_hz: 10
@@ -382,8 +382,8 @@ objects:
     material_description: 3 mm stiff laminated polypropylene tea tag
     contact_dimension: 6
     torsional_friction: 0.02
-    mujoco_solref: [-1000000, -2000]
-    mujoco_solref_mode: raw
+    contact_solref: [-1000000, -2000]
+    contact_solref_mode: raw
     grasp_slow_opening_m: 0.0058
     files: [tasks/f1/teabag-v2/tag.glb]
 - id: teabag_box
@@ -511,6 +511,6 @@ goal:
   - predicate: cup_served
     args: {}
 hashes:
-  scene_hash: e894941597c79d696a7ebd302dac87bd26ac0ad525baffad415105186017bd91
+  scene_hash: cec7aba3fd10276dbed792ad4f969db992aad9fd10d5c2e45e2e91555ee8175f
   goal_hash: 47b0b5bf43948520f0f862b7f910b174cc1a9b9caba0add91bd286a08507f00f
-  config_hash: 3a4e2ceaddf177128cbc61bc75ea11f06d57c33af9e5e9d78f92720aee3b18b6
+  config_hash: aa5a5ca0e2b0a51c6b60bc6d9d61bcccf2c40995493e773d0dbaf50db56b64ae

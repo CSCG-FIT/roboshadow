@@ -122,7 +122,7 @@ The output directory has the same layout as `hold` and `xpolicylab` episodes ([a
 | File | Content |
 |---|---|
 | `summary.json` | the result: `status` (`success`, `failed`, `partial`, `interrupted`), `error`, and `report` with progress `P`, quality `Q`, `Score` and `SR` ([evaluation.md](evaluation.md#scoring)) |
-| `provenance.json` | code and solver commits (and uncommitted changes), asset release, device, the policy module (with its file and sha256 when it lives outside the repository), action mode and rate |
+| `provenance.json` | code, physics-engine and renderer commits (and uncommitted changes), asset release, device, the policy module (with its file and sha256 when it lives outside the repository), action mode and rate |
 | `scene.json` | the full initial scene with its `scene_hash` |
 | `trace.jsonl`, `trajectory.json` | every command with the controller diagnostics; measured body poses, joints, jaw openings and scores over time |
 | `actions.npz` | the N x 14 commands, mode and rate |

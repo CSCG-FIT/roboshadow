@@ -11,8 +11,8 @@ mass properties, empty-space probes and grasp sites, the schema of
 digests and provenance of every pool model, including the four representative
 models of ``p2-reference-v1``).
 
-Run inside the image (``sx``) with ``SIM_EXAM_ASSETS`` pointing at a
-development tree: ``python scripts/assets/prepare-d1-object-pool.py [NAME ...]``.
+Run with ``SIM_EXAM_ASSETS`` pointing at a development tree:
+``python scripts/assets/prepare-d1-object-pool.py [NAME ...]``.
 """
 
 import argparse

@@ -147,22 +147,46 @@ class Scene:
         return cls(**value)
 
 
+# The contact keys of scene assets under the names that published asset
+# releases and older recorded scenes use, and their current names.
+_FORMER_CONTACT_PREFIX = "mujoco_"
+_FORMER_CONTACT_KEYS = {
+    f"{_FORMER_CONTACT_PREFIX}{name}": f"contact_{name}"
+    for name in ("solref", "solref_mode", "solimp", "priority")
+}
+
+
+def current_contact_keys(value):
+    """``value`` with the former contact key names replaced by the current ones."""
+    if isinstance(value, dict):
+        return {
+            _FORMER_CONTACT_KEYS.get(key, key): current_contact_keys(item)
+            for key, item in value.items()
+        }
+    if isinstance(value, list):
+        return [current_contact_keys(item) for item in value]
+    return value
+
+
 def recorded_scene_hash(record: dict[str, Any]) -> str:
     """``scene_hash`` of a recorded ``scene.json`` under the current definition.
 
-    Older records also hashed the files named only in metadata ``source``
-    entries (where copied data came from, never simulated; see
-    ``core.asset_files``), so their stored hash differs although nothing they
-    simulate does. For a record whose stored hash is that of its own content,
-    those ``asset_files`` entries are left out; any change to the objects,
-    robots, mechanisms or a simulated file still changes the hash. Any other
-    record keeps its stored hash.
+    Older records differ from the current definition in two ways that change
+    the stored hash although nothing they simulate differs: they also hashed
+    the files named only in metadata ``source`` entries (where copied data came
+    from, never simulated; see ``core.asset_files``), and their assets carry
+    the contact keys under their former names. For a record whose stored hash
+    is that of its own content, those ``asset_files`` entries are left out and
+    the contact keys are renamed; any change to the objects, robots, mechanisms
+    or a simulated file still changes the hash. Any other record keeps its
+    stored hash.
     """
     from .asset_files import provenance_only_files
 
     scene = Scene.from_dict(record)
     if record.get("scene_hash") != scene.scene_hash:
         return record.get("scene_hash")
+    scene.assets = current_contact_keys(scene.assets)
     provenance = provenance_only_files(scene)
     scene.asset_files = {
         path: digest

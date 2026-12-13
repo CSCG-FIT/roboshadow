@@ -62,9 +62,7 @@ def main():
     parser.add_argument("mode", choices=["record", "replay"])
     parser.add_argument("source", type=Path)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument(
-        "--linear-solver", choices=["direct", "block", "pcg"], default="block"
-    )
+    parser.add_argument("--linear-solver", choices=["direct", "block"], default="block")
     parser.add_argument("--solver-code", type=Path)
     parser.add_argument("--steps", type=int)
     args = parser.parse_args()
@@ -75,7 +73,7 @@ def main():
 
     import warp as wp
 
-    import solver
+    import simphysica
     from sim_exam.core.control import ArmController
     from sim_exam.core.physics import PhysicsEnvironment
     from sim_exam.core.scene import Scene
@@ -84,7 +82,7 @@ def main():
     from sim_exam.paths import REPO_ROOT, asset_release
 
     code = repository(REPO_ROOT)
-    solver_code = repository(Path(solver.__file__).resolve().parents[1])
+    solver_code = repository(Path(simphysica.__file__).resolve().parents[1])
     if any(
         item["dirty"] is not False or not item["commit"] for item in [code, solver_code]
     ):
@@ -99,29 +97,13 @@ def main():
         "scene_hash": scene.scene_hash,
         "code": code,
         "solver": solver_code,
-        "solver_path": solver.__file__,
+        "solver_path": simphysica.__file__,
         "asset_release": asset_release(),
         "status": "running",
         "steps": [],
     }
-    contexts = []
     if args.mode == "replay":
-        from mujoco_warp._src import solver as native
-
-        create_context = native._create_solver_context
-
-        def keep_context(*arguments, **keywords):
-            context = create_context(*arguments, **keywords)
-            contexts.append(context)
-            return context
-
-        native._create_solver_context = keep_context
-        if args.linear_solver == "pcg":
-            import solver.solvers.mujoco_block_solve as block
-            from solver.solvers.mujoco_sparse_solve import enable_sparse_solve
-
-            block.enable_block_solve = enable_sparse_solve
-        scene.config["params"]["mujoco_block_solve"] = args.linear_solver != "direct"
+        scene.config["params"]["block_solve"] = args.linear_solver != "direct"
         record["overrides"] = {"linear_solver": args.linear_solver}
         record["trajectory_sha256"] = digest(args.source / "controller.npz")
         actions, points, joint_names, diagnostics = load_recording(args.source)
@@ -228,18 +210,6 @@ def main():
                     }
                     record["steps"].append(sample)
                     if (index + 1) % 50 == 0 or index + 1 == len(actions):
-                        for context in contexts[-1:]:
-                            workspace = getattr(context, "_solver_sparse", None)
-                            if workspace is not None:
-                                sample.update(
-                                    linear_iterations=workspace.iterations.numpy().tolist(),
-                                    linear_residual=workspace.residual.numpy().tolist(),
-                                    csr_nnz=workspace.offsets.numpy()[:, -1].tolist(),
-                                    fallback_done=workspace.fallback_done.numpy().tolist(),
-                                    linear_solves=workspace.solves.numpy().tolist(),
-                                    linear_fallbacks=workspace.fallbacks.numpy().tolist(),
-                                    linear_total_iterations=workspace.total_iterations.numpy().tolist(),
-                                )
                         print(json.dumps(sample), flush=True)
                         atomic_json(args.output / "benchmark.json", record)
                 atomic_json(args.output / "final-state.json", state)

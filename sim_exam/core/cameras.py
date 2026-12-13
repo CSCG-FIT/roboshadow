@@ -145,7 +145,7 @@ class CameraRenderer:
         import newton
         import warp as wp
 
-        from solver.output import CameraSpec, build_tiled_camera_viewer
+        from simphysica.output import CameraSpec, build_tiled_camera_viewer
 
         self.physical_poses = physical_poses
         self.scene = copy.deepcopy(scene)
@@ -432,10 +432,17 @@ class CameraRenderer:
             self.model.shape_source_ptr.assign(sources)
             entry["native"].mesh = rebuilt
             hull = triangles[occupied].reshape(-1, 3)
+            self.rgb_renderer.set_vertices(
+                name,
+                points,
+                entry["faces"],
+                rebuild_bvh=True,
+                active_indices=indices.ravel(),
+            )
         else:
             mesh.refit()
             hull = flat
-        self.rgb_renderer.set_vertices(name, points, entry["faces"])
+            self.rgb_renderer.set_vertices(name, points, entry["faces"])
         bounds = self.model.bvh_shape_bounds.numpy()
         bounds[entry["index"], 0] = hull.min(axis=0) - 1e-7
         bounds[entry["index"], 1] = hull.max(axis=0) + 1e-7

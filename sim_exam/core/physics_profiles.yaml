@@ -6,14 +6,14 @@
 # read by core/physics.py. Change a profile only together with every task that
 # uses it: it changes their physics, so their baselines must run again.
 
-mujoco:
-  physics_solver: mujoco
-  # Newton kd of task-body shapes. MuJoCo backends only turn ke/kd into a
+rigid:
+  physics_solver: rigid
+  # Newton kd of task-body shapes. Rigid backends only turn ke/kd into a
   # solref (time constant 2/kd, damping ratio kd/2*sqrt(1/ke)); they are not
   # force-space N/m and N s/m (docs/architecture.md).
   contact_damping: 1000
-  mujoco_enable_multiccd: true
-  mujoco_native_contacts: true
+  enable_multiccd: true
+  rigid_native_contacts: true
   # One CUDA graph per substep, host hooks between substeps: kernel launch
   # overhead dominates 0.5-2 ms substeps. Snap-fit (P3) updates its weld
   # and filter arrays in place, and the SPH hash grid is rebuilt on the host

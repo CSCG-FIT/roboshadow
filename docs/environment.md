@@ -4,7 +4,7 @@ This page covers everything needed to run RoboShadow on a workstation or a GPU c
 
 ## Requirements
 
-- Linux x86_64 with an NVIDIA GPU and a CUDA-capable driver. Physics (Warp, MuJoCo-Warp, Newton) runs on CUDA; the offline renderer uses Vulkan, so the driver must ship a Vulkan ICD. DLSS (used by the renderer) additionally needs the driver's `libnvidia-ngx.so`.
+- Linux x86_64 with an NVIDIA GPU and a CUDA-capable driver. Physics (Warp, the rigid-body solver, Newton) runs on CUDA; the offline renderer uses Vulkan, so the driver must ship a Vulkan ICD. DLSS (used by the renderer) additionally needs the driver's `libnvidia-ngx.so`.
 - [uv](https://docs.astral.sh/uv/). The Python version is pinned to 3.12 (`.python-version`, `requires-python = "==3.12.*"`); uv installs it automatically.
 - `git` with submodule support, and `tar`/`ssh` if you copy assets from another machine (see [Asset store](#asset-store)).
 
@@ -18,7 +18,7 @@ cd roboshadow
 uv sync --locked
 ```
 
-- Submodules nest: `third_party/solver` → `Renderer_offline` → `nvpro_core2`; `xpolicylab/XPolicyLab` and `xpolicylab/PyRUA-Lean` are separate ([xpolicylab.md](xpolicylab.md#layout)). For an existing clone: `git submodule update --init --recursive`.
+- Submodules: `third_party/simphysica` ([SimPhysica](https://github.com/CSCG-FIT/simphysica), the physics engine), `third_party/simoptica` ([SimOptica](https://github.com/CSCG-FIT/simoptica), the renderer), and `xpolicylab/XPolicyLab` and `xpolicylab/PyRUA-Lean` ([xpolicylab.md](xpolicylab.md#layout)). For an existing clone: `git submodule update --init`.
 - `uv sync --locked` installs the dependencies pinned in `uv.lock` and the default dependency groups, `dev` (pytest, pytest-xdist, ruff) and `planning` (cuRobo, torch). Dependencies are exact versions because the physics results depend on them.
 - Optional groups:
 
@@ -28,7 +28,7 @@ uv sync --locked
   | `xpolicylab` | `uv sync --locked --group xpolicylab` | the XPolicyLab WebSocket client for `python -m sim_exam xpolicylab` |
 
 - `uv.lock` resolves packages from a PyPI mirror (`pypi.tuna.tsinghua.edu.cn`). If that mirror is unreachable from your network, re-lock against your own index (`uv lock --default-index <URL>`) and expect an unrelated diff in `uv.lock`; the version pins do not change.
-- `solver` is installed in editable mode from the submodule. Its own dependencies (torch, genesis, a mujoco-warp fork) are blanked by `[[tool.uv.dependency-metadata]]`, equivalent to `pip install --no-deps -e`. Do not run the solver's own `uv sync` in this environment.
+- `simphysica` (the SimPhysica physics engine) is installed in editable mode from the `third_party/simphysica` submodule. The transitive dependencies it declares are blanked by `[[tool.uv.dependency-metadata]]`, equivalent to `pip install --no-deps -e`; the dependencies actually used at run time are all locked by this repository's `uv.lock`. Do not run the solver's own `uv sync` in this environment.
 - In the commands in these docs, `python` means the project interpreter: `.venv/bin/python` or `uv run python`.
 
 First checks:
@@ -39,18 +39,18 @@ python -m sim_exam assets link            # see the next section
 python -m sim_exam scene show P3 --level 2 --variant 1
 ```
 
-### Solver and renderer dependency boundary
+### Physics and renderer dependency boundary
 
 | Layer | Pinned by | Interface required |
 |---|---|---|
-| RoboShadow | the `third_party/solver` gitlink; Python 3.12 and `uv.lock` | `RigidSimulation` per-substep graph observers, device contact/coupling-force buffers |
-| Physics runtime | Newton 1.4.0, Warp 1.16.0, MuJoCo 3.15.0, MuJoCo-Warp 3.17.0 | CUDA physics; no-slip; monitoring reductions and pinned-memory readback captured in the same graph |
-| Offline rendering | the solver's `Renderer_offline` gitlink | calibrated projection, transmission, real spp, independent per-camera history slots with first-frame warm-up, shader/pipeline caches, resident service |
-| Native build | the Renderer's `nvpro_core2` gitlink and the toolchain archive | Vulkan, Slang, DLSS, TBB, pybind11; the built Python extension must match the interpreter that imports it |
+| RoboShadow | the `third_party/simphysica` and `third_party/simoptica` gitlinks; Python 3.12 and `uv.lock` | `RigidSimulation` per-substep graph observers, device contact/coupling-force buffers |
+| Physics runtime | Newton 1.4.0 (modelling and I/O), Warp 1.16.0, the local rigid-body / collision / XPBD / SPH solvers of `third_party/simphysica` | CUDA physics; no-slip; monitoring reductions and pinned-memory readback captured in the same graph |
+| Offline rendering | the `third_party/simoptica` gitlink ([SimOptica](https://github.com/CSCG-FIT/simoptica)) | calibrated projection, transmission, D1+I4 and real spp, independent per-camera history slots with first-frame warm-up, shader/pipeline caches, resident service (`simoptica_service`) |
+| Native build | `SimOptica` bundles all its header-only third-party libraries; offline builds add the toolchain archive | Vulkan, Slang, DLSS, CUDA interop, pybind11 (DLSS and CUDA interop are optional in SimOptica but required here); the built Python extension must match the interpreter that imports it |
 
-The solver's demo dependencies and its mujoco-warp fork do not enter this project; `dependency-metadata` empties its transitive requirements and this project uses the locked versions above. Newton 1.4.0's `sim` extra still constrains the MuJoCo packages to the 3.10 series; the project adapts the interfaces in `SolverMuJoCoFrames` and pins MuJoCo 3.15.0 and MuJoCo-Warp 3.17.0 through `tool.uv.override-dependencies`. Changing a submodule is not the same as changing a Python physics package.
+SimPhysica's demo dependencies do not enter this project; `dependency-metadata` empties its transitive requirements and this project uses the locked versions above. The physics is computed by the local Warp solvers and collision pipeline in `third_party/simphysica` and does not depend on an external rigid-body solver package; all dependency versions are locked by `pyproject.toml` and `uv.lock`. Changing a submodule is not the same as changing a Python physics package.
 
-A remote branch does not change a gitlink. When updating, check from the inside out: the pushed Renderer commit, the solver commit, then the solver pointer in this repository. Afterwards run `git submodule update --init --recursive`, `python -m sim_exam assets link` (and `uv sync --locked`), and rebuild the renderer. `git submodule status --recursive` lists the commits; run and render provenance records the versions actually used.
+A remote branch does not change a gitlink. When updating, push the SimPhysica or SimOptica commit first, then move its pointer in this repository. Afterwards run `git submodule update --init`, `python -m sim_exam assets link` (and `uv sync --locked`), and rebuild the renderer. `git submodule status --recursive` lists the commits; run and render provenance records the versions actually used.
 
 ## Asset store
 
@@ -72,19 +72,19 @@ python -m sim_exam assets verify                       # SHA-256 of every file (
 
 ## Offline renderer
 
-Review videos and high-quality renders use the Python module `vibot_renderer` from `third_party/solver/Renderer_offline`. Build it once before the first render, after a fresh clone, and after the solver or renderer submodule changes:
+The work cameras a policy observes through, review videos and high-quality renders all use the Python module `simoptica` from `third_party/simoptica`. Build it once before the first policy run or render, after a fresh clone, and after the `third_party/simoptica` pointer changes:
 
 ```bash
 scripts/build-renderer.sh            # --clean rebuilds from scratch
 ```
 
-- Build dependencies other than the CUDA compiler tools (Vulkan headers and loader, glslang, shaderc, oneTBB, DLSS, Slang, pybind11) come from a toolchain archive, located by `SIM_EXAM_TOOLCHAIN` (default `$SIM_EXAM_STORE/toolchain/renderer-deps-2026.09.27`; the archive's `README.md` records sources and versions). The build needs no root access.
-- CUDA compile tools use the pinned versions in `scripts/renderer-build-requirements.txt`; the first build downloads them with uv into the renderer's `build/cuda-toolkit/` without touching the simulation's Python dependencies. `SIM_EXAM_CUDA_TOOLKIT` reuses a tool directory with the same layout. CUDA kernels are generated for the current machine's GPU architecture; rebuild when moving to a different architecture.
-- `nvpro_core2` is copied into `build/_deps/nvpro_core2` and patched there (`third_party/patches/nvpro_core2/`); CMake prefers the copy, so the submodule stays clean.
-- The module and the shared libraries it loads end up in `Renderer_offline/_bin/Release` with an `$ORIGIN` runpath, so no `LD_LIBRARY_PATH` is needed. Options: CUDA interop and DLSS on, default scene download off.
-- Shader and pipeline caches are persistent: SPIR-V in `.cache/shaders/spirv/`, Vulkan pipelines in `.cache/shaders/pipelines/` (override with `VIBOT_SHADER_CACHE_DIR` and `VIBOT_PIPELINE_CACHE_DIR`). A mismatching driver or corrupt cache is rebuilt. The caches only shorten start-up; they do not change the frame's spp.
-- To render the same scene repeatedly, use the resident renderer service ([rendering.md](rendering.md#resident-renderer)).
-- The online policy cameras reuse one Vulkan/DLSS context in the process and switch scenes per environment; the standalone review commands run in their own process. Both share module loading and the `VIBOT_*` path configuration. The native context cannot be re-created in a process, so a scene must be closed before switching; the GPU is selected at first initialisation, and switching GPU needs a new process.
+- The renderer is always built with DLSS Ray Reconstruction and CUDA interop (`ENABLE_DLSS=ON`, `ENABLE_CUDA_INTEROP=ON`). `sim_exam` renders every camera with DLSS on the CUDA device it simulates on, and a module built without either is rejected when the renderer starts; there is no DLSS-free mode.
+- By default the script runs `SimOptica/scripts/build_linux.sh`, which takes the build dependencies from the machine: CMake 3.22 or newer and a C++20 compiler (GCC 11 or newer); Vulkan headers 1.3.260 or newer with the loader (a Vulkan SDK, `VULKAN_SDK`); the Slang SDK (`SLANG_ROOT`); the NVIDIA DLSS SDK from <https://github.com/NVIDIA/DLSS>, under NVIDIA's own licence (`DLSS_SDK_DIR`); a CUDA toolkit 12 or newer (`CUDAToolkit_ROOT`); and pybind11 in the Python environment or as sources (`SIMOPTICA_PYBIND11_DIR`). None of them is downloaded by the build. The builds used for validation took Vulkan-Headers 1.4.362, Slang 2026.8, DLSS SDK 310.5.0, pybind11 2.13.6 and CUDA 13.
+- With an offline toolchain archive, located by `SIM_EXAM_TOOLCHAIN` (default `$SIM_EXAM_STORE/toolchain/renderer-deps-2026.09.27`; the archive's `README.md` records sources and versions), the build dependencies (Vulkan headers and loader, Slang, DLSS, pybind11) come from the archive and the CUDA runtime from a local CUDA toolkit (`SIM_EXAM_CUDA_TOOLKIT`); the build then needs neither network access nor root access.
+- The build output is in `third_party/simoptica/_bin/Release` (`simoptica.cpython-*.so` with the runtime shaders and shared libraries). The libraries it loads are copied into the same directory and the runpath is `$ORIGIN`, so no `LD_LIBRARY_PATH` is needed.
+- SimOptica keeps persistent Slang SPIR-V and Vulkan pipeline caches by default, in `simoptica_pipeline_cache` under the system temporary directory. A mismatching driver or device, or a corrupt cache, is rebuilt automatically. The caches only shorten start-up; they do not change the frame's spp.
+- To render the same scene repeatedly, use the resident renderer service `simoptica_service` ([rendering.md](rendering.md#resident-renderer)).
+- The online policy cameras reuse one Vulkan/DLSS context in the process and switch scenes per environment; the standalone review commands run in their own process. Both share the loading of the `simoptica` module. The native context cannot be re-created in a process, so a scene must be closed before switching; the GPU is selected at first initialisation, and switching GPU needs a new process.
 - If rendering fails with `NGX Error: NVSDK_NGX_Result_FAIL_FeatureNotSupported`, the driver's `libnvidia-ngx.so` is not visible to the process (inside a container, add it to the NVIDIA library list that exposes driver libraries).
 
 ## Environment variables
@@ -95,14 +95,13 @@ scripts/build-renderer.sh            # --clean rebuilds from scratch
 | `SIM_EXAM_STORE` | `~/.local/share/roboshadow` | directory holding `assets/releases/` and `sources/` |
 | `SIM_EXAM_SOURCES` | `$SIM_EXAM_STORE/sources` | raw inputs of the asset generators |
 | `SIM_EXAM_DATA` | `<repo>/data` | run outputs; caches in `data/cache/`; policy-server environments default to `data/envs/` ([xpolicylab.md](xpolicylab.md#policy-server)) |
-| `SIM_EXAM_RENDERER` | `third_party/solver/Renderer_offline` | renderer sources and build directory |
+| `SIM_EXAM_RENDERER` | `third_party/simoptica` | renderer sources and build directory |
 | `SIM_EXAM_TOOLCHAIN` | `$SIM_EXAM_STORE/toolchain/renderer-deps-2026.09.27` | renderer build dependencies (`build-renderer.sh`) |
-| `SIM_EXAM_CUDA_TOOLKIT` | downloaded on first build | reuse a CUDA tool directory for the renderer build |
+| `SIM_EXAM_CUDA_TOOLKIT` | the first that exists of `/opt/cuda-toolkit/nvidia/cu13`, `$SIM_EXAM_TOOLCHAIN/../cuda-toolkit/nvidia/cu13`, `/usr/local/cuda` | CUDA toolkit (headers and `libcudart.so*`) for a renderer build from the toolchain archive with CUDA interop |
+| `SIM_EXAM_RENDERER_VALIDATION` | `0` | `1` turns on the Vulkan validation layers in the renderer (debugging) |
 | `SIM_EXAM_XPOLICYLAB` | `<repo>/xpolicylab/XPolicyLab` | use another XPolicyLab checkout ([xpolicylab.md](xpolicylab.md#layout)) |
-| `SIM_EXAM_SOLVER_CACHE` | `~/.cache/sim-exam/solver` | shared solver checkouts used by `freeze-code.sh` |
+| `SIM_EXAM_CHECKOUT_CACHE` | `~/.cache/roboshadow` | shared SimPhysica and SimOptica checkouts used by `freeze-code.sh` (`<name>/<sha>`) |
 | `SIM_EXAM_SIF` | unset | container image path recorded in a batch plan's runtime (only if you run inside an Apptainer image); falls back to `APPTAINER_CONTAINER` |
-| `VIBOT_SHADER_DIR`, `VIBOT_NVSHADERS_DIR` | from the renderer build | renderer shader locations (`VKGS_SHADER_DIR`, `VKGS_NVSHADERS_DIR` are accepted as fallbacks) |
-| `VIBOT_SHADER_CACHE_DIR`, `VIBOT_PIPELINE_CACHE_DIR` | under `Renderer_offline/.cache/shaders/` | persistent shader and pipeline caches |
 | `CUDA_VISIBLE_DEVICES` | all GPUs | which GPUs the process sees; `cuda:0` in code is the first visible one |
 
 The application does not read `.env` files. Slurm variables (`SLURM_JOB_ID`, `SLURM_JOB_GPUS`, `SLURM_JOB_END_TIME`, …) are read only by the batch-evaluation worker.
@@ -142,14 +141,14 @@ scripts/freeze-code.sh <commit> /path/to/run-dir/code
 ```
 
 - The frozen directory is a shallow, standalone clone of the commit (about 10 MB, its own `.git`), not a worktree; tracked files are read-only. Runs from it record a clean commit in `provenance.json`, so every result traces back to that commit.
-- `third_party/solver` links to a shared checkout per solver commit (`~/.cache/sim-exam/solver/<sha>`, `SIM_EXAM_SOLVER_CACHE` overrides), created on first use from the local submodule objects. The renderer build (`_bin`) is copied from any checkout that built the same renderer commit; if none exists, the script prints the build command. `assets` is linked to the release named in the frozen `assets.lock.json`, taken from `$SIM_EXAM_STORE`.
+- `third_party/simphysica` and `third_party/simoptica` link to shared checkouts of the pinned commits (`~/.cache/roboshadow/<name>/<sha>`, `SIM_EXAM_CHECKOUT_CACHE` overrides the root), created on first use from the local submodule objects or, without them, from the submodule URL. The renderer build (`_bin`) is copied from any checkout that built the same renderer commit; if none exists, the script prints the build command. `assets` is linked to the release named in the frozen `assets.lock.json`, taken from `$SIM_EXAM_STORE`.
 - Only committed code can be frozen. To validate uncommitted changes, commit them on a branch first.
 - Keep the frozen directory with the results it produced, and delete them together.
 
 ## Testing
 
 ```bash
-scripts/check.sh            # ruff, format check, CPU tests, git diff --check (about 5 minutes on 16 CPUs)
+scripts/check.sh            # ruff, format check, release hygiene, CPU tests, git diff --check (about 5 minutes on 16 CPUs)
 scripts/check.sh --gpu      # also tests that need a GPU
 scripts/check.sh --render   # also tests that need the built offline renderer
 scripts/check.sh --all      # everything (about 14 minutes on two GPUs and 16 CPUs)
@@ -162,7 +161,7 @@ scripts/check.sh --all      # everything (about 14 minutes on two GPUs and 16 CP
 
 ## Simulation performance benchmarks
 
-The benchmark scripts use the locked dependencies, the released assets and `third_party/solver`, and keep each task's default backend, robot, mechanism, contact parameters and substep length. They measure throughput, not success rates, and never relax step size, contacts or checks.
+The benchmark scripts use the locked dependencies, the released assets and `third_party/simphysica`, and keep each task's default backend, robot, mechanism, contact parameters and substep length. They measure throughput, not success rates, and never relax step size, contacts or checks.
 
 ```bash
 python scripts/benchmark/suite.py --steps 20 --warmup 5 --repeats 3 --output data/performance/default-suite
@@ -188,7 +187,7 @@ python scripts/benchmark/actions.py replay RECORDING --linear-solver pcg --solve
 - `realtime_factor`: simulated seconds per wall-clock second (1 is real time).
 - Summaries are medians over segments; raw timings, advance, final state, scene hash, commit, software versions, GPU and asset release are in the per-scene records.
 
-Before measuring, make sure the GPU is idle. Compare across versions with the same device, seed, parameters and assets, interleaving runs; tasks with different substep lengths cannot be compared on physics FPS alone. To compare a solver branch, check it out in `third_party/solver`; the per-scene records' `solver` (commit and dirty flag) and `solver_path` show which code was loaded.
+Before measuring, make sure the GPU is idle. Compare across versions with the same device, seed, parameters and assets, interleaving runs; tasks with different substep lengths cannot be compared on physics FPS alone. To compare a solver branch, check it out in `third_party/simphysica`; the per-scene records' `solver` (commit and dirty flag) and `solver_path` show which code was loaded.
 
 ### Compute options and fallbacks
 
@@ -196,7 +195,7 @@ These optimisations keep the physics step, materials, contact distance, iteratio
 
 | Parameter | Default | Fallback |
 |---|---|---|
-| `mujoco_block_solve` | `false` (`true` for T1 L1–L3) | factorises the current Hessian by independent contact blocks; `false` uses the full factorisation, and small systems keep the original path automatically |
+| `block_solve` | `false` (`true` for T1 L1–L3) | factorises the current Hessian by independent contact blocks; `false` uses the full factorisation, and small systems keep the original path automatically |
 | `sph_neighbor_cache` | `true` | `false` re-traverses neighbours on every IISPH iteration |
 | `sph_prune_contacts` | `true` | `false` uses the original fluid contact candidate traversal |
 | `narrow_phase_cooperative` | `true` | `false` restores per-thread convex-hull scanning; CPU, small hulls and partial-warp configurations fall back automatically |
@@ -204,16 +203,16 @@ These optimisations keep the physics step, materials, contact distance, iteratio
 | `narrow_phase_num_threads` | `null` (Newton chooses) | a positive integer fixes the total thread count |
 | `compact_handoff_observation` | `true` | `false` (T3) restores a full snapshot every substep |
 
-Hessian blocking changes the order of floating-point operations and can change the quality score of long trajectories, so the global default keeps the full solve and T1 L1–L3 enable blocking explicitly in `task.yaml`. For other tasks, set `scene.config["params"]["mujoco_block_solve"] = True` before creating the environment. Blocks are recomputed from each current matrix; if any block exceeds 32 degrees of freedom the world falls back to the full solve on the GPU. Newton models with a non-elliptic friction cone use the full factorisation from the first solve so the incremental update cache stays valid. The IISPH cache lives only inside one pressure solve with fixed positions and falls back to the original traversal above 128 neighbours per particle. The fluid candidate queue is rebuilt on every collision and, on overflow, all original candidates are traversed; contacts are never truncated. T3 is still sampled every physics substep; the cable end elastic forces are computed in one kernel launch with the three-sample bandwidth per end and the reaction forces kept; the T3 compact observation computes centroid offsets, finger-origin velocities and two-finger averages in double precision on the GPU, normalises quaternions as the full snapshot does and reads the current gripper target. The observation is read-only, so contact-force thresholds, gripper-closed thresholds and the cooperation evidence rules are unchanged. Fluid pipelines with non-unit-scaled meshes use the original contact path to preserve the signed-distance behaviour of open meshes; rebuild the pipeline after changing mesh geometry or scale, as Newton requires for its precomputed mesh bounds. The narrow phase keeps Newton's automatic thread count; the parameter also affects mesh-triangle contacts, and fixing it to a small value slows dense-mesh scenes such as B2. These switches select a computation; measurement accuracy and full-trajectory behaviour must be validated separately, and FPS never substitutes for success rate.
+Hessian blocking changes the order of floating-point operations and can change the quality score of long trajectories, so the global default keeps the full solve and T1 L1–L3 enable blocking explicitly in `task.yaml`. For other tasks, set `scene.config["params"]["block_solve"] = True` before creating the environment. Blocks are recomputed from each current matrix; if any block exceeds 32 degrees of freedom the world falls back to the full solve on the GPU. Newton models with a non-elliptic friction cone use the full factorisation from the first solve so the incremental update cache stays valid. The IISPH cache lives only inside one pressure solve with fixed positions and falls back to the original traversal above 128 neighbours per particle. The fluid candidate queue is rebuilt on every collision and, on overflow, all original candidates are traversed; contacts are never truncated. T3 is still sampled every physics substep; the cable end elastic forces are computed in one kernel launch with the three-sample bandwidth per end and the reaction forces kept; the T3 compact observation computes centroid offsets, finger-origin velocities and two-finger averages in double precision on the GPU, normalises quaternions as the full snapshot does and reads the current gripper target. The observation is read-only, so contact-force thresholds, gripper-closed thresholds and the cooperation evidence rules are unchanged. Fluid pipelines with non-unit-scaled meshes use the original contact path to preserve the signed-distance behaviour of open meshes; rebuild the pipeline after changing mesh geometry or scale, as Newton requires for its precomputed mesh bounds. The narrow phase keeps Newton's automatic thread count; the parameter also affects mesh-triangle contacts, and fixing it to a small value slows dense-mesh scenes such as B2. These switches select a computation; measurement accuracy and full-trajectory behaviour must be validated separately, and FPS never substitutes for success rate.
 
 ## Troubleshooting
 
 | Symptom | Cause and fix |
 |---|---|
-| `GnuTLS, handshake failed` while cloning submodules | HTTPS access to GitHub is restricted (nvpro_core2's upstream is an HTTPS URL): `git config --global url."git@github.com:".insteadOf https://github.com/`, then `git submodule update --init --recursive` |
+| `GnuTLS, handshake failed` while cloning submodules | HTTPS access to GitHub is restricted: `git config --global url."git@github.com:".insteadOf https://github.com/`, then `git submodule update --init` |
 | `Asset root … is missing` | assets are not linked: run `python -m sim_exam assets link` (set `SIM_EXAM_STORE` first, or run `assets pull`) |
 | `… does not match assets.lock.json` | the local release differs from the lock: you switched commits without re-linking, or the release was modified (`assets verify`) |
-| `Build Renderer_offline's vibot_renderer module first` | build the renderer ([Offline renderer](#offline-renderer)) |
+| `Build SimOptica's simoptica module first` | build the renderer ([Offline renderer](#offline-renderer)) |
 | a test is skipped with `needs 2 visible CUDA device(s)` | tests marked `gpu(count=2)` need two visible GPUs; tests missing a GPU, renderer or generator inputs are skipped with a reason |
 | a physics test passes and fails intermittently | GPU physics is not bit-reproducible across processes; check whether the result is near the pass threshold and find the cause rather than loosening it |
 | `task.yaml` reports "is text" | PyYAML reads `5e-05` as a string; write `5.0e-05` |

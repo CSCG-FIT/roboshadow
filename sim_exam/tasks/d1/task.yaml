@@ -11,17 +11,17 @@ name: Water Pouring
 capabilities: [dynamic, precision]
 
 physics:
-  profile: mujoco
-  physics_solver: mujoco_sph
-  mujoco_solver: newton
+  profile: rigid
+  physics_solver: rigid_sph
+  constraint_solver: newton
   solver_iterations: 100
-  # MuJoCo-Warp shares nconmax between its broadphase candidate buffer and
+  # The rigid solver shares nconmax between its broadphase candidate buffer and
   # final contacts. A 35-degree pour with both hands produced 2056 candidates
   # (1639 actual contacts), and a recorded replay reached 4097 candidates,
   # one past 4096, with a CCD out-of-bounds error. Allocate 8192
   # candidate/contact rows; this does not change the separate constraint
   # capacity or any contact/force rule.
-  mujoco_nconmax: 8192
+  nconmax: 8192
   # Fixed-budget DFSPH projections; water samples remain at 2 mm.
   # Time step (s), rest density (kg/m^3), dynamic viscosity (Pa s).
   sph_method: dfsph

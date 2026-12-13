@@ -50,10 +50,10 @@ def brush_asset(split):
         tool_tip_m=TIP_LOCAL,
         symmetry_axis=[0, 0, 1],
         grasp_preload_n=3.0,
-        # Explicit acceleration-space MuJoCo contact references for the thin
+        # Explicit acceleration-space rigid contact references for the thin
         # shaft, following the existing thin-object contact adapter contract.
-        mujoco_solref=[-3000.0 / 0.025, -2 * (3000.0 / 0.025) ** 0.5],
-        mujoco_solref_mode="raw",
+        contact_solref=[-3000.0 / 0.025, -2 * (3000.0 / 0.025) ** 0.5],
+        contact_solref_mode="raw",
         # Allow the finite finger-pad rolling friction defined by this task.
         contact_dimension=6,
         torsional_friction=0.003,

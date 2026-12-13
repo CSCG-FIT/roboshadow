@@ -73,7 +73,7 @@ How this shows up in code:
 
 - The observation contains no goal reference image. A task that needs the policy to read an image prints it on a card in the scene, and the policy looks at it with the work cameras (bringing a wrist camera close when necessary). The goal's `views` are used only to produce the images of the table cards and for offline review ([rendering.md](rendering.md#reference-images)), and are never given to the policy.
 - Goal poses, checkpoints and the internal quantities of scoring never appear in the observation. `env.capture_cameras()` returns management data with intrinsics, extrinsics and shape IDs, and `env.snapshot()` returns all ground truth; neither is a policy input.
-- Camera rendering and physics both need CUDA: the benchmark tasks all use MuJoCo-family backends (MuJoCo-Warp) and run only on a GPU.
+- Camera rendering and physics both need CUDA: the benchmark tasks all use rigid-family backends (the rigid-body solver) and run only on a GPU.
 - `observe()` by default renders the current measured state with the Vulkan PBR cameras; repeated calls for the same physics frame, state and visual content return copies of the image. It does not advance the simulation and does not run automatically; a policy that calls it after every `env.step` obtains images frame by frame.
 - Camera mounting positions and intrinsics are in [robot.md](robot.md#cameras).
 

@@ -11,18 +11,18 @@ source_id: F1
 name: Tea Making
 capabilities: [long_horizon, articulation, soft_body]
 
-# The XPBD tea bag and string share one Newton state with the MuJoCo rigid
-# bodies, so T2 lists its settings instead of using the mujoco profile.
+# The XPBD tea bag and string share one Newton state with the rigid solver
+# bodies, so T2 lists its settings instead of using the rigid profile.
 physics:
-  physics_solver: mujoco_xpbd
-  mujoco_native_contacts: false
+  physics_solver: rigid_xpbd
+  rigid_native_contacts: false
   # The full fingertip contours are convex meshes. Native single-point CCD
   # cannot represent their flat contact footprint; enable the supported
   # multi-point manifold (up to four points per convex geometry pair).
   # L1/L2 use it; L3 keeps Newton-generated rigid contacts below.
-  mujoco_enable_multiccd: true
-  mujoco_solver: newton
-  mujoco_impratio: 1000.0
+  enable_multiccd: true
+  constraint_solver: newton
+  impratio: 1000.0
   robot_contact:
     finger_rolling_friction: 0.006
     finger_torsional_friction: 0.006
@@ -83,9 +83,9 @@ levels:
     # Native contact candidates can consume six constraint rows each. Keep
     # enough rows for the full contact budget, including joint constraints.
     physics:
-      mujoco_native_contacts: true
-      mujoco_nconmax: 4096
-      mujoco_njmax: 32768
+      rigid_native_contacts: true
+      nconmax: 4096
+      njmax: 32768
     layout:
       # The cup starts on the table.
       cup_xy_m: [0.33, 0.03]
@@ -127,9 +127,9 @@ levels:
       # A single Newton rigid-contact point lets the thin card rotate out of
       # the pad and gives discontinuous cup-wall forces on tabletop descent.
       # Use the same full convex footprint as L1; XPBD soft contacts remain.
-      mujoco_native_contacts: true
-      mujoco_nconmax: 4096
-      mujoco_njmax: 32768
+      rigid_native_contacts: true
+      nconmax: 4096
+      njmax: 32768
     layout:
       side_choices: [left, right]
       position_jitter_m: 0.015
@@ -170,11 +170,11 @@ levels:
     substep_ms: 0.5
     physics:
       # L3 adds IISPH water beside the XPBD bag in one Newton state.
-      physics_solver: mujoco_xpbd_sph
+      physics_solver: rigid_xpbd_sph
       # Cup-rim transport produced 2049-2708 Newton rigid contacts, exceeding
-      # the default 2048 MJWarp rows before the resting kettle lost support.
+      # the default 2048 contact rows before the resting kettle lost support.
       # Retain all rigid contacts; the separate fluid capacity is ample.
-      mujoco_nconmax: 4096
+      nconmax: 4096
       # IISPH: implicit pressure keeps the water within 0.1 % of rest density
       # at 0.5 ms fluid steps (WCSPH needed 0.05 ms), one fluid step per rigid
       # substep. Six Jacobi iterations: a test pour converged in 3.

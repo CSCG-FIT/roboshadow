@@ -15,16 +15,16 @@ from tests.scene_cache import generate_scene
 @pytest.mark.gpu
 def test_cuda_native_ccd_has_the_configured_candidate_buffer():
     import warp as wp
-    from mujoco_warp._src.collision_core import create_collision_context
 
     from sim_exam.core.physics import PhysicsEnvironment
+    from simphysica.solvers.rigid_step import collision_context
 
     scene = generate_scene("D1", 1, 0)
     # Retain both physical hands, including their pads and mounted cameras.
     with PhysicsEnvironment(scene, device="cuda:0") as env:
-        native = env.runtime._world.solver.rigid_solver.mjw_data
+        native = env.runtime._world.solver.rigid_solver.rigid_data
         with wp.ScopedDevice(native.ncollision.device):
-            context = create_collision_context(native.naconmax)
+            context = collision_context(native.naconmax)
         assert context.collision_pair.shape == (8192,)
         assert context.collision_pairid.shape == context.collision_pair.shape
         assert context.collision_worldid.shape == context.collision_pair.shape

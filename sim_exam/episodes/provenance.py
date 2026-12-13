@@ -41,7 +41,7 @@ def repository(path):
 
 def _versions():
     versions = {"python": platform.python_version()}
-    for name in ("newton", "warp", "mujoco", "mujoco_warp", "numpy", "scipy"):
+    for name in ("newton", "warp", "numpy", "scipy"):
         try:
             module = importlib.import_module(name)
             versions[name] = getattr(module, "__version__", None)
@@ -88,7 +88,8 @@ def collect(
         },
         "policy": {"module": policy},
         "code": repository(paths.REPO_ROOT),
-        "solver": repository(paths.REPO_ROOT / "third_party" / "solver"),
+        "solver": repository(paths.REPO_ROOT / "third_party" / "simphysica"),
+        "renderer": repository(paths.renderer_root()),
         "assets": {
             "release": paths.asset_release(),
             "root": str(paths.asset_root().resolve()),

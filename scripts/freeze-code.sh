@@ -9,47 +9,49 @@
 # files are made read-only. Put DEST inside the evaluation or validation output
 # directory so the code is kept and deleted together with its results.
 #
-# third_party/solver is a symlink to a shared checkout of the pinned solver
-# commit under $SIM_EXAM_SOLVER_CACHE (default ~/.cache/sim-exam/solver/<sha>),
-# created on first use from this repository's submodule objects. The renderer
-# build (_bin) is copied from any worktree that has built the same renderer
-# commit; otherwise the script prints the build command. `assets` links the
-# release named in DEST's assets.lock.json. Runs from DEST record REV as a
-# clean commit in provenance.json, so they trace back to REV.
+# third_party/simphysica and third_party/simoptica are symlinks to shared
+# checkouts of the pinned commits under $SIM_EXAM_CHECKOUT_CACHE (default
+# ~/.cache/roboshadow/<name>/<sha>), created on first use from this repository's
+# submodule objects, or from the submodule URL when there are none. The
+# SimOptica build (_bin) is copied from any worktree that has built the same
+# SimOptica commit; otherwise the script prints the build command. `assets`
+# links the release named in DEST's assets.lock.json. Runs from DEST record
+# REV as a clean commit in provenance.json, so they trace back to REV.
 #
 # Run jobs from DEST: `cd DEST && python -m sim_exam ...`.
-# Environment: SIM_EXAM_SOLVER_CACHE, SIM_EXAM_STORE. See docs/environment.md.
+# Environment: SIM_EXAM_CHECKOUT_CACHE, SIM_EXAM_STORE. See docs/environment.md.
 set -euo pipefail
 
 if [[ $# -ne 2 || $1 == -h || $1 == --help ]]; then
-  sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'
   exit 2
 fi
 REV=$1
 DEST=$(realpath -m -- "$2")
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 GITDIR=$(cd "$REPO" && realpath "$(git rev-parse --git-common-dir)")
-SOLVER_GITDIR=$(git -C "$REPO" rev-parse --path-format=absolute --git-path modules/third_party/solver)
-CACHE_ROOT=${SIM_EXAM_SOLVER_CACHE:-$HOME/.cache/sim-exam/solver}
+CACHE_ROOT=${SIM_EXAM_CHECKOUT_CACHE:-$HOME/.cache/roboshadow}
 STORE=${SIM_EXAM_STORE:-$HOME/.local/share/roboshadow}
+SUBMODULES=(simphysica simoptica)
 
 die() { echo "freeze-code: $*" >&2; exit 1; }
 
 SHA=$(git -C "$REPO" rev-parse --verify --quiet "$REV^{commit}") || die "unknown revision $REV"
-SOLVER_SHA=$(git -C "$REPO" rev-parse "$SHA:third_party/solver")
 [[ -e $DEST && -n $(ls -A "$DEST" 2>/dev/null) ]] && die "$DEST exists and is not empty"
 case $DEST/ in "$REPO"/*) die "DEST must be outside the source checkout $REPO" ;; esac
 
-# Code: a one-commit clone. Its gitlink path holds a symlink, which git status
-# rejects unless the submodule is ignored; the solver's own state is recorded
+# Code: a one-commit clone. Its gitlink paths hold symlinks, which git status
+# rejects unless the submodules are ignored; their own state is recorded
 # separately by provenance.
 mkdir -p "$DEST"
 git -C "$DEST" init -q
 git -C "$DEST" fetch -q --depth 1 --no-tags "file://$GITDIR" "$SHA"
 git -C "$DEST" -c advice.detachedHead=false checkout -q --detach FETCH_HEAD
-git -C "$DEST" config submodule.third_party/solver.ignore all
+for name in "${SUBMODULES[@]}"; do
+  git -C "$DEST" config "submodule.third_party/$name.ignore" all
+done
 
-# Solver: initialise nested submodules from the local module git dirs (no network).
+# Nested submodules come from the local module git dirs (no network).
 init_submodules() {
   local dir=$1 src=$2 key path name
   [[ -f $dir/.gitmodules ]] || return 0
@@ -63,38 +65,59 @@ init_submodules() {
   done < <(git -C "$dir" config -f .gitmodules --get-regexp '^submodule\..*\.path$')
 }
 
-SOLVER=$CACHE_ROOT/$SOLVER_SHA
-if [[ ! -d $SOLVER ]]; then
-  echo "creating shared solver checkout $SOLVER"
-  mkdir -p "$CACHE_ROOT"
-  tmp=$(mktemp -d "$CACHE_ROOT/.tmp-$SOLVER_SHA-XXXXXX")
-  trap 'rm -rf "$tmp"' EXIT
-  git clone -q --no-checkout "$SOLVER_GITDIR" "$tmp"
-  git -C "$tmp" -c advice.detachedHead=false checkout -q --detach "$SOLVER_SHA"
-  init_submodules "$tmp" "$SOLVER_GITDIR"
-  mv "$tmp" "$SOLVER"
-  trap - EXIT
-fi
+# shared_checkout NAME prints the shared checkout of the commit REV pins at
+# third_party/NAME, creating it first if needed.
+shared_checkout() {
+  local name=$1 sha gitdir source dir tmp
+  sha=$(git -C "$REPO" rev-parse "$SHA:third_party/$name")
+  dir=$CACHE_ROOT/$name/$sha
+  if [[ ! -d $dir ]]; then
+    gitdir=$(git -C "$REPO" rev-parse --path-format=absolute --git-path "modules/third_party/$name")
+    if [[ -d $gitdir ]]; then
+      source=$gitdir
+    else
+      source=$(git -C "$DEST" config -f .gitmodules "submodule.third_party/$name.url") \
+        || die "no URL for third_party/$name in .gitmodules"
+    fi
+    echo "creating shared $name checkout $dir" >&2
+    mkdir -p "$CACHE_ROOT/$name"
+    tmp=$(mktemp -d "$CACHE_ROOT/$name/.tmp-$sha-XXXXXX")
+    if ! git clone -q --no-checkout "$source" "$tmp" \
+      || ! git -C "$tmp" -c advice.detachedHead=false checkout -q --detach "$sha"; then
+      rm -rf "$tmp"
+      die "cannot check out $name $sha from $source"
+    fi
+    [[ -d $gitdir ]] && init_submodules "$tmp" "$gitdir"
+    mv "$tmp" "$dir"
+  fi
+  echo "$dir"
+}
 
-# Renderer build: reuse one made for the same renderer commit.
-RENDERER=$SOLVER/Renderer_offline
+PHYSICS=$(shared_checkout simphysica)
+RENDERER=$(shared_checkout simoptica)
+PHYSICS_SHA=$(git -C "$PHYSICS" rev-parse HEAD)
 RENDERER_SHA=$(git -C "$RENDERER" rev-parse HEAD)
-if ! compgen -G "$RENDERER/_bin/Release/vibot_renderer*.so" > /dev/null; then
+
+# Renderer build: reuse one made for the same SimOptica commit.
+if ! compgen -G "$RENDERER/_bin/Release/simoptica*.so" > /dev/null; then
+  candidates=()
+  [[ -n "${SIM_EXAM_RENDERER:-}" ]] && candidates+=("$SIM_EXAM_RENDERER")
   while read -r key worktree; do
     [[ $key == worktree ]] || continue
-    candidate=$worktree/third_party/solver/Renderer_offline
-    compgen -G "$candidate/_bin/Release/vibot_renderer*.so" > /dev/null || continue
-    [[ $(git -C "$candidate" rev-parse HEAD 2>/dev/null) == "$RENDERER_SHA" ]] || continue
-    echo "copying renderer build from $candidate"
-    cp -a "$candidate/_bin" "$RENDERER/"
-    generated=3rdparty/vrdx/src/generated
-    [[ -d $candidate/$generated ]] && cp -a "$candidate/$generated" "$RENDERER/$generated"
-    break
+    candidates+=("$worktree/third_party/simoptica")
   done < <(git -C "$REPO" worktree list --porcelain)
+  for candidate in "${candidates[@]}"; do
+    compgen -G "$candidate/_bin/Release/simoptica*.so" > /dev/null || continue
+    [[ $(git -C "$candidate" rev-parse HEAD 2>/dev/null) == "$RENDERER_SHA" ]] || continue
+    echo "copying SimOptica build from $candidate"
+    cp -a "$candidate/_bin" "$RENDERER/"
+    break
+  done
 fi
 
-rmdir "$DEST/third_party/solver"
-ln -s "$SOLVER" "$DEST/third_party/solver"
+rmdir "$DEST/third_party/simphysica" "$DEST/third_party/simoptica"
+ln -s "$PHYSICS" "$DEST/third_party/simphysica"
+ln -s "$RENDERER" "$DEST/third_party/simoptica"
 
 RELEASE=$(sed -n 's/.*"release": *"\([^"]*\)".*/\1/p' "$DEST/assets.lock.json")
 [[ -d $STORE/assets/releases/$RELEASE ]] \
@@ -107,15 +130,15 @@ cat > "$DEST/FROZEN.json" <<EOF
   "commit": "$SHA",
   "requested": "$REV",
   "source": "$REPO",
-  "solver": "$SOLVER_SHA",
+  "solver": "$PHYSICS_SHA",
   "renderer": "$RENDERER_SHA",
   "assets": "$RELEASE",
   "created_utc": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 }
 EOF
 
-echo "frozen ${SHA:0:12} -> $DEST (solver ${SOLVER_SHA:0:12}, assets $RELEASE)"
-if ! compgen -G "$RENDERER/_bin/Release/vibot_renderer*.so" > /dev/null; then
+echo "frozen ${SHA:0:12} -> $DEST (simphysica ${PHYSICS_SHA:0:12}, simoptica ${RENDERER_SHA:0:12}, assets $RELEASE)"
+if ! compgen -G "$RENDERER/_bin/Release/simoptica*.so" > /dev/null; then
   echo "renderer ${RENDERER_SHA:0:12} is not built yet; cameras and rendering need it once:"
   echo "  cd $DEST && scripts/build-renderer.sh   (on a machine with a GPU)"
 fi

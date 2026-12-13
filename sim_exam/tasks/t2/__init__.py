@@ -351,8 +351,8 @@ def build(level_config, seed, split, rng):
     if "tag_contact_dimension" in layout:
         # The 3 mm stiff tag needs firmer contact than the default reference:
         # a full close previously left >1 mm penetration and only ~0.2 N.
-        tag["mujoco_solref"] = layout["tag_contact_solref"]
-        tag["mujoco_solref_mode"] = "raw"
+        tag["contact_solref"] = layout["tag_contact_solref"]
+        tag["contact_solref_mode"] = "raw"
         # The broad finger pads resist rolling as well as spin; condim=4
         # omitted that resistance and the light tag rocked under rope tension.
         tag["contact_dimension"] = layout["tag_contact_dimension"]

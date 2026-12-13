@@ -4,7 +4,7 @@ A simulation task rebuilt from one teleoperation recording on the real dual-Pipe
 
 ## Overview
 
-- R1–R9 share one coordinate alignment, scene construction, scoring and recorded-command replay. The principles and known differences are in [docs/real-replay.md](../../../docs/real-replay.md); this page covers only what is specific to R1. R2–R9 come from a MuJoCo replay package; R1 has no package and is imported directly from the real recording's RBX file (see "Assets and regeneration").
+- R1–R9 share one coordinate alignment, scene construction, scoring and recorded-command replay. The principles and known differences are in [docs/real-replay.md](../../../docs/real-replay.md); this page covers only what is specific to R1. The R2–R9 base assets ship with the published asset release; R1 has no package and is imported directly from the real recording's RBX file (see "Assets and regeneration").
 - There is one randomised setting. Each block is scattered independently over the tabletop workspace, with horizontal yaw covering 360°. The layout of the first recorded frame is kept separately for replaying the recorded commands (`python -m sim_exam teleop R1`).
 - The goal is the house the operator had built when the recording ended, judged by the relative positions of the blocks (see "Goals and scoring").
 

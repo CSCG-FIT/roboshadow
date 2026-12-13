@@ -26,17 +26,17 @@ tolerance:
   rotation_rad: 0.2
 quality_weight: 0.5
 params:
-  physics_solver: mujoco_xpbd_sph
-  mujoco_native_contacts: false
-  mujoco_enable_multiccd: true
-  mujoco_solver: newton
-  mujoco_impratio: 1000.0
+  physics_solver: rigid_xpbd_sph
+  rigid_native_contacts: false
+  enable_multiccd: true
+  constraint_solver: newton
+  impratio: 1000.0
   robot_contact:
     finger_rolling_friction: 0.006
     finger_torsional_friction: 0.006
   solver_iterations: 40
   cuda_graph_per_substep: true
-  mujoco_nconmax: 4096
+  nconmax: 4096
   sph_method: iisph
   sph_dt: 0.0005
   sph_density: 998.0
@@ -643,8 +643,8 @@ objects:
     friction: 1.0
     contact_dimension: 6
     torsional_friction: 0.02
-    mujoco_solref: [0.005, 1.0]
-    mujoco_solref_mode: raw
+    contact_solref: [0.005, 1.0]
+    contact_solref_mode: raw
     visual_collision_alignment: Authored convex approximations separate from the visual; the water shell
       is particle-only.
     cavity_profile:
@@ -828,6 +828,6 @@ goal:
   - predicate: water_spill
     args: {}
 hashes:
-  scene_hash: a5669dee264da470244f477d374b23429c7f5b7d464e26300f1211119a5ce7ab
+  scene_hash: 2af565a096b7fbe032dcdd7e6c81f27d237e97f58b650d220952f3a688bcae69
   goal_hash: 4beb5bfc3444e43cd884969b44411fc93a1d28edfa774500db6f143dec946cf1
-  config_hash: 9609fba0221681ea0bf12db2ae68e1d6efad553f651fedbb24fab53ccb12602a
+  config_hash: 9427bd46cfb1c0c52beea82bd9e06958b83893429c0af30cd3dc50da199324fd

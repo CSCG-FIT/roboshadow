@@ -20,7 +20,7 @@ The arms move pieces on a full Xiangqi (Chinese chess) board: make one move on i
 | `goal_card_<variant>` | L2 only: a static 260 x 260 x 0.8 mm diagram paper at (0.40, −0.40), to the right of the board without overlapping it; rotated 180 degrees to face the same way as the board on the table: the `BLACK SIDE` edge is on the robot's right, file 1 at the far end |
 
 - Coordinates: `square` is written `[file, rank]`, file 0-8, rank 0-9, with black's back rank as rank 0. After the 90 degree rotation, file runs along world x (file 0 at the far end x ~ 0.57 m, file 8 at the near end x ~ 0.17 m) and rank along world y (rank 0 at y ~ −0.22 m, rank 9 at y ~ +0.22 m). The grid-line pixels are in `geometry.py`, and the level parameters `board_rank_positions_m`, `board_file_positions_m` are derived from them.
-- Physics: `mujoco` tier, arm contact stiffness 200000, damping 1000, substep 2 ms; both arms use `robot/piper/piper.urdf` (see [robot.md](../../../docs/robot.md)).
+- Physics: `rigid` tier, arm contact stiffness 200000, damping 1000, substep 2 ms; both arms use `robot/piper/piper.urdf` (see [robot.md](../../../docs/robot.md)).
 - Layout parameters and the positions of each level are in [task.yaml](task.yaml); the expanded initial scenes are in [scenes/](scenes/).
 
 ## Levels

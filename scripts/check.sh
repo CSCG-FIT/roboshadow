@@ -51,6 +51,8 @@ pytest() {
 echo "== ruff"
 "$python" -m ruff check sim_exam tests scripts
 "$python" -m ruff format --check sim_exam tests scripts
+echo "== release hygiene"
+"$python" scripts/check_release_hygiene.py
 
 pytest "CPU tests" -n "${CHECK_JOBS:-$(nproc)}" --dist worksteal -m "not gpu and not render"
 if [ "$gpu" = 1 ] || [ "$render" = 1 ]; then

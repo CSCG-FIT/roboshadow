@@ -38,11 +38,9 @@ EXCEPTIONS = {
 SIMULATORS = {
     "warp",
     "newton",
-    "mujoco",
-    "mujoco_warp",
-    "solver",
+    "simphysica",
     "torch",
-    "vibot_renderer",
+    "simoptica",
 }
 LEGACY_NAME = re.compile(r"legacy|probe|code_policy|_v\d", re.IGNORECASE)
 

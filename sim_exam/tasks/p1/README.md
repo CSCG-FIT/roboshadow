@@ -31,7 +31,7 @@ Looking at a picture card, the arms pick the blocks of the right shape, size and
 - `base_mat`: a static 1 mm paper covering the union of the two builds' bottom-layer outlines, expanded by 30 mm; it prints only the contact outlines of the chosen build's bottom bricks (an arch prints only its two feet), with a small arrow on the robot side marking the build's front.
 - `goal_card_<i>`: a static 320 x 240 mm picture card, centred behind the build area at (0.54, 0) and rotated -90 degrees so the picture reads upright from the robot's side; all four corners lie inside the calibrated top-camera image. Only the card of the chosen build is placed; its top-left corner prints the level, variant number and build ID (e.g. `L3 · 1 · CASTLE`).
 - There are 19 staging slots: three rows at x = 0.17 / 0.29 / 0.41 m, each with y = ±0.24 / ±0.43 / +0.60 m (no -0.60 m on the right side, which is outside the top-camera image), plus (0.17, ±0.16) and (0.33, ±0.13) beside the build for square slabs that must end up high on the build. Every brick on any slot lies completely inside the calibrated top-camera image. A pile entry can pin its slot with `lane`; the rest fill free slots in order, distractors last.
-- Physics: `mujoco` tier, arm contact stiffness 200000, damping 1000, 1 ms substeps; control interpolation `linear`; both arms use `robot/piper/piper.urdf` (see [robot.md](../../../docs/robot.md)).
+- Physics: `rigid` tier, arm contact stiffness 200000, damping 1000, 1 ms substeps; control interpolation `linear`; both arms use `robot/piper/piper.urdf` (see [robot.md](../../../docs/robot.md)).
 - All layout parameters and build templates are in [task.yaml](task.yaml); the expanded initial scenes are in [scenes/](scenes/).
 
 ## Levels

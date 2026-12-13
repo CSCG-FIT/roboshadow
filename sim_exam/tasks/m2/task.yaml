@@ -11,8 +11,8 @@ name: Shell Game
 capabilities: [dynamic, memory, vision]
 
 physics:
-  profile: mujoco
-  # MuJoCo-Warp 3.10's convex CCD kernel walks every broadphase candidate it
+  profile: rigid
+  # The rigid solver's convex CCD kernel walks every broadphase candidate it
   # counted but stores only nconmax of them; past that it reads beyond the
   # candidate array and the episode dies with CUDA error 700 (illegal memory
   # access). The cups' many contact patches make hands closing on a cup
@@ -20,7 +20,7 @@ physics:
   # following actions. Allocate 16384 rows at every level, the most Newton's
   # contact buffer (rigid_contact_max) accepts; the separate constraint
   # capacity, contact model, force rules and scoring are unchanged.
-  mujoco_nconmax: 16384
+  nconmax: 16384
   # The pads, not the pieces, resist rolling in the grip
   # (docs/architecture.md#rolling-friction).
   robot_contact: {finger_rolling_friction: 0.003}

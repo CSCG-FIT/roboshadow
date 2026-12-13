@@ -41,7 +41,8 @@ def cuda_devices():
 
 @functools.cache
 def renderer_built():
-    return any((paths.renderer_root() / "_bin" / "Release").glob("vibot_renderer*.so"))
+    out = paths.renderer_root() / "_bin" / "Release"
+    return any(out.glob("simoptica*.so")) or any(out.glob("simoptica*.pyd"))
 
 
 def pytest_configure(config):

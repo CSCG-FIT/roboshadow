@@ -11,15 +11,15 @@ name: Table Sweeping
 capabilities: [bimanual, long_horizon, articulation]
 
 physics:
-  profile: mujoco
+  profile: rigid
   # All rigid bodies. The Newton solver keeps untouched light debris still
   # under a two-handed gripping load where CG with 100 iterations drifted;
   # keep 100 iterations.
-  mujoco_solver: newton
+  constraint_solver: newton
   solver_iterations: 100
   # Factor independent contact islands separately; preserve the 1 ms step
   # and Newton convergence settings for the light debris.
-  mujoco_block_solve: true
+  block_solve: true
   # The pads, not the pieces, resist rolling in the grip (docs/architecture.md#rolling-friction).
   robot_contact: {finger_rolling_friction: 0.003}
 

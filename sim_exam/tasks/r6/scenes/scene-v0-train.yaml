@@ -20,20 +20,20 @@ tolerance:
   rotation_rad: 0.174533
 quality_weight: 0.5
 params:
-  physics_solver: mujoco
+  physics_solver: rigid
   contact_damping: 1000
-  mujoco_enable_multiccd: true
-  mujoco_native_contacts: true
+  enable_multiccd: true
+  rigid_native_contacts: true
   cuda_graph_per_substep: true
   solver_iterations: 100
-  mujoco_impratio: 10.0
-  mujoco_ls_iterations: 50
-  mujoco_noslip_iterations: 3
-  mujoco_noslip_tolerance: 1.0e-06
-  mujoco_cone: elliptic
-  mujoco_integrator: implicitfast
-  mujoco_nconmax: 8192
-  mujoco_njmax: 32768
+  impratio: 10.0
+  ls_iterations: 50
+  noslip_iterations: 3
+  noslip_tolerance: 1.0e-06
+  cone: elliptic
+  integrator: implicitfast
+  nconmax: 8192
+  njmax: 32768
   robot_contact:
     finger_friction: 0.3
     finger_torsional_friction: 0.001
@@ -304,6 +304,6 @@ goal:
     metric: real_targets
   settle_s: 0.5
 hashes:
-  scene_hash: 567e4c441f28763d9eab309d4ad95a588434589ee622d8ff50bc1b4e28ad4e27
+  scene_hash: f0b87e7bfc23b9f0b3a13009c97b03cc503810c66e93a5224b97cf2fd4f74234
   goal_hash: d6f8a4f43ec0fd1153626ae74114e17da49f0c799a4a9f8230e37325c2dbca96
-  config_hash: 0256054cffabd57db8d6b8dbf3a46ceb1c539ad65aff9940d8ccb2417656d52d
+  config_hash: fd104f8f2c0727294feb5d8d7eee8e4418dd927f408830d353c939a87f56e878

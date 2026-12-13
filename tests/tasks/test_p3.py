@@ -14,7 +14,7 @@ from sim_exam.tasks.p3.objects import SYSTEMS
 
 
 def test_brick_dimensions_match_the_solver_snap_fit_model():
-    from solver.runtime.snap_fit import DUPLO, LEGO
+    from simphysica.runtime.snap_fit import DUPLO, LEGO
 
     for name, system in (("lego", LEGO), ("duplo", DUPLO)):
         assert SYSTEMS[name] == pytest.approx(
@@ -201,11 +201,11 @@ def test_clutched_brick_is_reported_at_its_grid_cells_and_holds():
     from sim_exam.core.physics import PhysicsEnvironment
     from sim_exam.core.reward import RewardEvaluator
     from sim_exam.tasks.p3.scoring import snapped
-    from solver.runtime.snap_fit import ConnectionSegment
+    from simphysica.runtime.snap_fit import ConnectionSegment
 
     scene = generate_scene("P3", 1, 0, variant=1)
     target = scene.goal["targets"][0]
-    # Start the brick seated. MuJoCo free bodies integrate generalized
+    # Start the brick seated. Rigid free bodies integrate generalized
     # coordinates, so a later body-pose teleport would not stick.
     body = next(b for b in scene.bodies if b["id"] == target["body"])
     body["position"] = list(target["position"])

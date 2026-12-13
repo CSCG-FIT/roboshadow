@@ -45,13 +45,13 @@ def test_capsule_preview_uses_centered_full_length_and_local_pose():
     "device", ["cpu", pytest.param("cuda:0", marks=pytest.mark.gpu)]
 )
 def test_capsule_keeps_native_type_dimensions_and_world_frame(device):
-    import mujoco
-
-    from solver.runtime import (
-        NewtonPhysicsConfig,
+    from simphysica.runtime import (
+        PhysicsConfig,
         RigidSimulation,
         RigidSimulationConfig,
     )
+    from simphysica.solvers.rigid_kinematics import kinematics
+    from simphysica.solvers.rigid_types import GeomType
 
     scene = Scene("primitive-component", 1, 0, "test", "capsule", {})
     part = capsule_part()
@@ -64,48 +64,35 @@ def test_capsule_keeps_native_type_dimensions_and_world_frame(device):
         [0.3, -0.2, 0.8],
         quaternion=Rotation.from_euler("xyz", [-0.3, 0.5, 0.8]).as_quat().tolist(),
     )
-    model, _ = build_model(scene, device, robots=False, solver="mujoco")
+    model, _ = build_model(scene, device, robots=False, solver="rigid")
     with closing(
         RigidSimulation(
             model,
             config=RigidSimulationConfig(
-                physics=NewtonPhysicsConfig(
-                    solver="mujoco",
-                    mujoco_cpu=device == "cpu",
-                    mujoco_native_contacts=True,
+                physics=PhysicsConfig(
+                    solver="rigid",
+                    rigid_native_contacts=True,
                     use_cuda_graph=False,
                     rigid_contact_max=32,
-                    mujoco_nconmax=32,
-                    mujoco_njmax=32,
+                    nconmax=32,
+                    njmax=32,
                 )
             ),
         )
     ) as simulation:
         backend = simulation.backend_solver
-        native = backend.mj_model
-        assert native.ngeom == 1
-        assert native.geom_type[0] == mujoco.mjtGeom.mjGEOM_CAPSULE
-        assert native.geom_dataid[0] == -1
-        assert native.nmesh == 0
-        np.testing.assert_allclose(native.geom_size[0, :2], [0.012, 0.060])
-        if device == "cpu":
-            data = backend.mj_data
-            mujoco.mj_forward(native, data)
-            position, matrix = data.geom_xpos[0], data.geom_xmat[0].reshape(3, 3)
-        else:
-            import mujoco_warp
-
-            gpu = backend.mjw_model
-            assert gpu.geom_type.numpy().ravel()[0] == mujoco.mjtGeom.mjGEOM_CAPSULE
-            # Only radius and half-segment length define a capsule. MuJoCo's
-            # compiler also fills geom_size[2], which Warp does not consume.
-            np.testing.assert_array_equal(
-                gpu.geom_size.numpy().reshape(-1, 3)[0, :2], native.geom_size[0, :2]
-            )
-            data = backend.mjw_data
-            mujoco_warp.forward(gpu, data)
-            position = data.geom_xpos.numpy()[0, 0]
-            matrix = data.geom_xmat.numpy()[0, 0].reshape(3, 3)
+        m = backend.rigid_model
+        data = backend.rigid_data
+        assert m.ngeom == 1
+        assert int(m.geom_type.numpy().ravel()[0]) == int(GeomType.CAPSULE)
+        assert int(m.geom_dataid.numpy().ravel()[0]) == -1
+        assert m.nmesh == 0
+        np.testing.assert_allclose(
+            m.geom_size.numpy().reshape(-1, 3)[0, :2], [0.012, 0.060]
+        )
+        kinematics(m, data)
+        position = data.geom_xpos.numpy()[0, 0]
+        matrix = data.geom_xmat.numpy()[0, 0].reshape(3, 3)
         rotation = Rotation.from_quat(body["quaternion"])
         expected_position = rotation.apply(part["position"]) + body["position"]
         expected_axis = (rotation * Rotation.from_quat(part["quaternion"])).apply(

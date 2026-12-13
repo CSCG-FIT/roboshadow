@@ -15,8 +15,8 @@ from sim_exam.paths import REPO_ROOT
 
 @pytest.mark.render
 def test_transmission_texture_and_closed_glass_layers(tmp_path):
-    # Renderer_offline cannot safely reinitialize its Vulkan/DLSS context twice
-    # in one process. Keep this integration test independent of other renders.
+    # Keep this integration test in a dedicated subprocess so its Vulkan/DLSS
+    # context stays completely isolated from other renders.
     env = dict(os.environ)
     env["PYTHONPATH"] = str(REPO_ROOT) + os.pathsep + env.get("PYTHONPATH", "")
     result = subprocess.run(

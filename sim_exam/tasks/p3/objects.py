@@ -1,6 +1,6 @@
 """Stud bricks and baseplates for P3.
 
-Dimensions follow BrickSim's grid model (``solver.runtime.snap_fit.specs``):
+Dimensions follow BrickSim's grid model (``simphysica.runtime.snap_fit.specs``):
 a part's origin is its bottom centre, the body is ``L x W`` pitches by ``H``
 plates, and the studs sit on top. Collision is exactly two boxes, the brick
 body then a stud-height slab, in that order; the snap-fit mechanism relies on

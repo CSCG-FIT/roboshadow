@@ -3,9 +3,9 @@
   python scripts/assets/prepare-r9-sorter-box.py
 
 Run against an assets dev tree (``assets dev --writable
-tasks/r9/real-replay-v1 tasks/r9/appearance-calibrated``) after the R9
-import (``import-real-replays.py``, then ``apply_finger_pads``), its
-appearance (``prepare-real-replay-appearance.py``) and the fitted appearance
+tasks/r9/real-replay-v1 tasks/r9/appearance-calibrated``) of the published R9
+base assets with their finite finger pads (``apply_finger_pads``), after its
+appearance (``real_replay_appearance.py``) and the fitted appearance
 (``import-real-replay-calibration.py``). The recipe ``r9-sorter-box.json``
 pins the print in sources and every asset input by digest. The print is a
 watertight STL in millimetres, modelled roof down; the recipe's transform
@@ -31,7 +31,7 @@ z = 0). This rewrites, in place:
     commands are unchanged.
 ``box.obj``, ``box-appearance.glb``, ``tasks/r9/appearance-calibrated/box.glb``
     The print's surface with the import's box projection and smoothing
-    (``prepare-real-replay-appearance.texture_mesh``), the import's maps, and
+    (``real_replay_appearance.texture_mesh``), the import's maps, and
     for the fitted visual the same fitted maps and material appended to it.
 ``appearance-manifest.json``
     The new box visual and physics digests, without the star.
@@ -104,7 +104,7 @@ def digest(data):
 def _appearance_helpers():
     spec = importlib.util.spec_from_file_location(
         "real_replay_appearance",
-        Path(__file__).with_name("prepare-real-replay-appearance.py"),
+        Path(__file__).with_name("real_replay_appearance.py"),
     )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

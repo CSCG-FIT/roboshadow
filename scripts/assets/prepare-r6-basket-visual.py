@@ -2,7 +2,7 @@
 
   python scripts/assets/prepare-r6-basket-visual.py
 
-Run against an assets dev tree, after import-real-replays.py. The recipe
+Run against an assets dev tree of the published R6 base assets. The recipe
 (r6-basket-visual.json) gives the shell, the measured floor hole grid and the
 wall hole clusters; the floor top, inner and outer wall faces, handle windows,
 handle bars and rim lip lie on the delivered collision. Every visual vertex is
@@ -44,7 +44,7 @@ def appearance_helpers():
     """Surface maps and box-projected UVs shared with the other R props."""
     spec = importlib.util.spec_from_file_location(
         "real_replay_appearance",
-        Path(__file__).with_name("prepare-real-replay-appearance.py"),
+        Path(__file__).with_name("real_replay_appearance.py"),
     )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

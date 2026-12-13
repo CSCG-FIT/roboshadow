@@ -361,7 +361,7 @@ def build(level_config, seed, split, rng):
         )
     scene.metadata.update(
         paper_z=paper_surface_z(scene),
-        brush_model="solver.runtime.BrushSimulation; GPU reduced bristle bundles, friction memory and constant full ink",
+        brush_model="simphysica.runtime.BrushSimulation; GPU reduced bristle bundles, friction memory and constant full ink",
         ink_supply="constant_full; depletion disabled",
         brush_storage="horizontal_wood_rack"
         if level == 1

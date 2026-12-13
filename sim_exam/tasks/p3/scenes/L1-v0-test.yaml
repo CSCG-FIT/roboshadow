@@ -26,7 +26,7 @@ tolerance:
   rotation_rad: 0.087266
 quality_weight: 0.5
 params:
-  physics_solver: mujoco
+  physics_solver: rigid
   contact_damping: 1000
   cuda_graph_per_substep: true
   robot_contact:
@@ -355,4 +355,4 @@ goal:
 hashes:
   scene_hash: 8f1daf4868fbb041271d3a3f32f6331a93fd47756a9937062f97736fe90dad41
   goal_hash: 8e76e5c77fee6001590d8aa0152c47216c94f4e2b13e29cb27cb54f5c2223911
-  config_hash: d023be425f397f534853f49695aa6760773cc91911eb84d5704e24686be9bee5
+  config_hash: 3fbc044cb4ba378e9723f74165eb7b05bf70fc2fbb3dc1b340dd347b55003ed8

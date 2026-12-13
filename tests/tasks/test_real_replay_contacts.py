@@ -1,4 +1,4 @@
-"""Imported contact materials and MuJoCo mask semantics survive model building."""
+"""Imported contact materials and rigid contact mask semantics survive model building."""
 
 from itertools import combinations
 from types import SimpleNamespace
@@ -20,7 +20,7 @@ def excluded_pairs(model):
     return {tuple(sorted(pair)) for pair in model.shape_collision_filter_pairs}
 
 
-def test_collision_masks_follow_mujoco_bidirectional_bit_test():
+def test_collision_masks_follow_bidirectional_bit_test():
     # The mesh body intentionally has two different collision classes. A
     # single filter per body would incorrectly disable its table supports.
     scene = contact_scene()
@@ -42,7 +42,7 @@ def test_collision_masks_follow_mujoco_bidirectional_bit_test():
     robot = primitive_asset("robot-proxy", [0.01] * 3, "#303030", mass=0.02)
     robot["collision"][0]["collision_filter"] = [2, 1]
     add_body(scene, "robot-proxy", robot, [0.08, 0, 0.02])
-    model, _ = build_model(scene, "cpu", robots=False, solver="mujoco")
+    model, _ = build_model(scene, "cpu", robots=False, solver="rigid")
     shapes = {label: i for i, label in enumerate(model.shape_label)}
     groups = {
         "table/collision_0": (8, 3),
@@ -74,7 +74,7 @@ def test_collision_part_material_overrides_are_preserved_per_shape():
         torsional_friction=0.005,
         rolling_friction=0.0001,
         contact_dimension=3,
-        mujoco_solref=[0.02, 1],
+        contact_solref=[0.02, 1],
     )
     asset["collision"].append(
         {
@@ -85,13 +85,13 @@ def test_collision_part_material_overrides_are_preserved_per_shape():
             "torsional_friction": 0.01,
             "rolling_friction": 0.001,
             "contact_dimension": 4,
-            "mujoco_solref": [0.004, 1],
-            "mujoco_solimp": [0.95, 0.99, 0.001, 0.5, 2],
-            "mujoco_priority": 2,
+            "contact_solref": [0.004, 1],
+            "contact_solimp": [0.95, 0.99, 0.001, 0.5, 2],
+            "contact_priority": 2,
         }
     )
     add_body(scene, "compound", asset, [0, 0, 0.02])
-    model, _ = build_model(scene, "cpu", robots=False, solver="mujoco")
+    model, _ = build_model(scene, "cpu", robots=False, solver="rigid")
     indices = [model.shape_label.index(f"compound/collision_{i}") for i in range(2)]
     np.testing.assert_allclose(model.shape_material_mu.numpy()[indices], [0.7, 0.5])
     np.testing.assert_allclose(
@@ -100,15 +100,15 @@ def test_collision_part_material_overrides_are_preserved_per_shape():
     np.testing.assert_allclose(
         model.shape_material_mu_rolling.numpy()[indices], [0.0001, 0.001]
     )
-    np.testing.assert_array_equal(model.mujoco.condim.numpy()[indices], [3, 4])
+    np.testing.assert_array_equal(model.rigid.condim.numpy()[indices], [3, 4])
     np.testing.assert_allclose(
-        model.mujoco.solref.numpy()[indices], [[0.02, 1], [0.004, 1]]
+        model.rigid.solref.numpy()[indices], [[0.02, 1], [0.004, 1]]
     )
-    np.testing.assert_array_equal(model.mujoco.solref_mode.numpy()[indices], [1, 1])
+    np.testing.assert_array_equal(model.rigid.solref_mode.numpy()[indices], [1, 1])
     np.testing.assert_allclose(
-        model.mujoco.geom_solimp.numpy()[indices[1]], [0.95, 0.99, 0.001, 0.5, 2]
+        model.rigid.geom_solimp.numpy()[indices[1]], [0.95, 0.99, 0.001, 0.5, 2]
     )
-    assert model.mujoco.geom_priority.numpy()[indices[1]] == 2
+    assert model.rigid.geom_priority.numpy()[indices[1]] == 2
 
 
 def test_r_arm_masks_collide_the_arms_but_not_their_own_links():
@@ -123,7 +123,7 @@ def test_r_arm_masks_collide_the_arms_but_not_their_own_links():
     asset = primitive_asset("block", [0.02] * 3, "#a08040", mass=0.01)
     asset["collision"][0]["collision_filter"] = [1, 3]  # the source objects' mask
     add_body(scene, "block", asset, [0.3, 0, 0.02])
-    model, _ = build_model(scene, "cpu", solver="mujoco")
+    model, _ = build_model(scene, "cpu", solver="rigid")
     bodies = model.shape_body.numpy()
     shape_flags = model.shape_flags.numpy()
     collide = int(newton.ShapeFlags.COLLIDE_SHAPES)
@@ -160,7 +160,7 @@ def test_r_arm_masks_collide_the_arms_but_not_their_own_links():
 
 def test_compound_masks_reach_native_geoms_and_warp_candidate_tables():
     from sim_exam.core.contact_filters import apply_native_collision_filters
-    from solver.solvers.mujoco_frames import SolverMuJoCoFrames
+    from simphysica.solvers.rigid_solver import RigidSolver
 
     scene = contact_scene()
     table = primitive_asset("table", [1, 1, 0.02], "#805030")
@@ -183,11 +183,11 @@ def test_compound_masks_reach_native_geoms_and_warp_candidate_tables():
         [0.1, 0, 0.02],
     )
     groups["undeclared/collision_0"] = None
-    model, _ = build_model(scene, "cpu", robots=False, solver="mujoco")
-    backend = SolverMuJoCoFrames(model, use_mujoco_cpu=True, use_mujoco_contacts=True)
-    original_model = backend.mjw_model
-    original_data = backend.mjw_data
-    qpos = backend.mj_data.qpos.copy()
+    model, _ = build_model(scene, "cpu", robots=False, solver="rigid")
+    backend = RigidSolver(model, use_native_contacts=True)
+    original_model = backend.rigid_model
+    original_data = backend.rigid_data
+    qpos = backend.rigid_data.qpos.numpy().copy()
     shape_masks = {
         model.shape_label.index(label): masks
         for label, masks in groups.items()
@@ -196,25 +196,23 @@ def test_compound_masks_reach_native_geoms_and_warp_candidate_tables():
     apply_native_collision_filters(
         SimpleNamespace(backend_solver=backend, cuda_graph_enabled=False), shape_masks
     )
-    assert backend.mjw_model is original_model and backend.mjw_data is original_data
-    np.testing.assert_array_equal(backend.mj_data.qpos, qpos)
-    forward = backend.mjc_geom_to_newton_shape.numpy()[0]
+    assert backend.rigid_model is original_model and backend.rigid_data is original_data
+    np.testing.assert_array_equal(backend.rigid_data.qpos.numpy(), qpos)
+    forward = backend.rigid_geom_to_shape.numpy()[0]
     geoms = {model.shape_label[int(s)]: g for g, s in enumerate(forward) if s >= 0}
     candidates = {
         tuple(sorted(map(int, pair)))
-        for pair in backend.mjw_model.nxn_geom_pair_filtered.numpy()
+        for pair in backend.rigid_model.nxn_geom_pair_filtered.numpy()
     }
-    native = backend.mj_model
+    contype = backend.rigid_model.geom_contype.numpy()
+    conaffinity = backend.rigid_model.geom_conaffinity.numpy()
     for first, second in combinations(groups, 2):
         if first.split("/")[0] == second.split("/")[0]:
             continue
         a, b = groups[first], groups[second]
         allowed = a is None or b is None or bool(a[0] & b[1] or b[0] & a[1])
         ga, gb = geoms[first], geoms[second]
-        actual = bool(
-            native.geom_contype[ga] & native.geom_conaffinity[gb]
-            or native.geom_contype[gb] & native.geom_conaffinity[ga]
-        )
+        actual = bool(contype[ga] & conaffinity[gb] or contype[gb] & conaffinity[ga])
         assert actual is allowed, (first, second)
         assert (tuple(sorted((ga, gb))) in candidates) is allowed, (first, second)
 
@@ -225,11 +223,11 @@ def test_native_compound_supports_contact_the_table_without_its_main_mesh():
 
     scene = contact_scene()
     scene.config["params"] = {
-        "physics_solver": "mujoco",
-        "mujoco_native_contacts": True,
+        "physics_solver": "rigid",
+        "rigid_native_contacts": True,
         "cuda_graph_per_substep": True,
-        "mujoco_nconmax": 128,
-        "mujoco_njmax": 256,
+        "nconmax": 128,
+        "njmax": 256,
     }
     scene.config["limits"] = {"substep_ms": 1, "timeout_s": 2}
     scene.config["tolerance"] = {"position_m": 0.01}
@@ -254,15 +252,15 @@ def test_native_compound_supports_contact_the_table_without_its_main_mesh():
     assert state["bodies"]["compound"]["position"][2] == pytest.approx(0.015, abs=0.002)
 
 
-@pytest.mark.parametrize("solver_kind", ["mujoco", "xpbd"])
+@pytest.mark.parametrize("solver_kind", ["rigid", "xpbd"])
 def test_source_hull_surfaces_survive_fixed_carriers_and_native_export(
     tmp_path, solver_kind
 ):
-    import mujoco
     import trimesh
 
     from sim_exam.core.station import robot_link_poses
-    from solver.solvers.mujoco_frames import SolverMuJoCoFrames
+    from simphysica.solvers.rigid_solver import RigidSolver
+    from simphysica.solvers.rigid_types import GeomType
 
     carrier = trimesh.creation.icosphere(subdivisions=3, radius=0.04)
     carrier.vertices *= [1, 0.6, 0.4]
@@ -327,9 +325,16 @@ def test_source_hull_surfaces_survive_fixed_carriers_and_native_export(
     scene = contact_scene()
     scene.robots = [robot]
     model, _ = build_model(scene, "cpu", solver=solver_kind)
-    backend = SolverMuJoCoFrames(model, use_mujoco_cpu=True)
-    native = backend.mj_model
-    measured = backend.mj_data
+    backend = RigidSolver(model)
+    m = backend.rigid_model
+    measured = backend.rigid_data
+    geom_type = m.geom_type.numpy()
+    geom_dataid = m.geom_dataid.numpy()[0]
+    mesh_vertadr = m.mesh_vertadr.numpy()
+    mesh_vertnum = m.mesh_vertnum.numpy()
+    mesh_vert = m.mesh_vert.numpy()
+    geom_xpos = measured.geom_xpos.numpy()[0]
+    geom_xmat = measured.geom_xmat.numpy()[0]
     poses = robot_link_poses(robot)
     expected = {
         "left/link6": (carrier.vertices, poses["gripper_base"], [0.01, 0.02, 0]),
@@ -339,19 +344,16 @@ def test_source_hull_surfaces_survive_fixed_carriers_and_native_export(
     directions /= np.linalg.norm(directions, axis=1)[:, None]
     checked = set()
     bodies = model.shape_body.numpy()
-    for geom, shape in enumerate(backend.mjc_geom_to_newton_shape.numpy()[0]):
-        if shape < 0 or native.geom_type[geom] != mujoco.mjtGeom.mjGEOM_MESH:
+    for geom, shape in enumerate(backend.rigid_geom_to_shape.numpy()[0]):
+        if shape < 0 or int(geom_type[geom]) != int(GeomType.MESH):
             continue
         name = station_label(model.body_label[bodies[shape]])
         vertices, pose, offset = expected[name]
         original = (np.asarray(vertices) + offset) @ pose[:3, :3].T + pose[:3, 3]
-        mesh = native.geom_dataid[geom]
-        start, count = native.mesh_vertadr[mesh], native.mesh_vertnum[mesh]
-        exported = native.mesh_vert[start : start + count]
-        exported = (
-            exported @ measured.geom_xmat[geom].reshape(3, 3).T
-            + measured.geom_xpos[geom]
-        )
+        mesh = int(geom_dataid[geom])
+        start, count = int(mesh_vertadr[mesh]), int(mesh_vertnum[mesh])
+        exported = mesh_vert[start : start + count]
+        exported = exported @ geom_xmat[geom].reshape(3, 3).T + geom_xpos[geom]
         np.testing.assert_allclose(
             (exported @ directions.T).max(axis=0),
             (original @ directions.T).max(axis=0),
@@ -364,11 +366,11 @@ def test_source_hull_surfaces_survive_fixed_carriers_and_native_export(
 
 
 def test_plane_body_and_part_transforms_preserve_world_surface_and_native_masks():
-    import mujoco
     import newton
 
     from sim_exam.core.contact_filters import apply_native_collision_filters
-    from solver.solvers.mujoco_frames import SolverMuJoCoFrames
+    from simphysica.solvers.rigid_solver import RigidSolver
+    from simphysica.solvers.rigid_types import GeomType
 
     scene = contact_scene()
     body_rotation = Rotation.from_euler("xyz", [0.3, -0.2, 0.1])
@@ -399,33 +401,33 @@ def test_plane_body_and_part_transforms_preserve_world_surface_and_native_masks(
         {"shape": "sphere", "size": [0.001] * 3, "collision_filter": [1, 8]}
     )
     add_body(scene, "compound", compound, [0.3, 0, 0.2])
-    model, _ = build_model(scene, "cpu", robots=False, solver="mujoco")
+    model, _ = build_model(scene, "cpu", robots=False, solver="rigid")
     shape = model.shape_label.index("surface/collision_0")
     assert model.shape_body.numpy()[shape] == -1
     assert model.shape_type.numpy()[shape] == int(newton.GeoType.PLANE)
-    backend = SolverMuJoCoFrames(model, use_mujoco_cpu=True)
+    backend = RigidSolver(model)
     apply_native_collision_filters(
         SimpleNamespace(backend_solver=backend, cuda_graph_enabled=False),
         model.authored_collision_masks,
     )
-    forward = backend.mjc_geom_to_newton_shape.numpy()[0]
+    forward = backend.rigid_geom_to_shape.numpy()[0]
     geoms = {model.shape_label[int(s)]: g for g, s in enumerate(forward) if s >= 0}
     geom = geoms["surface/collision_0"]
-    native = backend.mj_model
-    measured = backend.mj_data
-    assert native.geom_type[geom] == mujoco.mjtGeom.mjGEOM_PLANE
+    m = backend.rigid_model
+    measured = backend.rigid_data
+    assert int(m.geom_type.numpy()[geom]) == int(GeomType.PLANE)
     expected_origin = body_position + body_rotation.apply(part_position)
     expected_normal = (body_rotation * part_rotation).apply([0, 0, 1])
-    actual_normal = measured.geom_xmat[geom].reshape(3, 3)[:, 2]
+    actual_normal = measured.geom_xmat.numpy()[0, geom].reshape(3, 3)[:, 2]
     np.testing.assert_allclose(actual_normal, expected_normal, atol=2e-7)
     # A plane's tangential origin is arbitrary; its normal and signed offset
     # fully specify the surface after both transforms have been composed.
     assert np.dot(
-        actual_normal, measured.geom_xpos[geom] - expected_origin
+        actual_normal, measured.geom_xpos.numpy()[0, geom] - expected_origin
     ) == pytest.approx(0, abs=2e-7)
     candidates = {
         tuple(sorted(map(int, pair)))
-        for pair in backend.mjw_model.nxn_geom_pair_filtered.numpy()
+        for pair in backend.rigid_model.nxn_geom_pair_filtered.numpy()
     }
     assert tuple(sorted((geom, geoms["compound/collision_0"]))) not in candidates
     assert tuple(sorted((geom, geoms["compound/collision_1"]))) in candidates
@@ -447,13 +449,13 @@ def test_native_cylinder_rests_on_plane_without_millimetre_sink_or_creep():
     scene = contact_scene()
     scene.config.update(
         params={
-            "physics_solver": "mujoco",
-            "mujoco_native_contacts": True,
+            "physics_solver": "rigid",
+            "rigid_native_contacts": True,
             "cuda_graph_per_substep": True,
-            "mujoco_nconmax": 128,
-            "mujoco_njmax": 256,
+            "nconmax": 128,
+            "njmax": 256,
             "solver_iterations": 100,
-            "mujoco_impratio": 10,
+            "impratio": 10,
         },
         limits={"substep_ms": 1, "timeout_s": 3},
         tolerance={"position_m": 0.01},
@@ -469,8 +471,8 @@ def test_native_cylinder_rests_on_plane_without_millimetre_sink_or_creep():
             "torsional_friction": 0.01,
             "rolling_friction": 0.001,
             "contact_dimension": 3,
-            "mujoco_solref": [0.02, 1],
-            "mujoco_solimp": [0.9, 0.95, 0.001, 0.5, 2],
+            "contact_solref": [0.02, 1],
+            "contact_solimp": [0.9, 0.95, 0.001, 0.5, 2],
             "collision_filter": [1, 3],
             "gap": 0,
             "margin": 0,
@@ -484,8 +486,8 @@ def test_native_cylinder_rests_on_plane_without_millimetre_sink_or_creep():
         torsional_friction=0.01,
         rolling_friction=0.001,
         contact_dimension=4,
-        mujoco_solref=[0.004, 1],
-        mujoco_solimp=[0.95, 0.99, 0.001, 0.5, 2],
+        contact_solref=[0.004, 1],
+        contact_solimp=[0.95, 0.99, 0.001, 0.5, 2],
         collision_filter=[1, 3],
         gap=0,
         margin=0,

@@ -26,14 +26,14 @@ tolerance:
   rotation_rad: 0.15
 quality_weight: 0.5
 params:
-  physics_solver: mujoco
+  physics_solver: rigid
   contact_damping: 1000
-  mujoco_enable_multiccd: true
-  mujoco_native_contacts: true
+  enable_multiccd: true
+  rigid_native_contacts: true
   cuda_graph_per_substep: true
-  mujoco_solver: newton
+  constraint_solver: newton
   solver_iterations: 100
-  mujoco_block_solve: true
+  block_solve: true
   robot_contact:
     finger_rolling_friction: 0.003
 control:
@@ -152,8 +152,8 @@ objects:
       tilts_deg: [0, 20, 35]
     contact_dimension: 6
     torsional_friction: 0.015
-    mujoco_solref: [0.005, 1.0]
-    mujoco_solref_mode: raw
+    contact_solref: [0.005, 1.0]
+    contact_solref_mode: raw
     grasp_opening_step_m: 0.0001
     grasp_low_force_samples: 3
     grasp_release_force_n: 4.0
@@ -636,8 +636,8 @@ objects:
     size: [0.15, 0.15, 0.1725]
     pool: fixture
     friction: 0.7
-    mujoco_solref: [0.002, 1.0]
-    mujoco_solref_mode: raw
+    contact_solref: [0.002, 1.0]
+    contact_solref_mode: raw
     files: [tasks/c3/v2/wastebasket.glb]
 regions: {}
 mechanisms: []
@@ -1095,6 +1095,6 @@ goal:
   success_conditions:
   - predicate: sweep_in_bin
 hashes:
-  scene_hash: 25f71690e248341cbb1b601b8287a6f81ac484e61643bdb3465c63498fce2db2
+  scene_hash: 377f30d18ad1d31c4623ba59fa9b821e343d1cd7e1fe55d136ab702d0fda1c1d
   goal_hash: a68c85775e25e1c0830361e825bfcfe1946d98914930c9e72621ff47dce18c71
-  config_hash: ef2134a61de7de9dfd5b9227f601c69ee1fad134fec35c4fef6ab4dbf7e72e9e
+  config_hash: 7a20e7f4e0a521707df786e967a90912cebd36ca7ca22504874be8a112ba978c

@@ -10,8 +10,8 @@ name: Rotating Buffet
 capabilities: [dynamic, vision, long_horizon]
 
 physics:
-  profile: mujoco
-  mujoco_solver: newton
+  profile: rigid
+  constraint_solver: newton
   solver_iterations: 50
   robot_contact: {finger_rolling_friction: 0.006}
 

@@ -11,7 +11,7 @@ name: Tilting Maze
 capabilities: [dynamic, bimanual, long_horizon]
 
 physics:
-  profile: mujoco
+  profile: rigid
 
 layout:
   generation:
