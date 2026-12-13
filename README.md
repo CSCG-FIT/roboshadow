@@ -1,42 +1,92 @@
+<div align="center">
+
 # RoboShadow
 
-RoboShadow is a simulation benchmark for tabletop manipulation with two AgileX Piper arms. It has 18 tasks, each at three difficulty levels (L1–L3), plus nine tasks (R1–R9) rebuilt from real-robot teleoperation recordings. Every result is decided by a program from the measured simulation state.
+**Benchmarking Bimanual Manipulation Policies in the Simulated Shadow of a Real Workbench**
 
-- **Tasks.** Each task is a package: `task.yaml` holds levels, physics and layout parameters; Python builds the scene, simulates task mechanisms and scores the episode. Snapshots of the generated initial scenes are committed, so any change to a scene shows up in a diff.
-- **Physics.** Provided by the SimPhysica physics engine (the `third_party/simphysica` submodule, Python package `simphysica`), which implements a GPU rigid-body constraint solver, the collision pipeline, SPH water, XPBD soft bodies and cables, and the P3 snap-fit constraint on Warp; Newton serves only as the scene-modelling and state I/O layer. Grasping and placing happen only through physical contact.
-- **Policies.** A policy observes the work cameras, proprioception and the task instruction, and acts through one 14-D command per control step. Write your own as a Python module (`run --policy`), or serve a VLA / world-action model with [XPolicyLab](https://github.com/XPolicyLab/XPolicyLab) and let RoboShadow act as the environment client.
-- **Success rates.** How well a policy does on a level is its success rate over many seeds. Failures and interrupted episodes count in the denominator; every episode records its code commit, asset release and `scene_hash`.
-- **Review.** The offline path tracer SimOptica (the `third_party/simoptica` submodule) renders review videos from measured poses only.
+[![arXiv](https://img.shields.io/badge/arXiv-2612.09980-b31b1b.svg)](https://arxiv.org/abs/2612.09980)
+[![Project page](https://img.shields.io/badge/Project-page-2d6cb5.svg)](https://cscg.fit/roboshadow/)
+[![Assets on Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Assets-roboshadow--assets-ffd21e.svg)](https://huggingface.co/datasets/CSCG-FIT/roboshadow-assets)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+
+Jia-Peng Zhang<sup>1</sup>, Kui Huang<sup>1</sup>, Kejin Wang<sup>1</sup>, Dong Han<sup>2</sup>, Geng-Chen Cao<sup>1</sup>, Dong-Yang Li<sup>1</sup>, Tuo Chen<sup>1</sup>, Zi-Xuan Zhu<sup>3</sup>, Song-Hai Zhang<sup>1</sup>, Meng-Hao Guo<sup>1</sup>, Shi-Min Hu<sup>1</sup>
+
+<sup>1</sup>Tsinghua University&emsp;<sup>2</sup>Beihang University&emsp;<sup>3</sup>Nankai University
+
+</div>
+
+![RoboShadow at a glance](docs/images/teaser.webp)
+
+<sub>**RoboShadow at a glance** (paper, Fig. 1). Left: one R5 episode (plate into rack), the same joint trajectory on the real workbench (RS-Real) and in simulation (RS-Shadow) at the same moments, and an episode of the exam task S2-L3 (brush calligraphy). Middle: each policy stands at its RS-Real and RS-Shadow Scores, and its height is its RS-Exam Score. Right: RS-Exam Score per capability group.</sub>
+
+RoboShadow is a benchmark for bimanual manipulation policies whose simulator is the calibrated shadow of a real dual-arm workbench with two AgileX Piper arms. This repository holds the simulation side: 18 graded tasks at three levels (L1–L3), the nine real-to-sim tasks R1–R9 rebuilt from teleoperation recordings on the real workbench, the evaluation command line, and offline rendering for review. Every result is decided by a program from the measured simulation state.
+
+## Highlights
+
+- **A simulator matched to a real workbench.** Every task uses the real rig's arm bases, grippers, cameras and table, and policies must respect the Piper's hardware limits on joint speed and acceleration ([docs/robot.md](docs/robot.md#hardware-limits)). R1–R9 are rebuilt from real teleoperation recordings, which can be replayed in simulation ([docs/real-replay.md](docs/real-replay.md)).
+- **Tasks that test precision, dynamics, semantics, memory, and tools and deformables.** Millimetre clearances, moving and rotating targets, water, soft tea bags, cables and snap-fit bricks. Each level up requires a new ability ([docs/evaluation.md](docs/evaluation.md)).
+- **Physics, not scripted outcomes.** [SimPhysica](https://github.com/CSCG-FIT/simphysica) provides a GPU rigid-body constraint solver, the collision pipeline, SPH water, XPBD soft bodies and cables, and the P3 snap-fit constraint on Warp. Grasping and placing happen only through physical contact, and scorers read only the measured state.
+- **One clock for every policy.** When a VLA, world action model (WAM) or VLM policy is served through [XPolicyLab](https://github.com/XPolicyLab/XPolicyLab), its inference time is charged to the simulated clock, so the world keeps moving while the policy thinks ([docs/xpolicylab.md](docs/xpolicylab.md)).
+- **Success rates over many seeds.** Failures and interrupted episodes count in the denominator, and every episode records its code commit, asset release and `scene_hash`.
+- **Review from measured poses.** The path tracer [SimOptica](https://github.com/CSCG-FIT/simoptica) renders review videos only from the poses the simulation measured.
 
 RoboShadow has a command line and static review output; there is no web UI and no connection to real hardware.
 
-## Tasks
+## Benchmark
+
+The paper names three task sets. This is how they map onto the repository:
+
+| Paper | In this repository |
+|---|---|
+| **RS-Exam**: 51 tasks, 17 task families at three levels | The graded tasks P1–P4, D1–D4, S1–S4, M1–M2 and T1–T3, each with L1–L3. B2 is an 18th graded task that is not part of RS-Exam. |
+| **RS-Shadow**: the nine RS-Real tasks rebuilt in simulation | R1–R9, each with one randomised tabletop setting ([docs/real-replay.md](docs/real-replay.md)) |
+| **RS-Real**: nine tasks on the real workbench | Their teleoperation recordings, shipped in the asset release |
+
+![The 17 task families of RS-Exam and the nine RS-Real tasks](docs/images/tasks.webp)
+
+<sub>**The 17 task families of RS-Exam** (paper, Fig. 4), in five capability groups. Chips name the capabilities a task tests (blue: perception and cognition, orange: physical skills). Bottom right: the nine RS-Real tasks R1–R9, also rebuilt in simulation as RS-Shadow tasks.</sub>
 
 | Task | Name | What the robot does |
 |---|---|---|
 | [P1](sim_exam/tasks/p1/README.md) | Block Building | Looks at a picture of a model and builds it (a house, giraffe, castle, ...) from a pile of wooden blocks of the right shape, size and colour |
-| [S1](sim_exam/tasks/s1/README.md) | Chinese Chess | Makes a commanded move, sets up an endgame from a diagram, finds and plays a checkmate in one |
 | [P2](sim_exam/tasks/p2/README.md) | Shape Sorter | Drops five wooden shapes through matching holes of a sorter box; clearance shrinks from 6 mm to 1.5 mm |
-| [B2](sim_exam/tasks/b2/README.md) | Threaded Furniture | Screws a small chair together by hand: four stool legs, then a backrest, then armrests |
 | [P3](sim_exam/tasks/p3/README.md) | Snap-Fit Assembly | Presses DUPLO or LEGO bricks onto a baseplate one by one, following a reference card on the table |
 | [P4](sim_exam/tasks/p4/README.md) | Interlocking Puzzles | Finds the one part that can move and takes apart a pegged block, a puzzle lock and a six-piece burr |
-| [S2](sim_exam/tasks/s2/README.md) | Brush Calligraphy | Picks up a brush and writes characters in the grid on rice paper; at L3, copies from a model sheet without tracing and returns the brush to its holder |
 | [D1](sim_exam/tasks/d1/README.md) | Water Pouring | Pours water from a flask into a beaker or a narrow-neck flask (to a marked volume at L2/L3) and puts the flask back |
-| [T1](sim_exam/tasks/t1/README.md) | Table Sweeping | Holds a dustpan in one hand and a brush in the other, sweeps snack crumbs into the pan and empties it into a basket or a lidded bin |
-| [S3](sim_exam/tasks/s3/README.md) | Shelf Sorting | Infers the sorting rule from example items and stores objects in the matching cabinet cells; opens and closes doors at L2/L3 |
-| [S4](sim_exam/tasks/s4/README.md) | Order Picking | Picks the products on an order list from a shelf into a tray; at L3 the order is a picture menu that must be inspected up close |
-| [M1](sim_exam/tasks/m1/README.md) | Defect Inspection | Inspects cups and bowls, puts defective ones in the red tray and good ones in the green tray; at L3 they arrive on a conveyor |
 | [D2](sim_exam/tasks/d2/README.md) | Moving-Cart Pickup | Takes a wine glass off a moving tray cart and stands it upright on a coaster |
 | [D3](sim_exam/tasks/d3/README.md) | Tilting Maze | Lifts a maze tray with both hands and tilts it so a steel ball rolls along the only path to the exit |
 | [D4](sim_exam/tasks/d4/README.md) | Rotating Buffet | Takes the ordered snacks, bowl and all, off a rotating table and onto a tray |
+| [S1](sim_exam/tasks/s1/README.md) | Chinese Chess | Makes a commanded move, sets up an endgame from a diagram, finds and plays a checkmate in one |
+| [S2](sim_exam/tasks/s2/README.md) | Brush Calligraphy | Picks up a brush and writes characters in the grid on rice paper; at L3, copies from a model sheet without tracing and returns the brush to its holder |
+| [S3](sim_exam/tasks/s3/README.md) | Shelf Sorting | Infers the sorting rule from example items and stores objects in the matching cabinet cells; opens and closes doors at L2/L3 |
+| [S4](sim_exam/tasks/s4/README.md) | Order Picking | Picks the products on an order list from a shelf into a tray; at L3 the order is a picture menu that must be inspected up close |
+| [M1](sim_exam/tasks/m1/README.md) | Defect Inspection | Inspects cups and bowls, puts defective ones in the red tray and good ones in the green tray; at L3 they arrive on a conveyor |
 | [M2](sim_exam/tasks/m2/README.md) | Shell Game | Watches the cups being shuffled, lifts the one hiding the ball on the first try, and puts the ball in a bowl |
+| [T1](sim_exam/tasks/t1/README.md) | Table Sweeping | Holds a dustpan in one hand and a brush in the other, sweeps snack crumbs into the pan and empties it into a basket or a lidded bin |
 | [T2](sim_exam/tasks/t2/README.md) | Tea Making | Puts a soft tea bag into a cup and carries it to a saucer; L2 takes the cup from a cabinet, L3 also pours water from a kettle |
 | [T3](sim_exam/tasks/t3/README.md) | Bimanual Coordination | Two-hand skills: hand a bottle over in mid-air, plug a network cable into a coupler in mid-air, throw and catch a ball |
+| [B2](sim_exam/tasks/b2/README.md) | Threaded Furniture | Screws a small chair together by hand: four stool legs, then a backrest, then armrests (not part of RS-Exam) |
 
-Outside the benchmark, `example` is a block pick-and-place template task, and [R1–R9](docs/real-replay.md) are real-to-sim tasks rebuilt from teleoperation recordings on the real workstation, each with one randomised tabletop setting.
+Outside the graded tasks, `example` is a block pick-and-place template task, and [R1–R9](docs/real-replay.md) are the real-to-sim tasks.
 
-- Each level up requires a new ability: L1 is basic manipulation, L2 tests visual and spatial understanding, L3 tests reasoning, long horizons or higher precision. The benchmark stresses millimetre precision and dynamic closed-loop control. Ability dimensions, the observation and action interfaces and the scoring formula are in [docs/evaluation.md](docs/evaluation.md).
+![How one task family gets harder from L1 to L3](docs/images/levels.webp)
+
+<sub>**How one task family gets harder from L1 to L3: rotating serving table (D4)** (paper, Fig. 5). From level to level the turntable turns faster and less predictably and the order of bowls gets longer.</sub>
+
+- L1 is basic manipulation, L2 tests visual and spatial understanding, and L3 tests reasoning, long horizons or higher precision. Ability dimensions, the observation and action interfaces and the scoring formula are in [docs/evaluation.md](docs/evaluation.md).
 - The design, levels and scoring of each task are in its README (linked above); the task index is [docs/tasks.md](docs/tasks.md).
+
+## Results from the paper
+
+![Do simulated scores reflect real ability?](docs/images/simreal.webp)
+
+<sub>**Do simulated scores reflect real ability?** (paper, Fig. 7). (a) Score on the same five layouts of each task, real against simulated, one marker per policy and task; the shaded band marks a difference of at most 20 points. (b) Success rate on the RS-Shadow tasks against the RS-Real tasks, one marker per policy. (c) Score on the RS-Shadow tasks against Score on the RS-Exam tasks for the VLM policies, with a least-squares line.</sub>
+
+All numbers below are copied from the [arXiv version of the paper](https://arxiv.org/abs/2612.09980), which also describes the training setup and the evaluation protocol.
+
+- **Simulated scores track real ones.** On the nine RS-Real tasks, real and simulated success rates correlate with r = 0.98 across six VLM, VLA and WAM policies (Fig. 7b); over 45 policy–task pairs the Scores correlate with r = 0.85 (Fig. 7a). Scores on RS-Shadow predict those on RS-Exam with r = 0.99 over seven VLM policies (Fig. 7c).
+- **Fine-tuned VLAs and WAMs are far from solving the benchmark.** The best of eleven succeeds in 12.6% of L1 episodes with 50 demonstrations per task, in 1.2% of L2 episodes with 5, and in none at L3 without demonstrations (Table 14). Over all levels the best of them reaches a Score of 11.3, against 80.2 for the zero-shot VLM policy GPT-6.3-Astra, evaluated on two test seeds per task (Table 4).
+- **Speed is a capability.** Served at its ultrafast instead of its typical speed, the same GPT-6-Astra policy raises its success rate on RS-Exam from 20.1% to 31.5% (Table 4).
 
 ## Quick start
 
@@ -177,13 +227,23 @@ scripts/benchmark/         simulation and online-camera performance tests
 scripts/build-renderer.sh  offline renderer build
 scripts/freeze-code.sh     freeze a commit into a code directory for long jobs
 xpolicylab/                XPolicyLab benchmark root: robot config, environment entry point, policy-server requirements and scripts, submodules
-third_party/simphysica         SimPhysica physics engine and rendering submodule (nests SimOptica)
+third_party/simphysica/    SimPhysica physics engine (submodule)
+third_party/simoptica/     SimOptica path-tracing renderer (submodule)
 tests/                     mirrors the package layers: core/ tasks/ episodes/ review/, plus assets/ batch/ architecture/ docs/
-docs/                      topic documents
+docs/                      topic documents and the README figures (docs/images/)
 assets.lock.json           locked asset release
 ```
 
 `assets/` (a link to the asset release) and `data/` (run outputs and caches) are not tracked.
+
+## Related repositories
+
+| Repository | Role |
+|---|---|
+| [SimPhysica](https://github.com/CSCG-FIT/simphysica) | GPU physics engine on Warp: rigid-body constraint solver, collision pipeline, SPH water, XPBD soft bodies and cables, snap-fit constraint |
+| [SimOptica](https://github.com/CSCG-FIT/simoptica) | Headless multi-view physically based path tracer for the work cameras and review videos |
+| [CSCG-FIT/roboshadow-assets](https://huggingface.co/datasets/CSCG-FIT/roboshadow-assets) | Versioned asset releases on Hugging Face, fetched by `python -m sim_exam assets download` |
+| [XPolicyLab](https://github.com/XPolicyLab/XPolicyLab) | Policy servers for VLA, WAM and other observation-based policies; RoboShadow is its environment client |
 
 ## Documentation
 
@@ -204,7 +264,25 @@ assets.lock.json           locked asset release
 | [docs/rendering.md](docs/rendering.md) | Rendering paths, offline rendering and task review |
 | [docs/environment.md](docs/environment.md) | Installation, the asset store, renderer build, environment variables, running on a cluster |
 
-## Data and licences
+## Citation
 
-- Run outputs are written to `data/` by default and are not tracked.
-- Asset releases are distributed separately from this repository. Sources and licences of third-party models are recorded in each asset directory's `ATTRIBUTION.md` or manifest; see [docs/assets.md](docs/assets.md).
+If you use RoboShadow in your research, please cite:
+
+```bibtex
+@article{zhang2026roboshadow,
+  title   = {RoboShadow: Benchmarking Bimanual Manipulation Policies in the Simulated Shadow of a Real Workbench},
+  author  = {Zhang, Jia-Peng and Huang, Kui and Wang, Kejin and Han, Dong and Cao, Geng-Chen and Li, Dong-Yang and Chen, Tuo and Zhu, Zi-Xuan and Zhang, Song-Hai and Guo, Meng-Hao and Hu, Shi-Min},
+  journal = {arXiv preprint arXiv:2612.09980},
+  year    = {2026}
+}
+```
+
+## License
+
+The code in this repository is released under the [Apache License 2.0](LICENSE). The submodules and the third-party components listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) keep their own licences.
+
+Asset releases are distributed separately from this repository, under the terms in the dataset's `LICENSE.md` and `NOTICE.md`. Sources and licences of third-party models are recorded in each asset directory's `ATTRIBUTION.md` or manifest; see [docs/assets.md](docs/assets.md).
+
+## Acknowledgements
+
+RoboShadow builds on [Newton](https://github.com/newton-physics/newton), [MuJoCo Warp](https://github.com/google-deepmind/mujoco_warp), [Genesis](https://github.com/Genesis-Embodied-AI/genesis-world), [BrickSim](https://github.com/intelligent-control-lab/BrickSim), [Warp](https://github.com/NVIDIA/warp) and [XPolicyLab](https://github.com/XPolicyLab/XPolicyLab). Asset sources include the AgileX Piper description, [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie), [Poly Haven](https://polyhaven.com) and [ambientCG](https://ambientcg.com); see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [docs/assets.md](docs/assets.md) for details.
