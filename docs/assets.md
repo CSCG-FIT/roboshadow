@@ -1,41 +1,42 @@
 # Assets: versioned releases, the lock file and the development tree
 
-Assets (models, textures, URDFs, collision meshes, task cards, fonts) are not kept in the Git repository. They live in **read-only, versioned releases** in an asset store. Code reads assets through `sim_exam.paths`; `assets.lock.json` in the repository records which release the current code uses. For how to obtain a release and point the code at it, see [environment.md](environment.md#asset-store).
+Assets (models, textures, URDFs, collision meshes, task cards, fonts) are not kept in the Git repository. They live in **read-only, versioned releases** in an asset store. Code reads assets through `sim_exam.paths`; `assets.lock.json` in the repository records which release the current code uses and the SHA-256 of that release's `MANIFEST.json`. Releases are published on Hugging Face ([Distribution](#distribution-on-hugging-face)); for how to download one and point the code at it, see [environment.md](environment.md#asset-store).
 
 ## Store layout
 
 ```text
-<store>/                                    SIM_EXAM_STORE
-  assets/releases/<release>/                read-only release: files 0444, directories 2555
+<store>/                                    SIM_EXAM_STORE (default ~/.local/share/roboshadow)
+  assets/releases/<release>/                read-only release: files 0444, directories 0555 (2555 on a shared store)
     MANIFEST.json                           path, sha256 and size of every file, plus provenance and rewrite records
     RELEASE                                 the release id
     robot/  station/  tasks/<id>/  common/  cards/  render/  fonts/
   sources/                                  generator inputs (raw models, downloaded generated meshes, reference
-                                            images, material sources), laid out like a release
-  toolchain/                                renderer build dependencies (see environment.md)
+                                            images, material sources), laid out like a release; maintainers only
 ```
 
-- Asset paths inside scenes are relative to the release root, for example `tasks/b3/b3-abs-v1/manifest.json` or `robot/piper/piper.urdf`.
+- Asset paths inside scenes are relative to the release root, for example `tasks/b3/b3-abs-v1/manifest.json` or `robot/piper/piper.urdf`. Directories under `tasks/` keep the task's former ID (`source_id` in `task.yaml`), for example `tasks/b3/` for P3.
 - Code resolves asset paths only with `paths.asset_path("…")` and generator inputs with `paths.source_path("…")`; it never concatenates absolute paths or depends on the working directory.
 
 | Variable | Default | Purpose |
 |---|---|---|
 | `SIM_EXAM_ASSETS` | `<repo>/assets` (a symlink to the locked release) | asset root; point it at a development tree to use local changes |
-| `SIM_EXAM_STORE` | the maintainers' store path (set it) | the store holding releases and sources |
+| `SIM_EXAM_STORE` | `~/.local/share/roboshadow` | the store holding releases and sources |
 | `SIM_EXAM_SOURCES` | `$SIM_EXAM_STORE/sources` | generator inputs |
 | `SIM_EXAM_DATA` | `<repo>/data` | run outputs; caches in its `cache/` |
 
 ## Commands
 
 ```bash
+python -m sim_exam assets download
 python -m sim_exam assets link
 python -m sim_exam assets verify
 ```
 
-- `link`: point `<repo>/assets` at the release in `assets.lock.json` and check that release's `MANIFEST.json` against the locked SHA-256. Run it after cloning and after switching branches.
+- `download`: fetch the release in `assets.lock.json` from Hugging Face into the store, check it against the lock and the manifest, seal it and `link` it; see [environment.md](environment.md#asset-store) for options (`--revision`, `--url`, `HF_ENDPOINT`, `HF_TOKEN`).
+- `link`: point `<repo>/assets` at the release in `assets.lock.json` and check that release's `MANIFEST.json` against the locked SHA-256. Run it after switching branches.
 - `verify`: check every release file's SHA-256 (`--quick` checks sizes only).
-- `pull HOST`: on a machine without the store, copy the locked release from `HOST` over ssh into the local store (`SIM_EXAM_STORE`); see [environment.md](environment.md#asset-store).
-- `dev`, `status` and `publish` modify assets; see the next section.
+- `pull HOST`: copy the locked release from `HOST` over ssh into the local store instead; see [environment.md](environment.md#asset-store).
+- `dev`, `status` and `publish` modify assets; see the next section. `pack` prepares a release for Hugging Face; see [Distribution](#distribution-on-hugging-face).
 
 ## Changing assets
 
@@ -60,7 +61,51 @@ A published release is never modified. Changing an asset means publishing a new 
    The new release is based on the locked one: unchanged files are hard-linked (no extra space) and changed files are copied. The command then writes the new MANIFEST, makes the release read-only and updates `assets.lock.json`. Generator inputs never enter a release.
 6. Commit `assets.lock.json` together with the code changes that need the new assets. After that, checking out any commit and running `assets link` gives that commit's assets.
 
-Release ids are the publication date, with a suffix when several are published the same day (`2026.10.08.1`). Publishing writes into `<store>/assets/releases/`, so the user needs write permission there. After publishing, drop the development override (`unset SIM_EXAM_ASSETS`) and run `assets link` and `assets verify` so the default entry point reads the locked release. Never publish different content under an existing release id and never overwrite an existing release.
+Release ids are the publication date, with a suffix when several are published the same day (`2026.10.08.1`). Publishing writes into `<store>/assets/releases/`, so the user needs write permission there. After publishing, drop the development override (`unset SIM_EXAM_ASSETS`) and run `assets link` and `assets verify` so the default entry point reads the locked release. Never publish different content under an existing release id and never overwrite an existing release. A release that a pushed commit locks must also be uploaded to Hugging Face before that commit is pushed, or a fresh clone cannot run (next section).
+
+## Distribution on Hugging Face
+
+Every release that a public commit locks is uploaded to the Hugging Face dataset repository [`CSCG-FIT/roboshadow-assets`](https://huggingface.co/datasets/CSCG-FIT/roboshadow-assets) (`asset_store.ASSET_REPO`):
+
+```text
+README.md                                   dataset card: contents, download command, licence summary
+LICENSE.md                                  terms for the assets this project made
+NOTICE.md                                   third-party sources, authors and licences
+releases/<release>/
+  MANIFEST.json                             byte-identical to the store's; its SHA-256 is in assets.lock.json
+  RELEASE                                   the release id
+  ARCHIVES.json                             name, sha256, size and file list of every archive
+  archives/<group>-<n>.tar                  uncompressed tar archives of the release files
+```
+
+- One archive holds one task directory (`tasks/<id>/`) or one top-level directory (`robot/`, `station/`, `cards/`, ...; `root` for top-level files), split at about 1 GB (`--max-archive-bytes`). A release of about 10,000 files becomes about 40 archives, which keeps the repository within the Hub's file-count limits and the download within its request rate limits. Archives are deterministic (no timestamps or owners), so a group that did not change between releases gives byte-identical archives, which the Hub stores once.
+- `assets download` trusts nothing it downloads until it has checked it: the manifest against `assets.lock.json`, each archive against `ARCHIVES.json`, each extracted file against the manifest. It extracts only regular files the manifest lists, never paths from the archive itself.
+- Released folders are never changed or deleted, like the store's releases. A release that must be withdrawn (for example for a licence problem) is replaced by a new release and a new lock; old commits then fail with a clear message instead of running different assets.
+
+To upload a release (maintainers, with write access to the dataset repository):
+
+1. Check that every file of the release may be redistributed ([Provenance and licences](#provenance-and-licences)) and update `NOTICE.md` for new third-party content.
+2. Lay the release out for the Hub, in a new directory outside the repository:
+
+   ```bash
+   python -m sim_exam assets pack /path/to/hf-staging            # writes releases/<locked release>/
+   python -m sim_exam assets pack /path/to/hf-staging --release 2026.10.08
+   ```
+
+   `pack` re-checks every file's SHA-256 against the manifest while it writes the archives, and refuses to pack the locked release if its manifest does not match `assets.lock.json`.
+3. Dry-run the download against the staged directory with an empty store, then check the result:
+
+   ```bash
+   SIM_EXAM_STORE=/tmp/empty-store python -m sim_exam assets download --url /path/to/hf-staging
+   python -m sim_exam assets verify
+   ```
+
+   This re-points `<repo>/assets` at the dry-run copy; run `assets link` with your usual `SIM_EXAM_STORE` afterwards.
+
+4. Upload the new `releases/<release>/` folder (and any changed `README.md`, `LICENSE.md`, `NOTICE.md`), for example with `hf upload CSCG-FIT/roboshadow-assets /path/to/hf-staging . --repo-type dataset`, and tag the upload with the release id (`hf repos tag create CSCG-FIT/roboshadow-assets <release> --repo-type dataset`) so `--revision <release>` keeps working.
+5. Push the commit that locks the release only after the upload is visible, and run `assets download` from a fresh clone once.
+
+The renderer build dependencies (Slang, Vulkan headers, pybind11, the NVIDIA DLSS SDK and a CUDA toolkit) are not distributed with the assets: the DLSS SDK comes under NVIDIA's own licence and only its runtime libraries may be shipped inside an application, and the others are public downloads. A public build takes them from the machine ([environment.md](environment.md#offline-renderer)).
 
 The digests of appearance files also enter the current `scene_hash`. After changing the material of a shared prop such as the curtain, regenerate every task's scene snapshots; even when collision and object layout are unchanged, earlier episodes can no longer be `replay`ed. Original runs keep using the asset release recorded for them.
 
@@ -103,15 +148,16 @@ The entry point for the black curtain is `prepare-workcell-appearance.py --curta
 
 **The curtain looks like a flat dry colour board** → the original material had only an 8×8 solid colour texture and a uniform 0.92 roughness, so fabric detail was missing → use fabric colour, normal and roughness textures with provenance digests; check the far and close views with the same measured state, lighting and camera; keep non-metallic reflection and do not raise metalness to fake a bright edge (workstation background).
 
-The source and licence of each asset group are recorded in the `ATTRIBUTION.md` of its directory or in the manifest's `source`, `license` and `attribution` fields. Assets produced by generators (task cards, procedural blocks, collision bodies, materials) record the generator and inputs in the manifest. By licence the assets fall into these classes:
+The source and licence of each asset group are recorded in the `ATTRIBUTION.md` or `LICENSE` of its directory or in the manifest's `source`, `license` and `attribution` fields. Assets produced by generators (task cards, procedural blocks, collision bodies, materials) record the generator and inputs in the manifest; a generated file inherits the terms of its inputs. By licence the assets fall into these classes (sizes are for release 2026.11.09, 9,945 files, 6.09 GB):
 
-| Class | Assets |
-|---|---|
-| **No licence; internal use only** (attachments supplied by the user) | S2 brush (`tasks/c1/`); D1 glassware (`tasks/c2/glassware-v2/`); M2 paper cups, red ball and glass bowl (`tasks/e4/`); T3 RJ45 plug, GS105 switch, glass bowl and red ball (`plug-flat-v4`, `switch-v1`, `glass-bowl-v1`, `red-ball-v1` under `tasks/f2/`); objects rebuilt from the real-robot recording packages for R1–R9 (`tasks/r1`–`r9/real-replay-v1/`, see [real-replay.md](real-replay.md)) |
-| **Neither source nor licence recorded**, treated like the previous class | P1 blocks (imported from STL files, `tasks/a1/bricks/`; the import script is not in the repository) |
-| **Output of a generation service (Tripo)**, bound by the provider's terms, no CC licence | D4 bowl collision source, turntable and snacks (`common/generated/`; the bowl's appearance is the procedural porcelain bowl `tasks/e3/porcelain-bowl/`); S3 reference items (`tasks/d1/p2-reference-v1/`) and object pool (`tasks/d1/object-pool-v1/`; reference images generated with an image model, source recorded in the manifest's `provenance`); S4 products (`tasks/d2/products-material-v3/`, `products-material-v5/`; the record for v3 is in the manifest under `sources/`) |
-| **CC BY-NC 4.0**, no commercial use | T1 chips (`tasks/c3/v2/`) |
-| **CC BY 4.0**, attribution required | S1 board and pieces; T1 dustpan, broom, coffee beans, peanuts, wastebasket and bin; D2 goblet; T2 kettle and tea set; T3 water bottle and coasters |
-| Other open licences | Piper URDF and meshes (MIT, `robot/piper/LICENSE`); S2 glyph data (Arphic Public License, `tasks/c1/handwriting/`); Poly Haven wood textures (CC0) |
+| Class | Assets | Size | Public release |
+|---|---|---|---|
+| **No licence; internal use only** (attachments supplied by the user, origin unknown) | S2 brush (`tasks/c1/brush.glb`, `brush-collision.json`, `manifest.json`); D1 glassware (`tasks/c2/glassware-v2/`); M2 paper cup, red ball and glass bowl (`tasks/e4/`); T3 RJ45 plug, GS105 switch, glass bowl and red ball (`plug-flat-v4`, `switch-v1`, `glass-bowl-v1`, `red-ball-v1` under `tasks/f2/`) | 35 files, 31 MB | replace (or obtain a licence) |
+| **Real-robot recordings of this project, marked internal only** | R1–R9 recording packages and the objects rebuilt from them (`tasks/r1`–`r9/real-replay-v1/`, `appearance-calibrated/`, `r6/basket-perforated/`, `r7/lid-clear/`, see [real-replay.md](real-replay.md)); the fitted R1–R9 station lighting and table (`station/appearance/real-replay/`) | 7,104 files, 1.61 GB | the owners decide; a licence must be added |
+| **Neither source nor licence recorded** | P1 blocks (imported from STL files, `tasks/a1/bricks/`; the import script is not in the repository) and the P1 goal cards and mats rendered from them (`cards/`) | 718 files, 0.83 GB | needs the blocks' origin |
+| **Output of generation services** (Tripo 3D models, generated reference images), bound by the providers' terms, no CC licence | D4 bowl collision source, turntable and snacks (`common/generated/`, `tasks/e3/bowl-collision.json`) and the order cards and close-ups rendered from them (`tasks/e3/icons/`, `tasks/e3/order-card-*.png`); S3 reference items (`tasks/d1/p2-reference-v1/`), object pool (`tasks/d1/object-pool-v1/`), their collision meshes (`tasks/d1/mesh-collision-v1/`) and the door reference texture (`tasks/d1/doors-v1/`); S4 products (`tasks/d2/products-material-v3/`, `products-material-v5/`) and their close-ups (`tasks/d2/icons/`) | 121 files, 0.62 GB | needs the account's terms confirmed |
+| **CC BY-NC 4.0**, no commercial use | T1 chips (`tasks/c3/v2/chip.glb`) | 1 file, 0.2 MB | replace, or ship marked non-commercial |
+| **CC BY 4.0**, attribution required | S1 board and pieces (`tasks/a3/chinese_chess/`, `diagram/`); T1 dustpan, broom, coffee beans, peanuts, wastebasket and bin (`tasks/c3/v2/`); D2 wine glass (`tasks/e1/cup-v1/`); T2 kettle and tea set (`tasks/f1/kettle-v1/`, `soviet_kettle.glb`, `teaware-v1/`); T3 water bottle and coasters (`tasks/f2/bottle-v1/`, `coaster-v1/`) | 76 files, 0.18 GB | yes, with `NOTICE.md` |
+| Other open licences and this project's own work | Piper URDF and meshes (MIT, `robot/piper/LICENSE`, `official-photo-v2/LICENSE`); D435i camera mesh (Apache-2.0, `station/appearance/D435i-LICENSE`); DejaVu fonts (Bitstream Vera licence, `fonts/LICENSE`); S2 glyph data (Arphic Public License, `tasks/c1/handwriting/`); Poly Haven and ambientCG textures (CC0); procedural and authored assets made by the generators in `scripts/assets/` (P2–P4, B2, M1, D3, mazes, trays, carts, cabinets, materials) | 1,890 files, 2.82 GB | yes |
 
-Asset releases are distributed separately from the code. The first four classes must be replaced or have their terms cleared before the asset release is redistributed publicly; the repository's code does not carry them. When adding an asset, write its source and licence into the manifest; when the licence is unknown, treat it as the first class.
+Asset releases are distributed separately from the code. Only classes marked "yes" may go into a public release as they are; the others must be replaced or have their terms cleared first, and replacing an asset referenced by a scene changes that task's `scene_hash`. When adding an asset, write its source and licence into the manifest; when the licence is unknown, treat it as the first class.
